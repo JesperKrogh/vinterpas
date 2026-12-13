@@ -1,0 +1,71 @@
+# DECISIONS – KØS Vinterpas
+
+Arkitekturbeslutninger i kort ADR-form. Nummereret, aldrig slettet, kun erstattet ("ADR-0xx erstatter ADR-0yy").
+Specifikationen er `CLAUDE.md` (version 9). Afvigelser fra den står her med begrundelse.
+
+---
+
+## Undersøgelse (afsnit 0, første opgave) – 13.12.2026
+
+**Logbog** (`../logbog`, `JesperKrogh/kos-logbog`):
+- Backend: Python 3.12, FastAPI, SQLAlchemy 2 (async) + psycopg 3, Alembic, pydantic-settings, PyJWT[crypto], pywebpush, segno (QR). Pakkestyring med `uv`. Lint: ruff, mypy. Tests: pytest, pytest-asyncio, hypothesis.
+- Frontend: SvelteKit (adapter-static) som PWA med `@vite-pwa/sveltekit`/Workbox, pnpm, Vitest, Playwright. API-typer genereres fra `backend/openapi.json` (`openapi-typescript`).
+- i18n: fælles `i18n/da.json` og `i18n/en.json` (flade nøgler, fx `"common.yes"`), brugt af både UI og push/SMS.
+- Auth: læser access-cookien (`AUTH_COOKIE_NAME`, `kos_auth`/`kos_auth_test`), verificerer JWT mod hovedsitets JWKS (`AUTH_JWKS_URL`), tjekker `iss`/`aud`/`exp` med leeway (`logbog/auth.py`, `deps.py`). Fornyelse via hovedsitets `/auth/refresh`. `dev/mock-idp/` til lokal udvikling.
+- Deploy: ét Docker-image (FastAPI serverer den byggede PWA), Docker Compose pr. miljø på `feva` (`deploy/test`, `deploy/prod`), Caddy som reverse proxy, daglige databasedumps. CI: `.github/workflows/ci.yml`.
+
+**Brugeradministrationen = hovedsitet** (`../kossejlsport`, Flask + PostgreSQL):
+- Test kører på `https://www.test.kossejlsport.dk` (ikke `test.kossejlsport.dk`, som blot redirecter). Produktion: `https://www.kossejlsport.dk`.
+- Login: magisk link + 6-cifret kode (virker i installeret iOS-PWA). Udsteder Ed25519-JWT i cookien `kos_auth` på `.kossejlsport.dk` (test: `kos_auth_test` på `.test.kossejlsport.dk`), 15 min, plus refresh-cookie kun på www. JWKS på `/.well-known/jwks.json`. Kontrakten står i `../logbog/login-kontrakt-kossejlsport.md` (v1.3).
+- **Ingen OIDC og ingen redirect-/engangstoken-udstedelse** til apps på andre domæner.
+- `AUTH_AUDIENCE` er en miljøvariabel (standard `www,logbog`). `return_to` accepterer allerede alle `*.kossejlsport.dk` i produktion. CORS for `POST /auth/refresh` følger audience.
+- Skrivebeskyttet bruger-API `GET /api/v1/users[/<id>]` med service-token pr. app (oprettes af admin under `/admin/brugere`). API'et kan ikke oprette brugere. Ukendte e-mails kan ikke logge ind.
+- Roller er fri tekst med app-præfiks (fx `logbog:traener`); `admin` er admin i alle apps.
+- Testmiljøet overskrives med `release.sh copy-data prod test` og sender kun mail til `TEST_MAIL_ALLOW`.
+
+---
+
+## ADR-001 – Samme stack som Logbog (13.12.2026)
+**Beslutning:** FastAPI + SQLAlchemy + Alembic + PostgreSQL i backend; SvelteKit-PWA (adapter-static, vite-pwa) i frontend; ét image, hvor FastAPI serverer PWA'en; `i18n/da.json` + `en.json` i Logbogs format; pywebpush (VAPID); Playwright + pytest.
+**Begrundelse:** Afsnit 0 kræver genbrug. Samme drift på `feva`.
+**Alternativer:** Flask som hovedsitet – fravalgt, Logbog er den nærmeste "app ved siden af hovedsitet".
+
+## ADR-002 – Login: Logbogs cookie-mønster mod produktionens hovedsite (13.12.2026)
+**Beslutning:** Vinterpas produktion stoler på `https://www.kossejlsport.dk` (ikke testmiljøet), præcis som Logbog: læs `kos_auth`, verificér mod JWKS, kræv `aud` ∋ `vinterpas`, forny via `/auth/refresh`. Vinterpas test stoler på `www.test.kossejlsport.dk` (`kos_auth_test`). Ud over den korte access-cookie opretter Vinterpas **sin egen** host-only session-cookie (90 dage rullende, `Secure; HttpOnly; SameSite=Lax`), så forældre ikke logges ud, hvis hovedsitet er nede.
+Alt styres af miljøvariabler: `AUTH_MODE` (`cookie` | `dev`), `AUTH_ISSUER`, `AUTH_JWKS_URL`, `AUTH_AUDIENCE`, `AUTH_COOKIE_NAME`, `AUTH_LOGIN_URL`, `USERS_API_URL`, `USERS_API_TOKEN`.
+**Begrundelse (beslutning taget af Jesper 13.12):** Afsnit 0a ville lade produktion bruge testmiljøets brugeradministration. Undersøgelsen viste tre problemer: testdatabasen overskrives af `copy-data prod test`, testmiljøet sender kun mail til en whitelist (pilotforældre ville ikke få login-mails), og produktionens login er allerede i drift for Logbog. Pilotforældrene har allerede konti på hovedsitet.
+**Afvigelse fra spec:** Redirect + signeret engangstoken (0a, trin 1-4) bygges ikke nu. Hovedsitets kode ændres ikke. Hvis en instans på et andet basisdomæne skal bruges senere, skal der laves en ny ADR (handoff-endpoint i hovedsitet). `AUTH_MODE` er lavet, så en `redirect`-tilstand kan tilføjes uden at ændre resten.
+**Konsekvens:** Risikoafsnittet i 0a om "produktion bruger testmiljø" bortfalder. `make remap-users` er ikke nødvendig.
+
+## ADR-003 – Forudsætninger i hovedsitet (kun konfiguration, Jesper udfører) (13.12.2026)
+Ingen kodeændringer i `kossejlsport`. Der skal gøres følgende:
+1. Tilføj `vinterpas` til `AUTH_AUDIENCE` i `/srv/kos/prod/.env` og `/srv/kos/test/.env` (fx `www,logbog,vinterpas`) og genstart api.
+2. Opret et service-token for app `vinterpas` under `/admin/brugere` i hvert miljø → `USERS_API_TOKEN`.
+3. Tildel rollerne `vinterpas:admin` og `vinterpas:traener` til de relevante brugere (`admin` virker også).
+4. Tjek, at Caddy fjerner `kos_auth`/`kos_refresh` på `vinterpas.test.kossejlsport.dk` (som for `logbog.test`).
+
+## ADR-004 – Roller (13.12.2026)
+`admin` eller `vinterpas:admin` → admin. `vinterpas:traener` → træner. Alle andre brugere med konto kan være forælder (`guardian`) eller ung 15+ (`youth`), afhængigt af deres data i Vinterpas. Rollerne læses fra JWT'en ved hvert kald (de lever højst 15 min), så "cache højst 1 time" er opfyldt.
+
+## ADR-005 – Invitationer (13.12.2026)
+Pilotforældrene har allerede konti på hovedsitet. Admin importerer e-mails (CSV) i Vinterpas, og Vinterpas sender en invitationsmail med et link til `/invite/<token>`. Linket sender videre til hovedsitets login (`AUTH_LOGIN_URL?return_to=…&prefer=code`). Ved første login kobles brugeren til invitationen, når e-mailen i JWT'en matcher invitationens e-mail. Invitationens e-mail slettes 30 dage efter brug eller udløb. Hvis en e-mail ikke har en konto på hovedsitet, skal admin oprette brugeren der. Det løses for Sjælland Rundt i en senere ADR.
+
+## ADR-006 – Lokal opstart kun med Docker (13.12.2026)
+**Beslutning:** `docker compose up -d` starter `app` (FastAPI med hot reload + Vite dev-server), `postgres` og `mailpit`. `make migrate seed test reset logs` kører i containerne. `AUTH_MODE=dev` giver `/dev/login-as` uden netværk. Afviger fra Logbog (som bruger uv/pnpm på værtsmaskinen i tre terminaler), fordi afsnit 15 kræver, at kun Docker og make er nødvendige.
+
+## ADR-007 – Ét clock-modul og FAKE_NOW (13.12.2026)
+Al "nu"-logik går gennem `vinterpas.clock.now()`/`today()` i Europe/Copenhagen. `FAKE_NOW` er kun tilladt, når `APP_ENV` er `local` eller `test`. Appen nægter at starte i `prod`, hvis den er sat. I test kan admin ændre den falske tid i en tabel (`app_setting`), så den kan skiftes uden genstart.
+
+## ADR-008 – Scoringtabeller nøgles på måleuge (13.12.2026)
+`sailor_week`, `family_week` og `crew_week` nøgles på `(tour_id, week_seq)` som anført i NB'en i afsnit 5, ikke på ISO-uge. `session_log` beholder `iso_year`/`iso_week` til visning.
+
+## ADR-009 – Uklarheder i spec, valgt fortolkning (13.12.2026)
+- **Jokerens måned (S3 vs. "torsdagsreglen" i afsnit 12):** S3 er præcis: en måleuge hører til den måned, dens **sidste dag** ligger i. Testen i afsnit 12 implementeres efter S3. Ordet "torsdagsreglen" er ikke defineret andre steder.
+- **Fortryd et pas:** R2b siger, at en forælder kan fortryde inden for 7 dage. Kommentaren i `session_log` siger 24 timer. Valg: forælder 7 dage, den der loggede passet (barn/ung) 24 timer. Passet bliver soft-deleted (`deleted_at`), og en lukket uge genberegnes ved næste ugelukning.
+- **Fritekst i feedback:** Databasen tillader op til 500 tegn (fejlrapport). Ugespørgsmålet begrænses til 280 i API'et.
+- **Ven Rundt-måleuger:** seq 1 = uge 51 (16.-20.12), seq 2 = uge 52, seq 3 = uge 53 + uge 1 (28.12-5.1).
+- **Distancer og havne** er pladsholdere i seed, indtil de er målt på søkort (LAES-FOERST).
+- **Gamle indstillingsfelter:** `family.reminder_time_*` m.fl. er med fra start, så migreringen efter 23.12 kan undgås (fase 2-reglen).
+
+## ADR-010 – Leverance og ansvar (13.12.2026)
+Claude Code committer og pusher til `JesperKrogh/vinterpas`. Jesper står for `feva`, DNS, Caddy, `.env`-hemmeligheder og deploy til test og produktion efter `docs/operations.md`. Pilotomfanget er afsnit 14 som skrevet. Push er med, hvis det er stabilt tirsdag aften. Ellers kører piloten på mandags-e-mail, og push følger senest 21.12.

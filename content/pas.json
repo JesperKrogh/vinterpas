@@ -1,0 +1,425 @@
+{
+  "version": 1,
+  "note": "Startindhold. Tekster er afledt af research-rapporterne og bør læses igennem af en træner. video_url udfyldes, når rigtige videoer er optaget.",
+  "format": {
+    "work_s": 20,
+    "rest_s": 20,
+    "rounds_standard": 2,
+    "rounds_learning": 1
+  },
+  "warmup": {
+    "A": {
+      "da": "Sprællemand 20 s, høje knæ 20 s, armcirkler 20 s",
+      "en": "Jumping jacks 20 s, high knees 20 s, arm circles 20 s"
+    },
+    "B": {
+      "da": "Sidehop/galop 20 s, hofterotationer 20 s, skulderrotationer 20 s",
+      "en": "Side gallop 20 s, hip circles 20 s, shoulder circles 20 s"
+    }
+  },
+  "cooldown": {
+    "A": {
+      "da": "Hoftebøjer- og forlårsstræk, 2 × 20-30 s pr. side",
+      "en": "Hip flexor and thigh stretch, 2 × 20-30 s per side"
+    },
+    "B": {
+      "da": "World's Greatest Stretch, 3 pr. side",
+      "en": "World's Greatest Stretch, 3 per side"
+    }
+  },
+  "pas": {
+    "A": {
+      "title": {
+        "da": "Hæng ud og hold kursen",
+        "en": "Hike out and hold your course"
+      },
+      "exercises": [
+        {
+          "id": "traestamme",
+          "name": {
+            "da": "Træstammen",
+            "en": "The Log"
+          },
+          "how": {
+            "da": "Bøj knæene, som om du sidder på en stol. Ret ryg, knæene let fra hinanden. Hold.",
+            "en": "Bend your knees as if sitting on a chair. Straight back, knees slightly apart. Hold."
+          },
+          "easier": {
+            "da": "Halvt så dybt, eller ryggen mod en væg",
+            "en": "Half as deep, or back against a wall"
+          },
+          "harder": {
+            "da": "Stå på en pude, eller ét ben med en kost som støtte",
+            "en": "Stand on a cushion, or on one leg holding a broom"
+          },
+          "trains": {
+            "da": "Forlår og baller – at holde ud",
+            "en": "Thighs and glutes – endurance"
+          },
+          "why": {
+            "da": "Når du hænger ud, er det forlårene, der bærer dig. Jo længere du kan holde, jo længere holder du båden flad.",
+            "en": "When you hike, your thighs carry you. The longer you can hold, the longer you keep the boat flat."
+          },
+          "animation": "assets/animations/traestamme.mp4",
+          "video_url": null
+        },
+        {
+          "id": "planke",
+          "name": {
+            "da": "Planke",
+            "en": "Plank"
+          },
+          "how": {
+            "da": "Underarme i gulvet, kroppen helt lige, stram maven.",
+            "en": "Forearms on the floor, body straight, tighten your tummy."
+          },
+          "easier": {
+            "da": "På knæene",
+            "en": "On your knees"
+          },
+          "harder": {
+            "da": "Løft skiftevis ét ben",
+            "en": "Lift one leg at a time"
+          },
+          "trains": {
+            "da": "Mave og hele kroppen som én stiv enhed",
+            "en": "Core and the whole body as one stiff unit"
+          },
+          "why": {
+            "da": "En stiv krop flytter vægten længere ud over kanten, så du får mere ud af at hænge.",
+            "en": "A stiff body moves your weight further out over the side, so hiking pays off more."
+          },
+          "animation": "assets/animations/planke.mp4",
+          "video_url": null
+        },
+        {
+          "id": "bro",
+          "name": {
+            "da": "Bro",
+            "en": "Bridge"
+          },
+          "how": {
+            "da": "Ryglæns, fødderne i gulvet. Løft hoften, til kroppen er lige fra knæ til skulder.",
+            "en": "On your back, feet on the floor. Lift your hips until knees to shoulders are in a straight line."
+          },
+          "easier": {
+            "da": "Kortere hold, sænk imellem",
+            "en": "Shorter holds, lower in between"
+          },
+          "harder": {
+            "da": "Ét ben ad gangen",
+            "en": "One leg at a time"
+          },
+          "trains": {
+            "da": "Baller og baglår",
+            "en": "Glutes and hamstrings"
+          },
+          "why": {
+            "da": "Modvægt til de stærke forlår fra hængningen. Det beskytter knæene og ryggen, også når du løfter jollen.",
+            "en": "Balances the strong thighs from hiking. It protects knees and back, also when you lift the dinghy."
+          },
+          "animation": "assets/animations/bro.mp4",
+          "video_url": null
+        },
+        {
+          "id": "arm",
+          "name": {
+            "da": "Armstrækninger",
+            "en": "Push-ups"
+          },
+          "how": {
+            "da": "Kroppen stiv som et bræt.",
+            "en": "Body stiff as a board."
+          },
+          "easier": {
+            "da": "Hænderne på en solid bordkant",
+            "en": "Hands on a solid table edge"
+          },
+          "harder": {
+            "da": "Almindelige armstrækninger",
+            "en": "Full push-ups"
+          },
+          "trains": {
+            "da": "Bryst, skuldre og arme",
+            "en": "Chest, shoulders and arms"
+          },
+          "why": {
+            "da": "Giver kræfter til at trække skødet hjem og holde det i pustene.",
+            "en": "Gives you strength to pull the sheet in and hold it in the gusts."
+          },
+          "animation": "assets/animations/arm.mp4",
+          "video_url": null
+        },
+        {
+          "id": "sidehop",
+          "name": {
+            "da": "Sidehop over linje",
+            "en": "Side jumps over a line"
+          },
+          "how": {
+            "da": "Hop samlede ben frem og tilbage over en tape-streg eller et reb, så hurtigt det går med kontrol.",
+            "en": "Jump with feet together back and forth over a tape line or rope, as fast as you can with control."
+          },
+          "easier": {
+            "da": "Små hop, eller skridt over",
+            "en": "Small jumps, or step over"
+          },
+          "harder": {
+            "da": "Hop på ét ben",
+            "en": "Jump on one leg"
+          },
+          "trains": {
+            "da": "Hurtige fødder og koordination",
+            "en": "Quick feet and coordination"
+          },
+          "why": {
+            "da": "Ved slag og rulleslag skal du hurtigt og præcist fra den ene side til den anden uden at miste balancen.",
+            "en": "In tacks and roll tacks you must move quickly and precisely from side to side without losing balance."
+          },
+          "animation": "assets/animations/sidehop.mp4",
+          "video_url": null
+        },
+        {
+          "id": "superman",
+          "name": {
+            "da": "Superman",
+            "en": "Superman"
+          },
+          "how": {
+            "da": "Maveliggende. Løft arme og ben lidt, og spark i små skift som crawl-ben.",
+            "en": "Lie on your tummy. Lift arms and legs a little and flutter kick like front crawl."
+          },
+          "easier": {
+            "da": "Løft kun armene eller kun benene",
+            "en": "Lift only arms or only legs"
+          },
+          "harder": {
+            "da": "Hold 2 sek. i toppen ved hvert skift",
+            "en": "Hold 2 s at the top on each switch"
+          },
+          "trains": {
+            "da": "Lænd og ryg",
+            "en": "Lower back"
+          },
+          "why": {
+            "da": "En stærk lænd tåler mange minutters hængning og at bære og løfte båden på land.",
+            "en": "A strong lower back copes with long hiking and with carrying and lifting the boat ashore."
+          },
+          "animation": "assets/animations/superman.mp4",
+          "video_url": null
+        }
+      ]
+    },
+    "B": {
+      "title": {
+        "da": "Slag og bomning",
+        "en": "Tacks and gybes"
+      },
+      "exercises": [
+        {
+          "id": "tstand",
+          "name": {
+            "da": "T-stand",
+            "en": "T-stand"
+          },
+          "how": {
+            "da": "Stå på ét ben, læn overkroppen frem og stræk det andet ben bagud, så kroppen bliver et T. Skift ben efter 10 sek.",
+            "en": "Stand on one leg, lean forward and stretch the other leg back so your body makes a T. Switch after 10 s."
+          },
+          "easier": {
+            "da": "Fingrene på en stoleryg",
+            "en": "Fingers on a chair back"
+          },
+          "harder": {
+            "da": "Lukkede øjne, eller stå på en pude",
+            "en": "Eyes closed, or stand on a cushion"
+          },
+          "trains": {
+            "da": "Balance på ét ben og kontrol i hoften",
+            "en": "One-leg balance and hip control"
+          },
+          "why": {
+            "da": "Båden bevæger sig hele tiden. God balance gør, at du står og bevæger dig sikkert i den.",
+            "en": "The boat moves all the time. Good balance lets you stand and move safely in it."
+          },
+          "animation": "assets/animations/tstand.mp4",
+          "video_url": null
+        },
+        {
+          "id": "udfald",
+          "name": {
+            "da": "Baglæns udfald",
+            "en": "Reverse lunge"
+          },
+          "how": {
+            "da": "Træd langt bagud, sænk det bagerste knæ mod gulvet, skift ben.",
+            "en": "Step far back, lower the back knee towards the floor, switch legs."
+          },
+          "easier": {
+            "da": "Kortere skridt og mindre dybde",
+            "en": "Shorter step, less depth"
+          },
+          "harder": {
+            "da": "Langsomt ned på 3 sek.",
+            "en": "Lower slowly over 3 s"
+          },
+          "trains": {
+            "da": "Ben, balance og knæstyring",
+            "en": "Legs, balance and knee control"
+          },
+          "why": {
+            "da": "Når du rejser dig og flytter dig i båden, skal benene bære dig stabilt, også i bølger.",
+            "en": "When you stand up and move in the boat, your legs must carry you steadily, also in waves."
+          },
+          "animation": "assets/animations/udfald.mp4",
+          "video_url": null
+        },
+        {
+          "id": "sideplanke",
+          "name": {
+            "da": "Sideplanke",
+            "en": "Side plank"
+          },
+          "how": {
+            "da": "Albuen under skulderen, kroppen lige. Skift side efter 10 sek.",
+            "en": "Elbow under shoulder, body straight. Switch sides after 10 s."
+          },
+          "easier": {
+            "da": "På knæene",
+            "en": "On your knees"
+          },
+          "harder": {
+            "da": "Løft det øverste ben",
+            "en": "Lift the top leg"
+          },
+          "trains": {
+            "da": "Siden af maven og hoften",
+            "en": "Side of the core and hip"
+          },
+          "why": {
+            "da": "Holder kroppen lige ud over siden, når du hænger, så du ikke knækker i hoften.",
+            "en": "Keeps your body straight out over the side when hiking, so you don't fold at the hip."
+          },
+          "animation": "assets/animations/sideplanke.mp4",
+          "video_url": null
+        },
+        {
+          "id": "birddog",
+          "name": {
+            "da": "Bird dog",
+            "en": "Bird dog"
+          },
+          "how": {
+            "da": "På alle fire, stræk modsat arm og ben, hold 2-3 sek., skift.",
+            "en": "On all fours, stretch opposite arm and leg, hold 2-3 s, switch."
+          },
+          "easier": {
+            "da": "Kun ben eller kun arm",
+            "en": "Only leg or only arm"
+          },
+          "harder": {
+            "da": "Hold 5 sek., eller tegn små cirkler",
+            "en": "Hold 5 s, or draw small circles"
+          },
+          "trains": {
+            "da": "Ryg, mave og samarbejde mellem arm og ben",
+            "en": "Back, core and arm-leg coordination"
+          },
+          "why": {
+            "da": "Lærer kroppen at holde ryggen stabil, mens arme og ben arbejder hver for sig, som når du styrer og skøder samtidig.",
+            "en": "Teaches you to keep your back steady while arms and legs work separately, like steering and trimming at once."
+          },
+          "animation": "assets/animations/birddog.mp4",
+          "video_url": null
+        },
+        {
+          "id": "bjorn",
+          "name": {
+            "da": "Bjørnekravl",
+            "en": "Bear crawl"
+          },
+          "how": {
+            "da": "På hænder og fødder med knæene lige over gulvet. Kravl frem og tilbage.",
+            "en": "On hands and feet with knees just above the floor. Crawl forwards and back."
+          },
+          "easier": {
+            "da": "Almindelig kravlen på knæ",
+            "en": "Normal crawling on knees"
+          },
+          "harder": {
+            "da": "Kravl sidelæns og baglæns",
+            "en": "Crawl sideways and backwards"
+          },
+          "trains": {
+            "da": "Skuldre, mave og koordination",
+            "en": "Shoulders, core and coordination"
+          },
+          "why": {
+            "da": "Du skal bevæge dig lavt og hurtigt under bommen ved slag og bomning.",
+            "en": "You must move low and fast under the boom when tacking and gybing."
+          },
+          "animation": "assets/animations/bjorn.mp4",
+          "video_url": null
+        },
+        {
+          "id": "sideskridt",
+          "name": {
+            "da": "Hurtige sideskridt",
+            "en": "Quick side steps"
+          },
+          "how": {
+            "da": "Træd sidelæns mellem to puder ca. 2 m fra hinanden, lavt tyngdepunkt, rør puden.",
+            "en": "Step sideways between two cushions about 2 m apart, stay low, touch the cushion."
+          },
+          "easier": {
+            "da": "Langsomt tempo",
+            "en": "Slow pace"
+          },
+          "harder": {
+            "da": "Tæl antal pr. 20 sek. og prøv at slå rekorden",
+            "en": "Count reps per 20 s and try to beat your record"
+          },
+          "trains": {
+            "da": "Fodarbejde og at skifte retning",
+            "en": "Footwork and changing direction"
+          },
+          "why": {
+            "da": "Hurtige, lave skridt fra side til side er præcis, hvad du gør i en vending.",
+            "en": "Quick, low steps from side to side is exactly what you do in a tack."
+          },
+          "animation": "assets/animations/sideskridt.mp4",
+          "video_url": null
+        }
+      ]
+    }
+  },
+  "types": {
+    "A": {
+      "counts_as": 1
+    },
+    "B": {
+      "counts_as": 1
+    },
+    "long": {
+      "counts_as": 1,
+      "minutes": 15,
+      "options": {
+        "da": [
+          "3 runder af pas A eller B",
+          "2 runder + 5 minutters sejlerleg (knobløb, port/styrbord, trillebør-stafet)"
+        ],
+        "en": [
+          "3 rounds of session A or B",
+          "2 rounds + 5 minutes of a sailing game (knot race, port/starboard, wheelbarrow relay)"
+        ]
+      }
+    },
+    "micro": {
+      "counts_as": 1,
+      "minutes": 3
+    },
+    "bonus": {
+      "counts_as": 1
+    }
+  }
+}

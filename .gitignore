@@ -1,0 +1,15 @@
+# Source package (kept outside git)
+*.zip
+
+# Local env and secrets
+.env
+*.pem
+
+# Build / deps
+node_modules/
+__pycache__/
+.venv/
+build/
+.svelte-kit/
+test-results/
+playwright-report/
