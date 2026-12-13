@@ -7,11 +7,16 @@ import './style/components.css'
 import { onUnauthorized } from './api'
 import { applyLocale, getLocale, onLocaleChange } from './i18n'
 import { navigate, rerender, startRouter } from './router'
+import { captureInstallPrompt } from './offline/pwa'
+import { startSync } from './offline/sync'
 import { clearMe, getMe, loadMe } from './state'
+import { trackScreens } from './screens/lastScreen'
+import { mountTimebar } from './screens/timebar'
 
 const REFRESH_AFTER_MS = 5 * 60 * 1000
 
 async function boot(): Promise<void> {
+  captureInstallPrompt() // the browser's install offer comes early; keep it for the install screen
   const root = document.getElementById('app')
   if (!root) return
   applyLocale(getLocale()) // sets <html lang> from the device choice before anything renders
@@ -38,7 +43,21 @@ async function boot(): Promise<void> {
     }
   })
 
+  trackScreens()
+  mountTimebar()
   startRouter(root)
+  startSync() // sends sessions that were saved offline (offline/sync.ts)
+  registerServiceWorker()
+}
+
+/** The service worker only exists in the production build (the Vite dev server has no /sw.js). */
+function registerServiceWorker(): void {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
+  // Wait for the page to finish loading so the worker's install doesn't compete with the first screen.
+  // boot() is async, so `load` may already have fired.
+  const register = () => navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(err => console.warn('service worker', err))
+  if (document.readyState === 'complete') register()
+  else window.addEventListener('load', register, { once: true })
 }
 
 void boot()

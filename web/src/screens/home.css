@@ -1,0 +1,89 @@
+/* Home ("Denne uge") and the child's "Min uge". Tokens only (style/tokens.css). */
+
+.home { padding-top: var(--sp-2); }
+
+.home__head { display: flex; flex-direction: column; gap: var(--sp-3); }
+.home__title { font-size: var(--fs-2xl); }
+.home__hello { display: flex; align-items: center; gap: var(--sp-4); }
+.home__hello-name { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-xl); color: var(--navy); line-height: 1.15; }
+
+/* Sailor row: avatar + name + small buoy, then the joint weeks */
+.sailor-row { display: flex; flex-direction: column; gap: var(--sp-3); }
+.sailor-row__list { display: flex; gap: var(--sp-2); overflow-x: auto; padding: 2px 2px var(--sp-1); margin-inline: -2px; scrollbar-width: none; }
+.sailor-row__list::-webkit-scrollbar { display: none; }
+.sailor-chip {
+  display: flex; align-items: center; gap: var(--sp-2); flex: none;
+  min-height: 56px; padding: var(--sp-1) var(--sp-3) var(--sp-1) var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--surface); box-shadow: inset 0 0 0 2px var(--line);
+  font-weight: 700; color: var(--navy);
+  transition: box-shadow var(--dur-2), background var(--dur-2);
+}
+button.sailor-chip:active { transform: scale(0.98); }
+.sailor-chip.is-active { background: var(--blue-soft); box-shadow: inset 0 0 0 3px var(--blue); }
+.sailor-chip .buoy { margin-left: var(--sp-1); }
+.sailor-chip .buoy svg { width: 24px; height: 32px; }
+.joint {
+  display: inline-flex; align-items: center; gap: var(--sp-2); align-self: flex-start;
+  min-height: 32px; padding: 0 var(--sp-3);
+  border-radius: var(--r-pill); background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: var(--fs-sm); font-weight: 600; color: var(--text-muted);
+}
+.joint svg { width: 18px; height: 18px; color: var(--blue); }
+.joint--now { background: var(--kelp-soft); box-shadow: none; color: var(--kelp); }
+.joint--now svg { color: var(--kelp); }
+
+/* The big buoys */
+.home__buoys {
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-2);
+  padding: var(--sp-6) var(--sp-4) var(--sp-5);
+  border-radius: var(--r-xl);
+  background: linear-gradient(180deg, var(--sea-100) 0%, var(--sea-50) 100%);
+  box-shadow: inset 0 0 0 1px var(--sea-200);
+  position: relative; overflow: hidden;
+}
+.home__buoys > * { position: relative; z-index: 1; }
+.home__buoys.is-done { background: linear-gradient(180deg, #fff7d1 0%, var(--sea-50) 100%); box-shadow: inset 0 0 0 1px #f3dc83; }
+.home__buoys-name { display: flex; align-items: center; gap: var(--sp-2); font-weight: 700; color: var(--navy); }
+.home__buoys-caption { font-size: var(--fs-sm); color: var(--text-muted); text-align: center; }
+.home__buoys .buoy-pair__caption { font-size: var(--fs-xl); }
+
+.home__log .btn { min-height: 72px; font-size: var(--fs-lg); box-shadow: var(--shadow-sun); }
+.home__log .btn svg { width: 28px; height: 28px; }
+
+.home__stats .stat { padding: var(--sp-3); }
+.home__stats .stat__label { font-size: 0.6875rem; letter-spacing: 0.04em; }
+.home__stats .stat__value { font-size: var(--fs-lg); }
+.home__stats .stat__value small { font-size: var(--fs-xs); }
+.home__streak-note { margin-top: calc(var(--sp-2) * -1); }
+
+/* Child: family avatars */
+.family-dots { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
+.family-dots li { display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); min-width: 56px; }
+.family-dots__name { font-size: var(--fs-sm); font-weight: 600; color: var(--text-muted); }
+.family-dots .avatar__dot { background: var(--kelp); }
+
+/* Mini route chart */
+.chart-card { gap: var(--sp-3); padding: var(--sp-3) var(--sp-4) var(--sp-4); }
+.chart-card__svg svg { width: 100%; height: auto; }
+
+.home__week-text {
+  display: flex; align-items: center; gap: var(--sp-3); justify-content: center;
+  color: var(--text-muted); font-weight: 600; text-align: center;
+}
+.home__week-text svg { width: 20px; height: 20px; color: var(--sun-deep); flex: none; }
+.home__badge-note { text-decoration: none; align-items: center; }
+.home__badge-note > div { flex: 1; font-weight: 600; }
+.home__badge-note svg:last-child { color: var(--text-light); width: 20px; height: 20px; margin: 0; }
+
+/* "Ugens pas": this week's sessions with who logged them, and undo */
+.week-sessions { display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.week-session { display: flex; align-items: center; gap: var(--sp-3); }
+.week-session + .week-session { border-top: 1px solid var(--line); padding-top: var(--sp-3); }
+.week-session__avatars { display: flex; flex: none; width: 56px; }
+.week-session__avatars > * + * { margin-left: -10px; }
+.week-session__text { display: flex; flex: 1; flex-direction: column; min-width: 0; gap: 2px; }
+.week-session__text > strong { display: flex; align-items: center; gap: var(--sp-2); }
+.week-session__joint { font-size: var(--fs-xs); }
+.week-session__undo { flex: none; }

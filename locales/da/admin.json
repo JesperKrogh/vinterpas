@@ -1,0 +1,151 @@
+{
+  "invitation_status": {
+    "pending": "Ikke sendt endnu",
+    "sent": "Sendt",
+    "used": "Brugt",
+    "expired": "Udløbet"
+  },
+  "menu": {
+    "lead": "Her styrer du piloten og turene.",
+    "pilot": {
+      "title": "Pilotstatus",
+      "text": "Aktivering, enheder, push, fejl og feedback"
+    },
+    "tour": {
+      "title": "Tur og rute",
+      "text": "Datoer, uger, havne, besætninger og ugetekster"
+    },
+    "invites": {
+      "title": "Invitationer",
+      "text": "Indsæt eller upload e-mailadresser og send"
+    }
+  },
+  "timebar": {
+    "time": "Tid: {time}",
+    "fake": "falsk",
+    "change": "Skift",
+    "title": "Tidsmaskine",
+    "pick": "Sæt tiden til",
+    "running": "Lad tiden løbe videre derfra",
+    "set": "Sæt tid",
+    "real": "Brug rigtig tid",
+    "jobs": "Kør nu",
+    "close_week": "Kør ugelukning nu",
+    "reminders": "Send påmindelser nu",
+    "chart": "Opdatér søkortet nu",
+    "done": "Færdig"
+  },
+  "pilot": {
+    "tour": "Tur",
+    "families": "Pilotfamilier",
+    "activation": "Aktivering",
+    "activation_hint": "{n} har logget et pas. Median {hours} timer til første pas.",
+    "child_devices": "Parret barneenhed",
+    "child_devices_hint": "{paired} af {total} familier med børnekonto",
+    "push": "Push slået til",
+    "push_hint": "{n} familier",
+    "invitations": "Invitationer",
+    "open_invites": "Åbn invitationer",
+    "weekly": "Ugens sværeste",
+    "fun": "Hvordan var det?",
+    "bugs": "{n|# fejlrapport|# fejlrapporter}",
+    "latest": "Seneste feedback",
+    "none": "Intet endnu.",
+    "csv": "Hent feedback som CSV",
+    "kind": {
+      "weekly": "Uge",
+      "bug": "Fejl",
+      "final": "Slut"
+    }
+  },
+  "invites": {
+    "add": "Tilføj invitationer",
+    "add_text": "Én e-mailadresse pr. linje, eller en CSV med kolonnen email.",
+    "paste": "Indsæt adresser",
+    "upload": "Vælg fil",
+    "send_now": "Send invitationerne med det samme",
+    "import": "Tilføj",
+    "list": "Alle invitationer",
+    "filter": "Filtrér på status",
+    "all": "Alle",
+    "empty": "Ingen invitationer her.",
+    "send": "Send",
+    "resend": "Send igen",
+    "remove": "Fjern",
+    "remove_text": "Vil du fjerne invitationen til {email}?",
+    "sent_toast": "Invitationen er sendt.",
+    "send_failed_toast": "Mailen kunne ikke sendes. Prøv igen om lidt.",
+    "sent_on": "Sendt {date}",
+    "used_on": "Brugt {date}",
+    "not_sent": "Ikke sendt endnu",
+    "dev_links": "Links til test (kun lokalt)",
+    "result": {
+      "created": "{n|# ny invitation|# nye invitationer} oprettet.",
+      "sent": "{n|# sendt|# sendt}.",
+      "send_failed": "{n|# mail kunne|# mails kunne} ikke sendes.",
+      "already_invited": "{n|# adresse|# adresser} var allerede inviteret.",
+      "already_used": "{n|# adresse|# adresser} har allerede brugt en invitation.",
+      "duplicate": "{n|# dublet|# dubletter} i filen blev sprunget over.",
+      "invalid": "Linjer uden gyldig adresse: {lines}."
+    }
+  },
+  "tour": {
+    "saved": "Gemt",
+    "pick": "Tur",
+    "new": "Ny tur",
+    "create": "Opret tur",
+    "key": "Nøgle",
+    "key_hint": "Små bogstaver, tal og bindestreg. Kan ikke ændres bagefter.",
+    "name_da": "Navn (dansk)",
+    "name_en": "Navn (engelsk)",
+    "settings": "Datoer og regler",
+    "start": "Første dag",
+    "end": "Sidste dag",
+    "dates_locked": "Der er lukket uger i turen, så datoerne kan ikke flyttes.",
+    "route_total": "Rutens længde (sm)",
+    "backfill": "Efterregistrering til og med",
+    "min_crew": "Mindst antal sejlere pr. besætning",
+    "target": "Deltagelsesmål",
+    "target_hint": "0,60 er 60 %",
+    "crew_from": "Besætningskonkurrence fra uge",
+    "crew_from_hint": "Tom betyder ingen konkurrence.",
+    "joker": "Joker",
+    "joker_per_tour": "Én pr. tur",
+    "joker_per_month": "Én pr. måned",
+    "flags": "Til og fra",
+    "is_pilot": "Pilottur",
+    "invite_only": "Kun med invitation",
+    "feature": {
+      "crews": "Besætninger",
+      "feedback": "Feedback i appen",
+      "picture_code": "Billedkode"
+    },
+    "weeks": "{n|# måleuge|# måleuger}",
+    "regenerate": "Gendan uger fra datoerne",
+    "ports": "Havne",
+    "ports_text": "Sømil er den samlede distance fra start til havnen.",
+    "no_ports": "Ingen havne endnu.",
+    "port": {
+      "add": "Tilføj havn",
+      "seq": "Rækkefølge",
+      "nm": "Sømil fra start",
+      "nm_hint": "Højst {total} sm",
+      "nm_short": "{nm} sm",
+      "xy_hint": "Placering på kortet, x 0-1000 og y 0-700",
+      "delete_text": "Vil du fjerne havnen {name}?"
+    },
+    "crews": "Besætninger",
+    "no_crews": "Ingen besætninger endnu.",
+    "crew": {
+      "add": "Tilføj besætning",
+      "assign": "Fordel familier",
+      "color": "Farve",
+      "counts": "{families} fam. · {sailors} sejlere",
+      "delete_text": "Vil du fjerne besætningen {name}?"
+    },
+    "texts": "Ugetekster",
+    "texts_text": "En lille tekst pr. uge, fx ugens knob. Udfyld begge sprog.",
+    "text_da": "Tekst (dansk)",
+    "text_en": "Tekst (engelsk)"
+  }
+}

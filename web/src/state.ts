@@ -71,6 +71,6 @@ export async function loadMe(): Promise<Me> {
 
 /** Forget the session locally (after 401 or logout). */
 export function clearMe(): void {
-  try { localStorage.removeItem(CACHE_KEY) } catch { /* ignore */ }
+  try { localStorage.removeItem(CACHE_KEY); localStorage.removeItem('vp_home') } catch { /* ignore */ }
   setMe(anonymousMe())
 }

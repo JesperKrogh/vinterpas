@@ -1,0 +1,29 @@
+{
+  "title": "Put the app on your home screen",
+  "installed": "The app is on your home screen. You are all set.",
+  "step": "Step {n}",
+  "done": "I have done this",
+  "ios": {
+    "lead": "On iPhone and iPad the app must be on the home screen before it can send reminders and open quickly.",
+    "share": "Tap the Share button at the bottom of Safari.",
+    "add": "Choose \"Add to Home Screen\" and tap Add.",
+    "open": "Open Vinterpas from the icon on your home screen. Log in again if you are asked to.",
+    "why": "When the app is on your home screen we can send a friendly reminder on your anchor days."
+  },
+  "android": {
+    "lead": "Put the app on your home screen and it opens like any other app.",
+    "button": "Add to home screen",
+    "ok": "The app is on your home screen."
+  },
+  "other": {
+    "lead": "Open your browser's menu and choose \"Install\" or \"Add to Home Screen\"."
+  },
+  "push": {
+    "lead": "Would you like a friendly reminder on your anchor days? At most two a week.",
+    "button": "Turn on reminders",
+    "on": "Reminders are on for this device.",
+    "denied": "Reminders are blocked in the browser. You can allow them in the device settings.",
+    "enabled": "Reminders are on.",
+    "not_enabled": "Reminders were not turned on."
+  }
+}

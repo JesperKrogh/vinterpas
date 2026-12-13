@@ -78,3 +78,12 @@ Claude Code committer og pusher til `JesperKrogh/vinterpas`. Jesper står for `f
 ## ADR-012 – Oversættelser opdelt pr. område (13.12.2026)
 **Beslutning:** Teksterne ligger i `locales/da/<område>.json` og `locales/en/<område>.json` i stedet for én `locales/da.json`. API og frontend fletter filerne ved indlæsning. `scripts/check-i18n.mjs` fejler i CI, hvis en nøgle mangler på et af sprogene.
 **Begrundelse:** Flere udviklere (og agenter) kan arbejde på hver sin skærm uden konflikter i én stor fil. Spec'ens krav (ingen hardkodede strenge, CI-tjek) er uændret.
+
+## ADR-013 – Fortolkninger i point, joker og mærker (13.12.2026)
+Valgt under bygningen af `scoring`. Detaljer og tests er i `docs/scoring.md`.
+- **Jokeren** bruges kun, når der er en streak at beskytte (streak mindst 1). Ellers gemmes den til senere.
+- **"Måleuger i alt"** tæller kun uger, hvor målet 2/2 er nået. Jokeruger tæller ikke med.
+- **Havnemærker** gives til alle familier, der har logget mindst ét sejlerpas i etapen frem til den uge, hvor båden nåede havnen.
+- **`stormvejr`** gives i turens genstartsuge (`restart_week_seqs`), så intet ugenummer er hardkodet.
+- **`pilot`** gives, når familien har givet feedback af en hvilken som helst slags, også en smiley efter et pas.
+- **Ugelukning** kører dagligt kl. 03:00 (`jobs.close_due_weeks`), ikke kun mandag, fordi sammenlagte uger (fx "Uge 53 + 1") slutter på andre dage end søndag.

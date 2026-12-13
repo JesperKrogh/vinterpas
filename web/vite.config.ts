@@ -1,4 +1,5 @@
-import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { build as viteBuild, defineConfig, loadEnv, type Plugin } from 'vite'
+import { createHash } from 'node:crypto'
 import { cpSync, createReadStream, existsSync, statSync } from 'node:fs'
 import { resolve, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -37,6 +38,50 @@ function animations(): Plugin {
   }
 }
 
+
+/**
+ * The service worker (src/sw.ts) is built on its own into dist/sw.js as one
+ * classic script (a service worker can't share chunks with the app), plus
+ * dist/precache.json: the list of app files it caches on install. The version
+ * is a hash of the (content-hashed) file names, so every deploy gets a new
+ * cache and the old one is deleted on activate. Dev server: no service worker.
+ */
+function serviceWorker(): Plugin {
+  let root = WEB
+  let outDir = 'dist'
+  let isBuild = false
+  return {
+    name: 'vinterpas-service-worker',
+    apply: 'build',
+    configResolved(cfg) {
+      root = cfg.root
+      outDir = resolve(cfg.root, cfg.build.outDir)
+      isBuild = cfg.command === 'build'
+    },
+    generateBundle(_opts, bundle) {
+      const files = Object.keys(bundle).filter(f => /\.(js|css)$/.test(f)).map(f => `/${f}`).sort()
+      const all = ['/', '/icons/icon-192.png', '/icons/favicon.svg', '/manifest.webmanifest', '/fonts/inter-latin.woff2', '/fonts/inter-latin-ext.woff2', '/fonts/montserrat-latin.woff2', '/fonts/montserrat-latin-ext.woff2', ...files]
+      const version = createHash('sha1').update(files.join('|')).digest('hex').slice(0, 10)
+      this.emitFile({ type: 'asset', fileName: 'precache.json', source: JSON.stringify({ version, files: all }) })
+    },
+    async closeBundle() {
+      if (!isBuild) return
+      await viteBuild({
+        configFile: false,
+        root,
+        logLevel: 'warn',
+        publicDir: false,
+        build: {
+          outDir,
+          emptyOutDir: false,
+          target: 'es2022',
+          lib: { entry: resolve(root, 'src/sw.ts'), formats: ['iife'], name: 'vinterpasSw', fileName: () => 'sw.js' },
+        },
+      })
+    },
+  }
+}
+
 // SPA routes under /dev/* that must NOT be proxied to the API.
 const SPA_DEV_ROUTES = new Set(['/dev/login', '/dev/ui'])
 
@@ -50,7 +95,7 @@ export default defineConfig(({ mode }) => {
   const proxy = { target, changeOrigin: false, xfwd: true }
 
   return {
-    plugins: [animations()],
+    plugins: [animations(), serviceWorker()],
     build: {
       target: 'es2022',
       outDir: 'dist',

@@ -2,5 +2,36 @@
   "signature": "Hilsen\nKØS Sejlsport",
   "footer": "Du får denne mail, fordi din familie er med i KØS Vinterpas.",
   "unsubscribe": "Afmeld mandagsmailen",
-  "greeting": "Hej {name}"
+  "greeting": "Hej {name}",
+  "greeting_plain": "Hej",
+  "invitation": {
+    "subject": "Du er inviteret til KØS Vinterpas",
+    "body": "KØS Sejlsport inviterer jer med i Vinterpas, en lille app der hjælper familien med at holde formen ved lige hen over vinteren. Målet er to korte pas om ugen, alene eller sammen, og hver gang sejler klubbens båd lidt længere på søkortet.\n\nTryk på knappen og log ind med din konto fra KØS Sejlsport. Linket virker i 14 dage.\n\nHvis du ikke kender KØS Sejlsport, kan du bare slette mailen.",
+    "cta": "Kom med i Vinterpas"
+  },
+  "coparent": {
+    "subject": "{inviter} har inviteret dig til familiens Vinterpas",
+    "body": "{inviter} har inviteret dig til at være med i familiens KØS Vinterpas. Her kan I holde styr på familiens pas og følge klubbens båd på søkortet.\n\nTryk på knappen og log ind med din konto fra KØS Sejlsport. Linket virker i 14 dage.\n\nHvis du ikke kender {inviter}, kan du bare slette mailen.",
+    "cta": "Kom med i familien"
+  },
+  "weekly": {
+    "subject": "Jeres uge i Vinterpas ({week})",
+    "body": "Sådan gik {week} i familien:\n\n{lines}\n\n{chart_line}\n\n{crew_line}\n\n{gentle}\n\nHav en god uge på vandet, selv om det foregår i stuen.",
+    "cta": "Åbn Vinterpas",
+    "line": "{name}: {done}/{goal} pas",
+    "chart": "Klubbens båd har sejlet {nm} sømil i alt.",
+    "crew": "Besætningen {crew} lå på {pct} % i ugen.",
+    "gentle": "En stille uge sker for alle. Et mikropas på 3 minutter tæller. Prøv i aften?"
+  },
+  "restart": {
+    "subject": "Ny etape: kom med!",
+    "body": "En ny etape af {tour_name} er i gang, og der er plads til alle, også dem der har holdt en pause.\n\nEt kort pas på 5 minutter tæller, og I sejler videre derfra.",
+    "cta": "Åbn Vinterpas"
+  },
+  "unsubscribed": {
+    "title": "Du er afmeldt",
+    "body": "Du får ikke flere mandagsmails fra KØS Vinterpas. Du kan slå dem til igen under Indstillinger i appen.",
+    "invalid_title": "Linket virker ikke",
+    "invalid_body": "Afmeldingslinket er ikke gyldigt. Du kan slå mandagsmailen fra under Indstillinger i appen."
+  }
 }

@@ -106,8 +106,12 @@ function resolveHome(): { route: Route } | { redirect: string } {
   const p = me.principal
   if (p.kind === 'anon') return { route: { path: '/', load: S.landing, title: 'common.app_name', access: 'public', chrome: 'bare' } }
   if (p.kind === 'guardian' && me.needs_onboarding) return { redirect: '/velkommen' }
+  // An admin or trainer without a family of their own has no Home: admins get the admin menu,
+  // anyone else can still start a family.
+  if (p.kind === 'guardian' && !me.family) return { redirect: p.is_admin ? '/admin' : '/velkommen' }
   if (p.kind === 'child') return { route: { path: '/', load: S.homeChild, title: 'common.nav.home_child', access: 'user', tab: 'home' } }
-  return { route: { path: '/', load: S.home, title: 'common.nav.home', access: 'user', tab: 'home' } }
+  // A young person (15+) gets the "Min uge" layout from home.ts, so the title matches it.
+  return { route: { path: '/', load: S.home, title: p.kind === 'youth' ? 'common.nav.home_child' : 'common.nav.home', access: 'user', tab: 'home' } }
 }
 
 function matchPath(pattern: string, path: string): Params | null {

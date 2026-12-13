@@ -1,0 +1,145 @@
+"""Pairing a child's own device: code + QR, 10 minutes, single use, hashed, rate-limited (spec 2.3, 11.5)."""
+
+from datetime import timedelta
+
+from tests.conftest import login_as, post
+from tests.integration.core_helpers import count, new_client, send, session_body
+from vinterpas import clock, db, seed
+
+
+def _code(parent, pid=seed.P_IDA):
+    r = post(parent, f"/api/family/participants/{pid}/pairing-code")
+    assert r.status_code == 201, r.get_json()
+    return r.get_json()
+
+
+def test_pairing_flow_end_to_end(make_app, seeded):
+    parent = new_client(make_app, "parent-anna")
+    made = _code(parent)
+    assert len(made["code"]) == 6 and made["code"].isdigit()
+    assert made["qr_svg"].startswith("<svg") and "viewBox" in made["qr_svg"]
+    assert made["url"].endswith(f"/barn?code={made['code']}")
+    # Ten minutes, counted on the wall clock.
+    exp = clock.parse_instant(made["expires_at"]) if isinstance(made["expires_at"], str) else made["expires_at"]
+    assert timedelta(minutes=9) < exp - clock.wall_now() <= timedelta(minutes=10)
+
+    kid = parent.application.test_client()
+    r = post(kid, "/api/child/pair", {"code": made["code"], "label": "  Idas   nye telefon "})
+    assert r.status_code == 200
+    assert r.get_json()["participant"]["nickname"] == "Ida"
+    assert "family" not in r.get_json() and "family_id" not in r.get_json()["participant"]
+    cookie = r.headers["Set-Cookie"]
+    assert "vp_device=" in cookie and "HttpOnly" in cookie and "SameSite=Lax" in cookie and "Domain" not in cookie
+
+    me = kid.get("/api/me").get_json()
+    assert me["principal"]["kind"] == "child" and me["principal"]["participant_id"] == seed.P_IDA
+    # The child logs a solo session without a parent present.
+    r = post(kid, "/api/sessions", session_body([seed.P_IDA], day="2026-12-18"))
+    assert r.status_code == 201 and r.get_json()["session"]["logged_via"] == "child_device"
+    # The parent sees the new device with its label.
+    devices = parent.get("/api/family").get_json()["participants"]
+    ida = next(p for p in devices if p["id"] == seed.P_IDA)
+    assert "Idas nye telefon" in {d["label"] for d in ida["devices"]}
+
+
+def test_code_is_stored_hashed_only(make_app, seeded):
+    parent = new_client(make_app, "parent-anna")
+    code = _code(parent)["code"]
+    with db.conn() as c:
+        rows = db.all(c, "SELECT code_hash FROM pairing_code")
+    assert rows and all(code not in r["code_hash"] and len(r["code_hash"]) == 64 for r in rows)
+
+
+def test_code_works_once(make_app, seeded):
+    parent = new_client(make_app, "parent-anna")
+    code = _code(parent)["code"]
+    first = parent.application.test_client()
+    second = parent.application.test_client()
+    assert post(first, "/api/child/pair", {"code": code, "label": "A"}).status_code == 200
+    r = post(second, "/api/child/pair", {"code": code, "label": "B"})
+    assert r.status_code == 400 and r.get_json()["error"] == "invalid_code"
+    assert count("SELECT count(*) FROM child_device WHERE label IN ('A', 'B')") == 1
+
+
+def test_expired_code_and_replaced_code_do_not_work(make_app, seeded):
+    parent = new_client(make_app, "parent-anna")
+    old = _code(parent)["code"]
+    new = _code(parent)["code"]  # replaces the unused old one
+    kid = parent.application.test_client()
+    assert post(kid, "/api/child/pair", {"code": old, "label": "x"}).status_code == 400
+    with db.conn() as c:
+        c.execute("UPDATE pairing_code SET expires_at = %s", (clock.wall_now() - timedelta(seconds=1),))
+    r = post(parent.application.test_client(), "/api/child/pair", {"code": new, "label": "x"})
+    assert r.status_code == 400 and r.get_json()["error"] == "invalid_code"
+
+
+def test_wrong_codes_are_rate_limited_per_ip(make_app, seeded):
+    parent = new_client(make_app, "parent-anna")
+    good = _code(parent)["code"]
+    kid = parent.application.test_client()
+    wrong = "000000" if good != "000000" else "111111"
+    answers = [post(kid, "/api/child/pair", {"code": wrong, "label": "x"}).status_code for _ in range(5)]
+    assert answers == [400] * 5
+    r = post(kid, "/api/child/pair", {"code": good, "label": "x"})
+    assert r.status_code == 429 and r.get_json()["error"] == "rate_limited"  # even the right one: locked
+    assert count("SELECT count(*) FROM child_device WHERE label = 'x'") == 0
+
+
+def test_malformed_codes_are_just_wrong(make_app, seeded):
+    kid = make_app().test_client()
+    for bad in ("12345", "1234567", "abcdef", "", None, 123456.0, ["123456"]):
+        r = post(kid, "/api/child/pair", {"code": bad})
+        assert r.status_code in (400, 429), bad
+
+
+def test_child_account_only_and_not_for_guardians_logged_in(make_app, seeded):
+    parent = new_client(make_app, "parent-anna")
+    assert post(parent, f"/api/family/participants/{seed.P_FAR}/pairing-code").status_code == 400
+    code = _code(parent)["code"]
+    r = post(parent, "/api/child/pair", {"code": code, "label": "x"})  # a guardian's own browser
+    assert r.status_code == 409 and r.get_json()["error"] == "logout_first"
+
+
+def test_other_familys_child_cannot_get_a_code(make_app, seeded):
+    parent = new_client(make_app, "parent-anna")
+    r = post(parent, f"/api/family/participants/{seed.P_NOAH}/pairing-code")
+    assert r.status_code == 404
+
+
+def test_revoked_device_is_401_on_the_very_next_request(make_app, seeded):
+    parent = new_client(make_app, "parent-anna")
+    kid = parent.application.test_client()
+    post(kid, "/api/child/pair", {"code": _code(parent)["code"], "label": "Idas iPad 2"})
+    assert kid.get("/api/home").status_code != 401
+    ida = next(p for p in parent.get("/api/family").get_json()["participants"] if p["id"] == seed.P_IDA)
+    dev = next(d for d in ida["devices"] if d["label"] == "Idas iPad 2")
+    assert send(parent, "delete", f"/api/devices/{dev['id']}").status_code == 200
+    r = kid.get("/api/sessions")
+    assert r.status_code == 401 and r.get_json()["error"] == "device_revoked"
+
+
+def test_removing_a_child_revokes_its_devices(make_app, seeded):
+    parent = new_client(make_app, "parent-anna")
+    kid = parent.application.test_client()
+    login_as(kid, "child-ida")
+    assert send(parent, "delete", f"/api/family/participants/{seed.P_IDA}").status_code == 200
+    assert kid.get("/api/sessions").status_code == 401
+    assert seed.P_IDA not in {p["id"] for p in parent.get("/api/family").get_json()["participants"]}
+
+
+def test_only_the_own_family_can_manage_devices(make_app, seeded):
+    parent = new_client(make_app, "parent-anna")
+    other_device = "70000000-0000-4000-8000-000000000002"  # Noah's seeded device (Berg)
+    assert send(parent, "delete", f"/api/devices/{other_device}").status_code == 404
+    assert send(parent, "patch", f"/api/devices/{other_device}", {"push_allowed": True}).status_code == 404
+
+
+def test_push_for_a_child_device_is_off_until_a_parent_allows_it(make_app, seeded):
+    parent = new_client(make_app, "parent-anna")
+    ida = next(p for p in parent.get("/api/family").get_json()["participants"] if p["id"] == seed.P_IDA)
+    dev = ida["devices"][0]
+    assert dev["push_allowed"] is False
+    r = send(parent, "patch", f"/api/devices/{dev['id']}", {"push_allowed": True})
+    assert r.status_code == 200
+    assert count("SELECT count(*) FROM child_device WHERE id = %s AND push_allowed", dev["id"]) == 1
+    assert send(parent, "patch", f"/api/devices/{dev['id']}", {"push_allowed": "yes"}).status_code == 400

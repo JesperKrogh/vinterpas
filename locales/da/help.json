@@ -1,0 +1,73 @@
+{
+  "title": "Sådan virker appen",
+  "lead": "Kort fortalt: to korte pas om ugen, og klubbens båd sejler videre.",
+  "version": {
+    "label": "Vælg version",
+    "adult": "Til voksne",
+    "kids": "Til børn"
+  },
+  "adult": {
+    "goal": {
+      "title": "Rutinen",
+      "text": "Målet er 2 pas om ugen på 5 til 10 minutter. Et pas er pas A, pas B, et mikropas eller en bonusleg. Alle pas tæller lige meget."
+    },
+    "log": {
+      "title": "Log et pas",
+      "text": "Tryk på Log pas på forsiden. Dagen er sat til i dag, og alle er valgt. Tryk Gem, så er det klaret. Er I offline, bliver passet gemt og sendt, når der er forbindelse igen."
+    },
+    "alone_together": {
+      "title": "Alene eller sammen",
+      "text": "Det tæller lige meget, om sejleren træner alene eller sammen med andre. Der er ingen ekstra point for fællespas og intet minus for solopas. Fællesskab belønnes med mærker."
+    },
+    "streak": {
+      "title": "Streak og joker",
+      "text": "En streak er antallet af uger i træk, hvor målet er nået. Mangler en uge sit mål, træder jokeren automatisk til, så streaken ikke går i stå. Jokeren gælder én gang pr. tur i Ven Rundt og én gang pr. måned i Sjælland Rundt. En ny tur starter en ny streak."
+    },
+    "chart": {
+      "title": "Søkortet",
+      "text": "Alle sejleres pas samles i klubbens båd, der sejler en rute med havne undervejs. Familiens eget bidrag kan kun ses af familien. Andre familier vises aldrig."
+    },
+    "who_sees": {
+      "title": "Hvem kan se hvad?",
+      "text": "Forældre i familien kan se alle familiens pas. Trænerne kan se, om en sejler er aktiv, men ikke mere end det. Børn kan se, hvem i familien der har trænet. Andre familier kan ikke se jeres navne eller pas."
+    },
+    "privacy": {
+      "title": "Dine data",
+      "text": "Børn har ingen e-mail og ingen fritekst i appen. I kan til enhver tid hente alle jeres data eller slette familien under Indstillinger. Påmindelser er slået fra, indtil en forælder slår dem til."
+    },
+    "problem": {
+      "title": "Noget virker ikke?",
+      "text": "Brug Noget virker ikke i menuen. Så får vi besked og kan rette det."
+    }
+  },
+  "kids": {
+    "goal": {
+      "title": "Hvad skal jeg?",
+      "text": "Tag to korte pas hver uge. Det tager kun 5 til 10 minutter. Du kan træne alene eller sammen med din familie. Begge dele tæller."
+    },
+    "log": {
+      "title": "Sådan logger du et pas",
+      "text": "Tryk på den store knap Log pas. Vælg, hvem der var med. Tryk Gem. Så fylder bøjerne op!"
+    },
+    "buoys": {
+      "title": "Bøjerne",
+      "text": "To bøjer er to pas. Når begge er fyldt, har du klaret ugen. Så får du en lille sejlads på skærmen."
+    },
+    "joker": {
+      "title": "Hvad er en joker?",
+      "text": "Hvis du en uge ikke når to pas, kan jokeren hjælpe dig. Den bruges af sig selv, så din streak ikke stopper. Du får kun én ad gangen, så brug den som en ekstra redningsvest."
+    },
+    "chart": {
+      "title": "Klubbens båd",
+      "text": "Alle børns pas sejler klubbens båd længere ad ruten på søkortet. I sejler den sammen."
+    },
+    "who_sees": {
+      "title": "Hvem kan se, hvad jeg gør?",
+      "text": "Din mor eller far kan se, hvornår du har trænet. Trænerne kan også se, om du er med. Andre børn og andre familier kan ikke se dig."
+    },
+    "problem": {
+      "title": "Hvis noget er svært",
+      "text": "Spørg en voksen. De kan hjælpe dig, hvis appen driller."
+    }
+  }
+}

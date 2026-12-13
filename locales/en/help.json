@@ -1,0 +1,73 @@
+{
+  "title": "How the app works",
+  "lead": "In short: two short sessions a week, and the club boat sails on.",
+  "version": {
+    "label": "Choose version",
+    "adult": "For grown-ups",
+    "kids": "For kids"
+  },
+  "adult": {
+    "goal": {
+      "title": "The routine",
+      "text": "The goal is 2 sessions a week of 5 to 10 minutes. A session is session A, session B, a micro session or a bonus game. All sessions count the same."
+    },
+    "log": {
+      "title": "Log a session",
+      "text": "Tap Log session on the home screen. The day is set to today and everyone is selected. Tap Save and you are done. If you are offline, the session is stored and sent when you are back online."
+    },
+    "alone_together": {
+      "title": "Alone or together",
+      "text": "It counts the same whether a sailor trains alone or with others. There are no extra points for joint sessions and no penalty for training alone. Training together is rewarded with badges."
+    },
+    "streak": {
+      "title": "Streak and joker",
+      "text": "A streak is the number of weeks in a row where the goal was reached. If a week misses its goal, the joker steps in automatically so the streak keeps going. You get one joker per tour in Around Ven and one per month in Around Zealand. A new tour starts a new streak."
+    },
+    "chart": {
+      "title": "The sea chart",
+      "text": "Every sailor's sessions add up to the club boat, which sails a route with harbours along the way. Only the family can see its own contribution. Other families are never shown."
+    },
+    "who_sees": {
+      "title": "Who can see what?",
+      "text": "Parents in the family can see all of the family's sessions. The coaches can see whether a sailor is active, but nothing more than that. Children can see who in the family has trained. Other families can't see your names or sessions."
+    },
+    "privacy": {
+      "title": "Your data",
+      "text": "Children have no e-mail and no free text in the app. You can download all your data or delete the family at any time under Settings. Reminders are off until a parent turns them on."
+    },
+    "problem": {
+      "title": "Something not working?",
+      "text": "Use Something isn't working in the menu. Then we get a message and can fix it."
+    }
+  },
+  "kids": {
+    "goal": {
+      "title": "What do I do?",
+      "text": "Do two short sessions every week. It only takes 5 to 10 minutes. You can train on your own or with your family. Both count."
+    },
+    "log": {
+      "title": "How to log a session",
+      "text": "Tap the big Log session button. Choose who took part. Tap Save. Then the buoys fill up!"
+    },
+    "buoys": {
+      "title": "The buoys",
+      "text": "Two buoys are two sessions. When both are full, you have done your week. Then a little boat sails across the screen."
+    },
+    "joker": {
+      "title": "What is a joker?",
+      "text": "If you don't get two sessions in a week, the joker can help you. It is used by itself so your streak doesn't stop. You only get one at a time, so think of it as a spare life jacket."
+    },
+    "chart": {
+      "title": "The club boat",
+      "text": "All the children's sessions sail the club boat further along the route on the sea chart. You sail it together."
+    },
+    "who_sees": {
+      "title": "Who can see what I do?",
+      "text": "Your mum or dad can see when you have trained. The coaches can also see if you are taking part. Other children and other families can't see you."
+    },
+    "problem": {
+      "title": "If something is hard",
+      "text": "Ask a grown-up. They can help you if the app acts up."
+    }
+  }
+}

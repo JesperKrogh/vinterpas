@@ -2,5 +2,36 @@
   "signature": "Best wishes\nKØS Sejlsport",
   "footer": "You're getting this e-mail because your family is part of KØS Vinterpas.",
   "unsubscribe": "Unsubscribe from the Monday e-mail",
-  "greeting": "Hi {name}"
+  "greeting": "Hi {name}",
+  "greeting_plain": "Hi",
+  "invitation": {
+    "subject": "You are invited to KØS Vinterpas",
+    "body": "KØS Sejlsport is inviting your family to Vinterpas, a small app that helps you stay fit over the winter. The goal is two short sessions a week, alone or together, and every time the club's boat sails a little further on the sea chart.\n\nTap the button and log in with your KØS Sejlsport account. The link works for 14 days.\n\nIf you don't know KØS Sejlsport, you can simply delete this e-mail.",
+    "cta": "Join Vinterpas"
+  },
+  "coparent": {
+    "subject": "{inviter} has invited you to the family's Vinterpas",
+    "body": "{inviter} has invited you to join the family's KØS Vinterpas. Here you keep track of the family's sessions and follow the club's boat on the sea chart.\n\nTap the button and log in with your KØS Sejlsport account. The link works for 14 days.\n\nIf you don't know {inviter}, you can simply delete this e-mail.",
+    "cta": "Join the family"
+  },
+  "weekly": {
+    "subject": "Your week in Vinterpas ({week})",
+    "body": "Here is how {week} went for the family:\n\n{lines}\n\n{chart_line}\n\n{crew_line}\n\n{gentle}\n\nHave a good week on the water, even if it happens in the living room.",
+    "cta": "Open Vinterpas",
+    "line": "{name}: {done}/{goal} sessions",
+    "chart": "The club's boat has sailed {nm} nautical miles in total.",
+    "crew": "The {crew} crew was at {pct} % this week.",
+    "gentle": "A quiet week happens to everyone. A 3-minute micro session counts. Give it a go this evening?"
+  },
+  "restart": {
+    "subject": "A new stage: come along!",
+    "body": "A new stage of {tour_name} has begun, and there is room for everyone, including those who took a break.\n\nA short 5-minute session counts, and you sail on from there.",
+    "cta": "Open Vinterpas"
+  },
+  "unsubscribed": {
+    "title": "You are unsubscribed",
+    "body": "You won't get any more Monday e-mails from KØS Vinterpas. You can turn them back on under Settings in the app.",
+    "invalid_title": "This link doesn't work",
+    "invalid_body": "The unsubscribe link isn't valid. You can turn the Monday e-mail off under Settings in the app."
+  }
 }

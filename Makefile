@@ -10,7 +10,7 @@ export HOST_UID ?= $(shell id -u)
 export HOST_GID ?= $(shell id -g)
 
 .DEFAULT_GOAL := help
-.PHONY: help up down build migrate seed reset logs test test-unit test-e2e check lint fmt i18n shell psql ps
+.PHONY: help up down build migrate seed reset logs test test-unit test-e2e check lint typecheck fmt i18n shell psql ps
 
 help: ## List the targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
@@ -45,17 +45,16 @@ test: test-unit test-e2e ## All tests: pytest (unit + integration) and Playwrigh
 test-unit: ## pytest: unit + integration tests against a fresh vinterpas_test database
 	$(API) python -m pytest $(ARGS)
 
-test-e2e: ## Playwright end-to-end tests (web/e2e), in the Playwright container
-	@if [ -d web/e2e ] && [ -f web/playwright.config.ts ]; then \
-		$(COMPOSE) --profile e2e run --rm e2e; \
-	else \
-		echo "test-e2e: web/e2e or web/playwright.config.ts not there yet - skipped"; \
-	fi
+test-e2e: ## Playwright end-to-end tests (web/e2e) in the Playwright container; needs `make migrate seed`
+	$(COMPOSE) --profile e2e run --rm e2e $(if $(ARGS),npx playwright test $(ARGS),)
 
-check: lint i18n ## Lint (ruff) and the i18n key check
+check: lint typecheck i18n ## Lint (ruff), TypeScript typecheck and the i18n key check
 
 lint: ## ruff over the API code
 	$(API) ruff check vinterpas tests
+
+typecheck: ## TypeScript typecheck of the web app (app + service worker)
+	$(NODE) sh -c 'cd web && npx --no-install tsc --noEmit && npx --no-install tsc --noEmit -p tsconfig.sw.json'
 
 fmt: ## Format the API code with ruff
 	$(API) ruff format vinterpas tests

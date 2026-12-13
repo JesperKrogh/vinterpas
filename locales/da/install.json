@@ -1,0 +1,29 @@
+{
+  "title": "Læg appen på hjemmeskærmen",
+  "installed": "Appen er lagt på hjemmeskærmen. Så er I klar.",
+  "step": "Trin {n}",
+  "done": "Det har jeg gjort",
+  "ios": {
+    "lead": "På iPhone og iPad skal appen ligge på hjemmeskærmen, før den kan sende påmindelser og hurtigt åbne.",
+    "share": "Tryk på Del-knappen nederst i Safari.",
+    "add": "Vælg \"Føj til hjemmeskærm\", og tryk Tilføj.",
+    "open": "Åbn Vinterpas fra ikonet på hjemmeskærmen. Log ind igen, hvis I bliver bedt om det.",
+    "why": "Ligger appen på hjemmeskærmen, kan vi sende en venlig påmindelse på jeres ankerdage."
+  },
+  "android": {
+    "lead": "Læg appen på hjemmeskærmen, så åbner den som en almindelig app.",
+    "button": "Læg på hjemmeskærmen",
+    "ok": "Så er appen lagt på hjemmeskærmen."
+  },
+  "other": {
+    "lead": "Åbn menuen i din browser og vælg \"Installér\" eller \"Føj til hjemmeskærm\"."
+  },
+  "push": {
+    "lead": "Vil I have en venlig påmindelse på jeres ankerdage? Højst to om ugen.",
+    "button": "Slå påmindelser til",
+    "on": "Påmindelser er slået til på denne enhed.",
+    "denied": "Påmindelser er slået fra i browseren. Du kan slå dem til i enhedens indstillinger.",
+    "enabled": "Påmindelser er slået til.",
+    "not_enabled": "Påmindelser blev ikke slået til."
+  }
+}

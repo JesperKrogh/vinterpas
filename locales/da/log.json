@@ -1,0 +1,64 @@
+{
+  "kind": {
+    "label": "Hvilket pas?",
+    "A": {
+      "title": "Pas A",
+      "sub": "Hæng ud og hold kursen"
+    },
+    "B": {
+      "title": "Pas B",
+      "sub": "Slag og bomning"
+    },
+    "long": {
+      "title": "Langt pas",
+      "sub": "ca. 15 min"
+    },
+    "micro": {
+      "title": "Mikropas",
+      "sub": "3 × 1 min"
+    },
+    "bonus": {
+      "title": "Bonus",
+      "sub": "Leg eller familieudgave"
+    }
+  },
+  "long": {
+    "base": "Bygger på",
+    "base_A": "Pas A",
+    "base_B": "Pas B",
+    "counts": "Det lange pas tæller som ét pas – ligesom A og B."
+  },
+  "save": "Gem pas",
+  "who": {
+    "label": "Hvem var med?",
+    "hint": "Alle er valgt. Tryk på dem, der ikke var med.",
+    "none": "Vælg mindst én, der var med.",
+    "child_label": "Dit pas",
+    "you": "{name} (dig)",
+    "anyone": "Var nogen med?"
+  },
+  "date": {
+    "label": "Hvornår?"
+  },
+  "fun": {
+    "label": "Hvordan var det? (valgfrit)",
+    "3": "Super sjovt",
+    "2": "Okay",
+    "1": "Ikke så sjovt"
+  },
+  "celebrate": {
+    "saved": "Pas gemt!",
+    "saved_text": "Godt sejlet.",
+    "saved_child": "Flot – du har trænet!",
+    "week_done": "Ugen er hjemme!",
+    "week_done_you": "Ugen er hjemme!",
+    "week_done_you_text": "Du har taget 2 pas i denne uge. Godt sejlet!",
+    "week_done_names": "{names} er i mål med ugen – 2 af 2 pas.",
+    "and": "og",
+    "new_badge": "Du har fået et nyt mærke! Se det under Mærker.",
+    "fun_title": "Hvordan var det?",
+    "fun_text": "Ét tryk, så hjælper du os med at gøre pas sjovere.",
+    "fun_thanks": "Tak!",
+    "fun_skip": "Spring over"
+  }
+}

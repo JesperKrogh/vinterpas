@@ -1,0 +1,22 @@
+{
+  "default_device_label": "Barnets enhed",
+  "title": "Log ind som sejler",
+  "lead": "Bed en voksen om en kode til din egen telefon eller tablet.",
+  "tabs": "Sådan logger du ind",
+  "tab_scan": "Scan kode",
+  "tab_shared": "Delt enhed",
+  "scan_text": "Scan QR-koden fra din forælder, eller skriv de 6 tal.",
+  "open_camera": "Åbn kameraet",
+  "camera_label": "Kamera til at scanne koden",
+  "or_code": "Eller skriv de 6 tal",
+  "code_label": "Din kode med 6 tal",
+  "go": "Log ind",
+  "err_length": "Koden har 6 tal. Prøv igen.",
+  "err_invalid": "Koden passer ikke, eller den er for gammel. Bed din forælder om en ny kode.",
+  "err_camera": "Kameraet er ikke tilgængeligt. Skriv de 6 tal i stedet.",
+  "shared_text": "Delt enhed med billedkode er ikke slået til endnu.",
+  "device_label": "Barnets enhed",
+  "welcome": "Hej {name}!",
+  "welcome_text": "Her kan du se din uge og logge dine pas. Din forælder og din træner kan se, om du har trænet.",
+  "start": "Kom i gang"
+}

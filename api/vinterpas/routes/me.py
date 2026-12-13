@@ -21,6 +21,7 @@ def tour_json(c: Any, tour: dict[str, Any], locale: str, today: Any) -> dict[str
         "name": tour["name_en"] if locale == "en" else tour["name_da"],
         "start_date": tour["start_date"],
         "end_date": tour["end_date"],
+        "backfill_until": tour.get("backfill_until"),
         "is_pilot": tour["is_pilot"],
         "features": tour["features"],
         "week": None

@@ -1,0 +1,51 @@
+{
+  "title": "Exercises",
+  "intro": "A session takes 5 to 10 minutes. Pick the one you feel like today.",
+  "format": "6 stations · 20 seconds on, 20 seconds rest",
+  "counts_as": "Counts as 1 session",
+  "minutes": "about {n} min",
+  "type": {
+    "a": "Session A",
+    "b": "Session B",
+    "long": "Long session",
+    "micro": "Micro session"
+  },
+  "pas": {
+    "open": "See session {pas}",
+    "stations": "{n|# station|# stations}",
+    "round_hint": "One round is plenty the first time. The standard is two rounds, about 10 minutes.",
+    "rounds_learning": "First time: 1 round, about 6 minutes",
+    "rounds_standard": "Standard: 2 rounds, about 10 minutes",
+    "how_it_works": "How a session works",
+    "how_it_works_text": "Do one exercise for 20 seconds, rest for 20 seconds, then move on to the next. When all six are done, you have finished a round.",
+    "warmup": "Warm-up",
+    "cooldown": "Stretching",
+    "stations_title": "The six stations",
+    "station": "Station {n}",
+    "not_found": "That session doesn't exist. Try session A or session B."
+  },
+  "long": {
+    "title": "Long session",
+    "text": "About {n} minutes, if you feel like it and have the time. It counts as 1 session, just like A and B, so there is no need to push."
+  },
+  "micro": {
+    "title": "Micro session",
+    "text": "{n} × 1 minute: pick three stations from session A or B. Perfect on a busy day. Counts as 1 session."
+  },
+  "exercise": {
+    "how": "How to do it",
+    "trains": "Trains",
+    "why": "Why it helps in the dinghy",
+    "easier": "Easier",
+    "harder": "Harder",
+    "video_label": "Animation: {name}",
+    "video_fallback": "Your browser can't show the video.",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next: {name}",
+    "prev": "Previous: {name}",
+    "back_to_pas": "All stations in session {pas}",
+    "not_found": "That exercise doesn't exist."
+  },
+  "error": "We couldn't load the exercises right now."
+}

@@ -1,0 +1,39 @@
+{
+  "title": "Søkort",
+  "next_port": "Næste havn: {port} om {nm} sm",
+  "arrived": "Båden er nået hjem til KØS!",
+  "club": {
+    "label": "Klubbens båd",
+    "progress": "{nm} af {total} sm",
+    "of": "sm af {total} sm"
+  },
+  "family_nm": "I har givet {nm} sm",
+  "family_hint": "Hvert pas fra jer hjælper klubbens båd videre. Andre familier kan ikke se jeres tal.",
+  "family_none": "Jeres pas bliver til sømil, så snart I har logget det første.",
+  "extra_lap": {
+    "title": "Ekstratur!",
+    "text": "Båden er sejlet hele vejen rundt og fortsætter. Nu {nm} sm ekstra."
+  },
+  "ended": "Turen er slut. Her kan I se, hvor langt klubben nåede.",
+  "before": "Turen starter snart. Så begynder klubbens båd at sejle.",
+  "empty": {
+    "title": "Søkortet åbner snart",
+    "text": "Når næste tur starter, kan I følge klubbens båd her."
+  },
+  "ports": {
+    "title": "Havne",
+    "reached": "Nået",
+    "to_go": "om {nm} sm",
+    "start": "Start og mål",
+    "total": "{nm} sm"
+  },
+  "weeks": {
+    "title": "Uge for uge",
+    "added": "+{nm} sm"
+  },
+  "map": {
+    "label": "Søkort over {tour}. Klubbens båd har sejlet {nm} af {total} sømil.",
+    "boat": "Klubbens båd",
+    "start": "Start"
+  }
+}

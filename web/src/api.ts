@@ -36,6 +36,8 @@ export interface Tour {
   name_en?: string
   start_date: string
   end_date: string
+  /** Until this day, sessions can be dated back to the tour start (user story 14). */
+  backfill_until?: string | null
   is_pilot: boolean
   features: Record<string, boolean>
   week: TourWeek | null
@@ -181,6 +183,6 @@ export async function logout(): Promise<void> {
     const res = await api<{ redirect?: string }>('/auth/logout', { method: 'POST', body: {}, allow401: true })
     target = safeRedirect(res?.redirect)
   } catch { /* the session may already be gone */ }
-  try { localStorage.removeItem('vp_me') } catch { /* ignore */ }
+  try { localStorage.removeItem('vp_me'); localStorage.removeItem('vp_home') } catch { /* ignore */ }
   location.assign(target)
 }

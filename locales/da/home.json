@@ -1,0 +1,109 @@
+{
+  "title": "Denne uge",
+  "hello": "Hej {name}!",
+  "child": {
+    "title": "Min uge",
+    "sub": "Din uge på havet"
+  },
+  "no_sailors": {
+    "title": "Ingen sejlere endnu",
+    "text": "Tilføj den første sejler, så kan I begynde at samle pas.",
+    "cta": "Tilføj en sejler"
+  },
+  "offline_stale": "Du er offline – her er de seneste tal. Du kan stadig logge pas.",
+  "pending": "{n|# pas venter|# pas venter} på at blive sendt",
+  "new_badges": "{n|Du har fået et nyt mærke!|Du har fået # nye mærker!}",
+  "harbour": {
+    "title": "Havneophold",
+    "text": "Skibet ligger i havn. Næste tur, {name}, starter {date}. Dine mærker og måleuger sejler med."
+  },
+  "before": {
+    "title": "Snart sejler vi",
+    "text": "{name} starter {date}. Så er der pas at tage."
+  },
+  "after": {
+    "title": "Tak for turen",
+    "text": "Turen er slut. Dine mærker og måleuger er gemt til næste gang."
+  },
+  "sailor": {
+    "aria": "{name}: {done} af {goal} pas"
+  },
+  "joint": {
+    "label": "{n|# fælles uge|# fælles uger}",
+    "hint": "Uger hvor I har trænet sammen"
+  },
+  "buoys": {
+    "pause": "Ugen holder pause",
+    "done": "Ugen er hjemme – godt sejlet!",
+    "hint": "{n|Ét pas mere|# pas} – så er ugen hjemme",
+    "child_hint": "{n|Ét pas mere|# pas} – så er din uge hjemme!",
+    "aria": "Ugens pas for {name}"
+  },
+  "log": {
+    "button": "Log pas",
+    "title": "Log pas"
+  },
+  "stat": {
+    "streak": "Streak",
+    "weeks_unit": "{n|uge|uger}",
+    "longest": "Længste {n}",
+    "weeks": "Måleuger",
+    "weeks_hint": "i alt",
+    "joker": "Joker"
+  },
+  "family": {
+    "title": "Familien i denne uge",
+    "trained": "har trænet",
+    "not_yet": "har ikke trænet endnu",
+    "joint_now": "I har trænet sammen i denne uge."
+  },
+  "chart": {
+    "eyebrow": "Klubbens båd",
+    "next_port": "Næste havn: {port} om {nm} sm",
+    "home": "Næste stop: KØS",
+    "total": "{nm} af {total} sm",
+    "family": "I har givet {nm} sm",
+    "ended": "Her nåede klubbens båd til på turen"
+  },
+  "crew": {
+    "eyebrow": "Jeres besætning",
+    "too_few": "For få sejlere til at vise en score i denne uge.",
+    "aria": "{name}: {pct} % på vandet",
+    "score": "{name}: {pct} % på vandet i denne uge"
+  },
+  "feedback": {
+    "title": "Et hurtigt spørgsmål",
+    "weekly": "Svar på ét spørgsmål om ugen – det tager 10 sekunder.",
+    "final": "Giv os jeres mening om hele turen."
+  },
+  "joker": {
+    "ready": "Joker: klar ✓",
+    "used": "Joker: brugt",
+    "card_ready": "Klar",
+    "card_used": "Brugt",
+    "tour": "i hele turen",
+    "month": "i {month}"
+  },
+  "streak": {
+    "new_tour": "Ny tur – ny streak",
+    "restart": "Ny streak starter nu",
+    "frozen": "I havn – streaken venter på næste tur"
+  },
+  "notice": {
+    "joker_took_over": "Jokeren tog over i sidste uge. Du sejler videre.",
+    "joker_took_over_for": "Jokeren tog over for {nickname} i sidste uge. I sejler videre.",
+    "new_stage": "Ny etape er startet. Alle besætninger begynder forfra – kom med!"
+  },
+  "sessions": {
+    "title": "Ugens pas",
+    "empty": "Ingen pas i denne uge endnu.",
+    "joint": "Sammen",
+    "logged_by": "logget af {name}",
+    "undo": "Fortryd",
+    "undo_aria": "Fortryd {kind} med {names}",
+    "undo_title": "Fortryd passet?",
+    "undo_text": "Passet bliver taget ud af ugen. Brug det, hvis passet blev logget ved en fejl.",
+    "undo_confirm": "Ja, fortryd passet",
+    "undone": "Passet er fortrudt."
+  }
+}

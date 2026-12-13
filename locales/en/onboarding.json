@@ -1,0 +1,86 @@
+{
+  "default_nickname": "Grown-up",
+  "step_of": "Step {n} of {total}",
+  "start": "Let's get started",
+  "finish": "Done – set sail",
+  "finish_without": "Done – I'll add them later",
+  "intro": {
+    "title": "Welcome aboard",
+    "lead": "Two short sessions a week – at home in the living room, together or alone. The club's boat sails a little further every time you take part.",
+    "title_coparent": "Welcome aboard",
+    "lead_coparent": "You have been invited to your family's Vinterpas. You will see the same week and you can both log sessions.",
+    "s1": {
+      "title": "2 sessions a week",
+      "text": "Each session takes 6-10 minutes. That is enough."
+    },
+    "s2": {
+      "title": "One tap to log",
+      "text": "Tap Log session and it is saved – even without internet."
+    },
+    "s3": {
+      "title": "The club's boat sails",
+      "text": "Every session helps the boat on the sea chart towards KØS."
+    }
+  },
+  "privacy": {
+    "title": "Your privacy",
+    "lead": "In short: we keep as little as possible and only use it to make the app work.",
+    "p1": "Children only have a nickname and an avatar. Never full names or photos.",
+    "p2": "We keep no health information, no location and no chat.",
+    "p3": "You and your coach can see whether the family has trained. Other families never see your data.",
+    "p4": "You can download all your data or delete the family completely at any time.",
+    "p5": "There are no ads and no third-party tracking.",
+    "kids_toggle": "Read the kids' version",
+    "k1": "The app knows what you call yourself and which avatar you picked.",
+    "k2": "It knows when you did a session. Your parent and your coach can see that too.",
+    "k3": "It does not know who you really are, where you live or what you look like.",
+    "k4": "You can always ask your parent to delete everything.",
+    "more": "How the app works",
+    "accept": "Accept"
+  },
+  "pledge": {
+    "title": "The family's pledge",
+    "text": "We do 2 sessions a week until the season opens",
+    "lead": "Pick two days when you usually have time. A little if–then makes it easier to remember.",
+    "name_label": "Family name",
+    "name_placeholder": "e.g. The Holm family",
+    "name_hint": "Only your family sees this.",
+    "day_n": "Day {n}",
+    "if_label": "When, exactly?",
+    "if_placeholder": "e.g. when the dishes are done",
+    "templates": "Suggestions",
+    "template1": "when the dishes are done",
+    "template2": "right after dinner",
+    "template3": "before we watch TV",
+    "template4": "before breakfast",
+    "help": "Don't write health information or anything personal here.",
+    "err_name": "Write a name for the family.",
+    "err_days": "Choose two different days."
+  },
+  "people": {
+    "title": "Who is sailing?",
+    "lead": "Add the children as sailors. Adults and guests can also take part in a session.",
+    "add_sailor": "Add a sailor",
+    "add_other": "Add an adult or guest",
+    "kind_sailor": "Sailor",
+    "kind_adult": "Adult",
+    "kind_guest": "Guest",
+    "later": "You can always add more under Family."
+  },
+  "done": {
+    "title": "You are ready!",
+    "text": "The family is set up. Time for your first session.",
+    "crew": "You are sailing with crew {crew}.",
+    "go": "Go to the home page"
+  },
+  "invite": {
+    "title": "You are invited to KØS Vinterpas",
+    "lead": "Two short sessions a week for young sailors and their families. Log in to get started.",
+    "title_coparent": "Join the family's Vinterpas",
+    "lead_coparent": "Your partner has invited you. Log in and you will see the same week.",
+    "hint": "Use the e-mail address the invitation was sent to ({email}).",
+    "how": "You log in with your KØS account. You get a code by e-mail, so no password is needed.",
+    "invalid_title": "The invitation doesn't work",
+    "invalid_text": "The link has expired or was already used. Write to the club and we will send a new one."
+  }
+}

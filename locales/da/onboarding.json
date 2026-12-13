@@ -1,0 +1,86 @@
+{
+  "default_nickname": "Voksen",
+  "step_of": "Trin {n} af {total}",
+  "start": "Lad os komme i gang",
+  "finish": "Færdig – sæt sejl",
+  "finish_without": "Færdig – jeg tilføjer senere",
+  "intro": {
+    "title": "Velkommen om bord",
+    "lead": "To korte pas om ugen – hjemme i stuen, sammen eller alene. Klubbens båd sejler ét stykke længere, hver gang I er med.",
+    "title_coparent": "Velkommen om bord",
+    "lead_coparent": "Du er inviteret med i jeres families Vinterpas. Her ser I samme uge, og I kan begge logge pas.",
+    "s1": {
+      "title": "2 pas om ugen",
+      "text": "Hvert pas tager 6-10 minutter. Det er nok."
+    },
+    "s2": {
+      "title": "Ét tryk at logge",
+      "text": "Tryk på Log pas, og så er det gemt – også uden net."
+    },
+    "s3": {
+      "title": "Klubbens båd sejler",
+      "text": "Alle pas hjælper båden på søkortet mod KØS."
+    }
+  },
+  "privacy": {
+    "title": "Dit privatliv",
+    "lead": "Kort fortalt: vi gemmer så lidt som muligt og bruger det kun til at få appen til at virke.",
+    "p1": "Børn bruger kun et kaldenavn og en avatar. Aldrig fulde navne eller billeder.",
+    "p2": "Vi gemmer ingen helbredsoplysninger, ingen placering og ingen chat.",
+    "p3": "Du og din træner kan se, om familien har trænet. Andre familier ser aldrig jeres data.",
+    "p4": "Du kan til enhver tid hente alle data eller slette familien helt.",
+    "p5": "Der er ingen reklamer og ingen sporing fra tredjepart.",
+    "kids_toggle": "Læs børneversionen",
+    "k1": "Appen ved, hvad du kalder dig, og hvilken avatar du har valgt.",
+    "k2": "Den ved, hvornår du har lavet et pas. Det kan din forælder og din træner også se.",
+    "k3": "Den ved ikke, hvem du er i virkeligheden, hvor du bor eller hvordan du ser ud.",
+    "k4": "Du kan altid bede din forælder om at slette det hele.",
+    "more": "Sådan virker appen",
+    "accept": "Accepter"
+  },
+  "pledge": {
+    "title": "Familiens løfte",
+    "text": "Vi tager 2 pas om ugen til standerhejsning",
+    "lead": "Vælg to dage, hvor I plejer at have tid. Et lille hvis–så gør det nemmere at huske.",
+    "name_label": "Familiens navn",
+    "name_placeholder": "fx Familien Holm",
+    "name_hint": "Det er kun jer, der ser det.",
+    "day_n": "Dag {n}",
+    "if_label": "Hvornår, præcis?",
+    "if_placeholder": "fx når opvasken er sat over",
+    "templates": "Forslag",
+    "template1": "når opvasken er sat over",
+    "template2": "lige efter aftensmad",
+    "template3": "inden vi ser fjernsyn",
+    "template4": "før morgenmaden",
+    "help": "Skriv ikke helbredsoplysninger eller andet personligt her.",
+    "err_name": "Skriv et navn til familien.",
+    "err_days": "Vælg to forskellige dage."
+  },
+  "people": {
+    "title": "Hvem sejler med?",
+    "lead": "Tilføj børnene som sejlere. Voksne og gæster kan også være med i et pas.",
+    "add_sailor": "Tilføj en sejler",
+    "add_other": "Tilføj en voksen eller gæst",
+    "kind_sailor": "Sejler",
+    "kind_adult": "Voksen",
+    "kind_guest": "Gæst",
+    "later": "Du kan altid tilføje flere under Familie."
+  },
+  "done": {
+    "title": "I er klar!",
+    "text": "Familien er oprettet. Tid til jeres første pas.",
+    "crew": "I sejler med i besætning {crew}.",
+    "go": "Gå til forsiden"
+  },
+  "invite": {
+    "title": "Du er inviteret til KØS Vinterpas",
+    "lead": "To korte pas om ugen for ungdomssejlerne og deres familier. Log ind for at komme i gang.",
+    "title_coparent": "Kom med i familiens Vinterpas",
+    "lead_coparent": "Din partner har inviteret dig med. Log ind, så ser I samme uge.",
+    "hint": "Brug den e-mail, invitationen blev sendt til ({email}).",
+    "how": "Du logger ind med din KØS-konto. Du får en kode på mail, så du slipper for adgangskode.",
+    "invalid_title": "Invitationen virker ikke",
+    "invalid_text": "Linket er udløbet eller allerede brugt. Skriv til klubben, så sender vi et nyt."
+  }
+}

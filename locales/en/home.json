@@ -1,0 +1,109 @@
+{
+  "title": "This week",
+  "hello": "Hi {name}!",
+  "child": {
+    "title": "My week",
+    "sub": "Your week at sea"
+  },
+  "no_sailors": {
+    "title": "No sailors yet",
+    "text": "Add the first sailor and you can start collecting sessions.",
+    "cta": "Add a sailor"
+  },
+  "offline_stale": "You are offline – these are the latest numbers. You can still log sessions.",
+  "pending": "{n|# session is|# sessions are} waiting to be sent",
+  "new_badges": "{n|You earned a new badge!|You earned # new badges!}",
+  "harbour": {
+    "title": "Harbour stay",
+    "text": "The boat is in harbour. The next tour, {name}, starts {date}. Your badges and measured weeks sail along."
+  },
+  "before": {
+    "title": "Soon we sail",
+    "text": "{name} starts {date}. Then there are sessions to do."
+  },
+  "after": {
+    "title": "Thanks for sailing",
+    "text": "The tour is over. Your badges and measured weeks are saved for next time."
+  },
+  "sailor": {
+    "aria": "{name}: {done} of {goal} sessions"
+  },
+  "joint": {
+    "label": "{n|# joint week|# joint weeks}",
+    "hint": "Weeks when you trained together"
+  },
+  "buoys": {
+    "pause": "This week is on pause",
+    "done": "The week is home – well sailed!",
+    "hint": "{n|One more session|# sessions} and the week is home",
+    "child_hint": "{n|One more session|# sessions} and your week is home!",
+    "aria": "This week's sessions for {name}"
+  },
+  "log": {
+    "button": "Log session",
+    "title": "Log session"
+  },
+  "stat": {
+    "streak": "Streak",
+    "weeks_unit": "{n|week|weeks}",
+    "longest": "Longest {n}",
+    "weeks": "Weeks",
+    "weeks_hint": "in total",
+    "joker": "Joker"
+  },
+  "family": {
+    "title": "The family this week",
+    "trained": "has trained",
+    "not_yet": "has not trained yet",
+    "joint_now": "You have trained together this week."
+  },
+  "chart": {
+    "eyebrow": "The club's boat",
+    "next_port": "Next port: {port} in {nm} nm",
+    "home": "Next stop: KØS",
+    "total": "{nm} of {total} nm",
+    "family": "You gave {nm} nm",
+    "ended": "This is how far the club's boat sailed"
+  },
+  "crew": {
+    "eyebrow": "Your crew",
+    "too_few": "Too few sailors to show a score this week.",
+    "aria": "{name}: {pct}% on the water",
+    "score": "{name}: {pct}% on the water this week"
+  },
+  "feedback": {
+    "title": "A quick question",
+    "weekly": "Answer one question about the week – it takes 10 seconds.",
+    "final": "Tell us what you think about the whole tour."
+  },
+  "joker": {
+    "ready": "Joker: ready ✓",
+    "used": "Joker: used",
+    "card_ready": "Ready",
+    "card_used": "Used",
+    "tour": "for the whole tour",
+    "month": "in {month}"
+  },
+  "streak": {
+    "new_tour": "New tour – new streak",
+    "restart": "A new streak starts now",
+    "frozen": "In harbour – the streak waits for the next tour"
+  },
+  "notice": {
+    "joker_took_over": "The joker took over last week. You sail on.",
+    "joker_took_over_for": "The joker took over for {nickname} last week. You sail on.",
+    "new_stage": "A new stage has started. Every crew starts afresh – come along!"
+  },
+  "sessions": {
+    "title": "This week's sessions",
+    "empty": "No sessions this week yet.",
+    "joint": "Together",
+    "logged_by": "logged by {name}",
+    "undo": "Undo",
+    "undo_aria": "Undo {kind} with {names}",
+    "undo_title": "Undo this session?",
+    "undo_text": "The session is taken out of this week. Use this if it was logged by mistake.",
+    "undo_confirm": "Yes, undo it",
+    "undone": "The session was undone."
+  }
+}

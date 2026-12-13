@@ -1,0 +1,64 @@
+{
+  "kind": {
+    "label": "Which session?",
+    "A": {
+      "title": "Session A",
+      "sub": "Hike out and hold your course"
+    },
+    "B": {
+      "title": "Session B",
+      "sub": "Tacks and gybes"
+    },
+    "long": {
+      "title": "Long session",
+      "sub": "about 15 min"
+    },
+    "micro": {
+      "title": "Micro",
+      "sub": "3 × 1 min"
+    },
+    "bonus": {
+      "title": "Bonus",
+      "sub": "Game or family version"
+    }
+  },
+  "long": {
+    "base": "Built on",
+    "base_A": "Session A",
+    "base_B": "Session B",
+    "counts": "The long session counts as one session – just like A and B."
+  },
+  "save": "Save session",
+  "who": {
+    "label": "Who took part?",
+    "hint": "Everyone is selected. Tap anyone who wasn't there.",
+    "none": "Choose at least one person who took part.",
+    "child_label": "Your session",
+    "you": "{name} (you)",
+    "anyone": "Did anyone join in?"
+  },
+  "date": {
+    "label": "When?"
+  },
+  "fun": {
+    "label": "How was it? (optional)",
+    "3": "Great fun",
+    "2": "Okay",
+    "1": "Not so fun"
+  },
+  "celebrate": {
+    "saved": "Session saved!",
+    "saved_text": "Well sailed.",
+    "saved_child": "Great – you trained!",
+    "week_done": "The week is home!",
+    "week_done_you": "The week is home!",
+    "week_done_you_text": "You have done 2 sessions this week. Well sailed!",
+    "week_done_names": "{names} reached the finish of the week – 2 of 2 sessions.",
+    "and": "and",
+    "new_badge": "You earned a new badge! Find it under Badges.",
+    "fun_title": "How was it?",
+    "fun_text": "One tap helps us make the sessions more fun.",
+    "fun_thanks": "Thanks!",
+    "fun_skip": "Skip"
+  }
+}

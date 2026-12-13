@@ -1,0 +1,51 @@
+{
+  "title": "Øvelser",
+  "intro": "Et pas tager 5 til 10 minutter. Vælg det pas, I har lyst til i dag.",
+  "format": "6 stationer · 20 sekunder på, 20 sekunder hvile",
+  "counts_as": "Tæller som 1 pas",
+  "minutes": "ca. {n} min",
+  "type": {
+    "a": "Pas A",
+    "b": "Pas B",
+    "long": "Langt pas",
+    "micro": "Mikropas"
+  },
+  "pas": {
+    "open": "Se pas {pas}",
+    "stations": "{n|# station|# stationer}",
+    "round_hint": "Første gang er én runde nok. Standard er to runder, ca. 10 minutter.",
+    "rounds_learning": "Første gang: 1 runde, ca. 6 minutter",
+    "rounds_standard": "Standard: 2 runder, ca. 10 minutter",
+    "how_it_works": "Sådan kører et pas",
+    "how_it_works_text": "Lav en øvelse i 20 sekunder, hold 20 sekunder pause, og gå videre til den næste. Når alle seks er lavet, har I taget en runde.",
+    "warmup": "Opvarmning",
+    "cooldown": "Udstrækning",
+    "stations_title": "De seks stationer",
+    "station": "Station {n}",
+    "not_found": "Det pas findes ikke. Prøv pas A eller pas B."
+  },
+  "long": {
+    "title": "Langt pas",
+    "text": "Ca. {n} minutter, hvis I har lyst og tid. Det tæller som 1 pas, ligesom A og B, så der er ingen grund til at presse sig."
+  },
+  "micro": {
+    "title": "Mikropas",
+    "text": "{n} × 1 minut: vælg tre stationer fra pas A eller B. Perfekt, når dagen er travl. Tæller som 1 pas."
+  },
+  "exercise": {
+    "how": "Sådan gør du",
+    "trains": "Træner",
+    "why": "Hvorfor i jollen",
+    "easier": "Lettere",
+    "harder": "Sværere",
+    "video_label": "Animation: {name}",
+    "video_fallback": "Din browser kan ikke vise videoen.",
+    "play": "Afspil",
+    "pause": "Pause",
+    "next": "Næste: {name}",
+    "prev": "Forrige: {name}",
+    "back_to_pas": "Alle stationer i pas {pas}",
+    "not_found": "Den øvelse findes ikke."
+  },
+  "error": "Vi kunne ikke hente øvelserne lige nu."
+}

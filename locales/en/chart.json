@@ -1,0 +1,39 @@
+{
+  "title": "Sea chart",
+  "next_port": "Next harbour: {port} in {nm} nm",
+  "arrived": "The boat is back home at KØS!",
+  "club": {
+    "label": "The club boat",
+    "progress": "{nm} of {total} nm",
+    "of": "nm of {total} nm"
+  },
+  "family_nm": "You have given {nm} nm",
+  "family_hint": "Every session from you helps the club boat sail on. Other families can't see your numbers.",
+  "family_none": "Your sessions turn into nautical miles as soon as you have logged the first one.",
+  "extra_lap": {
+    "title": "Bonus lap!",
+    "text": "The boat has sailed all the way round and keeps going. That is {nm} nm extra."
+  },
+  "ended": "The tour is over. Here you can see how far the club got.",
+  "before": "The tour starts soon. Then the club boat sets sail.",
+  "empty": {
+    "title": "The sea chart opens soon",
+    "text": "When the next tour starts, you can follow the club boat here."
+  },
+  "ports": {
+    "title": "Harbours",
+    "reached": "Reached",
+    "to_go": "in {nm} nm",
+    "start": "Start and finish",
+    "total": "{nm} nm"
+  },
+  "weeks": {
+    "title": "Week by week",
+    "added": "+{nm} nm"
+  },
+  "map": {
+    "label": "Sea chart of {tour}. The club boat has sailed {nm} of {total} nautical miles.",
+    "boat": "The club boat",
+    "start": "Start"
+  }
+}

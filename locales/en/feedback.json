@@ -1,0 +1,55 @@
+{
+  "choice": {
+    "no_time": "We could not find the time",
+    "forgot": "We forgot",
+    "child_unwilling": "The child did not want to",
+    "app_trouble": "The app gave us trouble",
+    "too_easy": "It was too easy",
+    "too_hard": "It was too hard",
+    "nothing": "Nothing, it went fine"
+  },
+  "final": {
+    "onboarding": "Getting started was easy",
+    "log": "Logging a session was easy",
+    "reminders": "The reminders suited us",
+    "pairing": "Pairing the child's device was easy",
+    "chart": "The sea chart was fun to follow",
+    "continue": "We would like to continue on Sjælland Rundt",
+    "title": "Final survey",
+    "lead": "Six quick questions about Around Ven. Answer from 1 to 5.",
+    "free": "Anything else we should know? (optional)",
+    "low": "Strongly disagree",
+    "high": "Strongly agree"
+  },
+  "title": "Give feedback",
+  "counter": "{n} of {max} characters",
+  "send": "Send",
+  "none": {
+    "title": "No questions right now",
+    "text": "A small question arrives every Sunday while the tour runs. If something isn't working, use Something isn't working in the menu."
+  },
+  "thanks": {
+    "title": "Thank you!",
+    "text": "Your answer helps us make the app better."
+  },
+  "weekly": {
+    "title": "What was the hardest thing this week?",
+    "free": "Want to tell us more? (optional)",
+    "hint": "Write about the app and the routine – not about health or injuries"
+  },
+  "bug": {
+    "title": "Something isn't working",
+    "lead": "Tell us briefly what happened. Then we can fix it.",
+    "label": "What happened?",
+    "thanks": "We got your message.",
+    "ctx": {
+      "title": "What we send automatically",
+      "note": "Technical details only. No names and no screenshots.",
+      "app": "App version",
+      "browser": "Browser",
+      "os": "Operating system",
+      "standalone": "Opened from the home screen",
+      "screen": "Last screen"
+    }
+  }
+}

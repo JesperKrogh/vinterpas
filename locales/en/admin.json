@@ -1,0 +1,151 @@
+{
+  "invitation_status": {
+    "pending": "Not sent yet",
+    "sent": "Sent",
+    "used": "Used",
+    "expired": "Expired"
+  },
+  "menu": {
+    "lead": "Run the pilot and the tours from here.",
+    "pilot": {
+      "title": "Pilot status",
+      "text": "Activation, devices, push, bugs and feedback"
+    },
+    "tour": {
+      "title": "Tour and route",
+      "text": "Dates, weeks, harbours, crews and week texts"
+    },
+    "invites": {
+      "title": "Invitations",
+      "text": "Paste or upload e-mail addresses and send"
+    }
+  },
+  "timebar": {
+    "time": "Time: {time}",
+    "fake": "fake",
+    "change": "Change",
+    "title": "Time machine",
+    "pick": "Set the time to",
+    "running": "Let time keep running from there",
+    "set": "Set time",
+    "real": "Use real time",
+    "jobs": "Run now",
+    "close_week": "Run week close now",
+    "reminders": "Send reminders now",
+    "chart": "Update the sea chart now",
+    "done": "Done"
+  },
+  "pilot": {
+    "tour": "Tour",
+    "families": "Pilot families",
+    "activation": "Activation",
+    "activation_hint": "{n} have logged a session. Median {hours} hours to the first session.",
+    "child_devices": "Paired child device",
+    "child_devices_hint": "{paired} of {total} families with a child account",
+    "push": "Push turned on",
+    "push_hint": "{n} families",
+    "invitations": "Invitations",
+    "open_invites": "Open invitations",
+    "weekly": "Hardest thing this week",
+    "fun": "How was it?",
+    "bugs": "{n|# bug report|# bug reports}",
+    "latest": "Latest feedback",
+    "none": "Nothing yet.",
+    "csv": "Download feedback as CSV",
+    "kind": {
+      "weekly": "Week",
+      "bug": "Bug",
+      "final": "Final"
+    }
+  },
+  "invites": {
+    "add": "Add invitations",
+    "add_text": "One e-mail address per line, or a CSV with an email column.",
+    "paste": "Paste addresses",
+    "upload": "Choose file",
+    "send_now": "Send the invitations right away",
+    "import": "Add",
+    "list": "All invitations",
+    "filter": "Filter by status",
+    "all": "All",
+    "empty": "No invitations here.",
+    "send": "Send",
+    "resend": "Send again",
+    "remove": "Remove",
+    "remove_text": "Remove the invitation to {email}?",
+    "sent_toast": "The invitation was sent.",
+    "send_failed_toast": "The e-mail could not be sent. Try again in a moment.",
+    "sent_on": "Sent {date}",
+    "used_on": "Used {date}",
+    "not_sent": "Not sent yet",
+    "dev_links": "Test links (local only)",
+    "result": {
+      "created": "{n|# new invitation|# new invitations} created.",
+      "sent": "{n|# sent|# sent}.",
+      "send_failed": "{n|# e-mail|# e-mails} could not be sent.",
+      "already_invited": "{n|# address was|# addresses were} already invited.",
+      "already_used": "{n|# address has|# addresses have} already used an invitation.",
+      "duplicate": "{n|# duplicate|# duplicates} in the file skipped.",
+      "invalid": "Lines without a valid address: {lines}."
+    }
+  },
+  "tour": {
+    "saved": "Saved",
+    "pick": "Tour",
+    "new": "New tour",
+    "create": "Create tour",
+    "key": "Key",
+    "key_hint": "Lower-case letters, digits and hyphens. Can't be changed later.",
+    "name_da": "Name (Danish)",
+    "name_en": "Name (English)",
+    "settings": "Dates and rules",
+    "start": "First day",
+    "end": "Last day",
+    "dates_locked": "Weeks have been closed in this tour, so the dates can't be moved.",
+    "route_total": "Route length (nm)",
+    "backfill": "Back-dating allowed until",
+    "min_crew": "Minimum sailors per crew",
+    "target": "Participation target",
+    "target_hint": "0.60 means 60 %",
+    "crew_from": "Crew competition from week",
+    "crew_from_hint": "Empty means no competition.",
+    "joker": "Joker",
+    "joker_per_tour": "One per tour",
+    "joker_per_month": "One per month",
+    "flags": "On and off",
+    "is_pilot": "Pilot tour",
+    "invite_only": "Invitation only",
+    "feature": {
+      "crews": "Crews",
+      "feedback": "Feedback in the app",
+      "picture_code": "Picture code"
+    },
+    "weeks": "{n|# measuring week|# measuring weeks}",
+    "regenerate": "Rebuild weeks from the dates",
+    "ports": "Harbours",
+    "ports_text": "Nautical miles is the total distance from the start to the harbour.",
+    "no_ports": "No harbours yet.",
+    "port": {
+      "add": "Add harbour",
+      "seq": "Order",
+      "nm": "Nautical miles from start",
+      "nm_hint": "At most {total} nm",
+      "nm_short": "{nm} nm",
+      "xy_hint": "Position on the chart, x 0-1000 and y 0-700",
+      "delete_text": "Remove the harbour {name}?"
+    },
+    "crews": "Crews",
+    "no_crews": "No crews yet.",
+    "crew": {
+      "add": "Add crew",
+      "assign": "Distribute families",
+      "color": "Colour",
+      "counts": "{families} fam. · {sailors} sailors",
+      "delete_text": "Remove the crew {name}?"
+    },
+    "texts": "Week texts",
+    "texts_text": "A small text per week, such as the knot of the week. Fill in both languages.",
+    "text_da": "Text (Danish)",
+    "text_en": "Text (English)"
+  }
+}

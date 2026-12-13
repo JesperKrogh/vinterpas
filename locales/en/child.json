@@ -1,0 +1,22 @@
+{
+  "default_device_label": "My device",
+  "title": "Log in as a sailor",
+  "lead": "Ask a grown-up for a code for your own phone or tablet.",
+  "tabs": "How to log in",
+  "tab_scan": "Scan code",
+  "tab_shared": "Shared device",
+  "scan_text": "Scan the QR code from your parent, or type the 6 digits.",
+  "open_camera": "Open the camera",
+  "camera_label": "Camera for scanning the code",
+  "or_code": "Or type the 6 digits",
+  "code_label": "Your 6-digit code",
+  "go": "Log in",
+  "err_length": "The code has 6 digits. Try again.",
+  "err_invalid": "The code doesn't match, or it is too old. Ask your parent for a new code.",
+  "err_camera": "The camera isn't available. Type the 6 digits instead.",
+  "shared_text": "Shared device with a picture code isn't turned on yet.",
+  "device_label": "Child's device",
+  "welcome": "Hi {name}!",
+  "welcome_text": "Here you can see your week and log your sessions. Your parent and your coach can see whether you have trained.",
+  "start": "Get started"
+}

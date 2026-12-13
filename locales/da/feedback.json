@@ -1,0 +1,55 @@
+{
+  "choice": {
+    "no_time": "Vi fandt ikke tid",
+    "forgot": "Vi glemte det",
+    "child_unwilling": "Barnet ville ikke",
+    "app_trouble": "Appen drillede",
+    "too_easy": "Det var for nemt",
+    "too_hard": "Det var for svært",
+    "nothing": "Ingenting, det gik fint"
+  },
+  "final": {
+    "onboarding": "Det var nemt at komme i gang",
+    "log": "Det var nemt at logge et pas",
+    "reminders": "Påmindelserne passede os",
+    "pairing": "Det var nemt at koble barnets enhed på",
+    "chart": "Søkortet var sjovt at følge",
+    "continue": "Vi vil gerne fortsætte på Sjælland Rundt",
+    "title": "Slutspørgeskema",
+    "lead": "Seks hurtige spørgsmål om Ven Rundt. Svar fra 1 til 5.",
+    "free": "Er der noget andet, vi skal vide? (valgfrit)",
+    "low": "Slet ikke enig",
+    "high": "Helt enig"
+  },
+  "title": "Giv feedback",
+  "counter": "{n} af {max} tegn",
+  "send": "Send",
+  "none": {
+    "title": "Ingen spørgsmål lige nu",
+    "text": "Der kommer et lille spørgsmål hver søndag, mens turen kører. Fandt du noget, der ikke virker, så brug Noget virker ikke i menuen."
+  },
+  "thanks": {
+    "title": "Tak!",
+    "text": "Dit svar hjælper os med at gøre appen bedre."
+  },
+  "weekly": {
+    "title": "Hvad var det sværeste i denne uge?",
+    "free": "Vil du fortælle mere? (valgfrit)",
+    "hint": "Skriv om appen og rutinen – ikke om helbred eller skader"
+  },
+  "bug": {
+    "title": "Noget virker ikke",
+    "lead": "Fortæl kort, hvad der skete. Så kan vi rette det.",
+    "label": "Hvad skete der?",
+    "thanks": "Vi har fået din besked.",
+    "ctx": {
+      "title": "Det sender vi med automatisk",
+      "note": "Kun tekniske oplysninger. Ingen navne og ingen skærmbilleder.",
+      "app": "Appversion",
+      "browser": "Browser",
+      "os": "Styresystem",
+      "standalone": "Åbnet fra hjemmeskærmen",
+      "screen": "Sidste skærm"
+    }
+  }
+}

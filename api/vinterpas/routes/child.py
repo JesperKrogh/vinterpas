@@ -1,10 +1,81 @@
 """Child pairing (/api/child/pair) and later the picture code. Owner: core-api.
 
-Stub created by foundation: fill in the routes on ``bp`` (full paths, e.g. ``@bp.get("/api/child/pair")``).
-Use ``auth.require(...)`` / ``auth.require_guardian`` / ``auth.require_admin``, ``db.conn()`` and
-``clock.today()``; raise ``errors.ApiError`` for failures.
+A child never logs in with e-mail: a guardian shows a 6-digit code (or QR) and the child enters it
+on their own device, which then holds a ``vp_device`` cookie bound to that one child (spec 2.3).
+The picture code for shared devices (spec 2.3 point 2) is not built yet.
 """
 
-from flask import Blueprint
+from __future__ import annotations
+
+import re
+
+from flask import Blueprint, jsonify
+
+from vinterpas import auth, clock, db, i18n
+from vinterpas.errors import ApiError
+from vinterpas.routes import _util as u
+from vinterpas.routes._util import json_body
+from vinterpas.routes.me import request_locale
 
 bp = Blueprint("child", __name__)
+
+PAIR_LIMIT = 5  # wrong codes per IP ...
+PAIR_WINDOW_S = 15 * 60  # ... per 15 minutes (spec 11.5)
+# Guessing across many IPs is capped too: 10^6 codes, a handful open at a time.
+PAIR_GLOBAL_LIMIT = 100
+_CODE = re.compile(r"^\d{6}$")
+
+
+@bp.post("/api/child/pair")
+def pair_device():
+    """Exchange a pairing code for a long-lived device cookie.
+
+    Wrong, expired or already used codes all give the same answer, and every failure counts
+    against the caller's IP (5 per 15 minutes) and against a global cap, so the 6 digits cannot be
+    brute-forced. The code is consumed in the same transaction that creates the device, so it can
+    only be used once even when two devices race."""
+    p = auth.current()
+    if p.kind not in ("anon", "child"):
+        raise ApiError(409, "logout_first")
+    body = json_body()
+    ip_key = f"pair:{auth.client_ip()}"
+    auth.check_rate_limit(ip_key, PAIR_LIMIT, PAIR_WINDOW_S)
+    auth.check_rate_limit("pair:all", PAIR_GLOBAL_LIMIT, PAIR_WINDOW_S)
+    code = str(body.get("code", "")).replace(" ", "")
+    label_raw = body.get("label")
+    if label_raw is not None and not isinstance(label_raw, str):
+        raise ApiError(400, "bad_request")
+
+    def reject() -> ApiError:
+        auth.record_attempt(ip_key)
+        auth.record_attempt("pair:all")
+        return ApiError(400, "invalid_code")
+
+    if not _CODE.match(code):
+        raise reject()
+    with db.conn() as c:
+        row = db.one(
+            c,
+            "UPDATE pairing_code SET used_at = %s WHERE code_hash = %s AND used_at IS NULL AND expires_at > %s "
+            "RETURNING id, participant_id, created_by",
+            (clock.wall_now(), auth.hash_token(code), clock.wall_now()),
+        )
+        part = (
+            db.one(
+                c,
+                "SELECT id, nickname, avatar_key FROM participant WHERE id = %s AND account_type = 'child' "
+                "AND status <> 'left'",
+                (row["participant_id"],),
+            )
+            if row
+            else None
+        )
+        if part is None:
+            raise reject()
+        if p.kind == "child":  # re-pairing a device that already belongs to a child: retire the old pairing
+            db.execute(c, "UPDATE child_device SET revoked_at = %s WHERE id = %s", (clock.wall_now(), p.device_id))
+        label = " ".join((label_raw or "").split())[:40] or i18n.t(
+            request_locale(None, p), "child.default_device_label"
+        )
+        auth.create_child_device(c, participant_id=str(part["id"]), label=label, created_by=row["created_by"])
+    return jsonify({"participant": u.public_participant({**part, "kind": "sailor"})})
