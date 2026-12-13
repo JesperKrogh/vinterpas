@@ -1,0 +1,111 @@
+# KØS Vinterpas on feva (test and production), behind the shared Caddy (deploy/README.md).
+#   docker compose -f deploy/compose.prod.yml --env-file deploy/.env up -d --build
+# DEPLOY_ENV=prod|test names the project and the web container Caddy proxies to
+# (vinterpas-prod-web / vinterpas-test-web). Nothing is published on the host: Caddy reaches the
+# web container over the external "caddy" network; db, api and worker stay internal.
+name: vinterpas-${DEPLOY_ENV:?set DEPLOY_ENV=prod or test}
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-api: &api
+  build:
+    context: ..
+    dockerfile: Dockerfile.api
+    target: prod
+    args:
+      APP_VERSION: ${APP_VERSION:-dev}
+  image: vinterpas-api:${DEPLOY_ENV}
+  # The same file as --env-file (relative to deploy/); ENV_FILE overrides it.
+  env_file: ${ENV_FILE:-.env}
+  environment:
+    PGHOST: db
+    PGPORT: "5432"
+    PGDATABASE: ${POSTGRES_DB:-vinterpas}
+    PGUSER: ${POSTGRES_USER:-vinterpas}
+    PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    # Caddy + nginx in front.
+    PROXY_HOPS: ${PROXY_HOPS:-2}
+  read_only: true
+  tmpfs:
+    - /tmp
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  logging: *logging
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-vinterpas}
+      POSTGRES_USER: ${POSTGRES_USER:-vinterpas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - ${DATA_DIR:-./data}/postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+    restart: unless-stopped
+
+  # One-shot before api/worker: applies pending migrations (idempotent, advisory-locked).
+  migrate:
+    <<: *api
+    command: ["python", "-m", "vinterpas.migrate"]
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    <<: *api
+    expose:
+      - "5001"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *api
+    command: ["python", "-m", "vinterpas.worker"]
+    healthcheck:
+      disable: true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: ..
+      dockerfile: Dockerfile.web
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}
+    image: vinterpas-web:${DEPLOY_ENV}
+    container_name: vinterpas-${DEPLOY_ENV}-web
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - default
+      - caddy
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+    restart: unless-stopped
+
+networks:
+  caddy:
+    external: true
+    name: ${CADDY_NETWORK:-caddy}

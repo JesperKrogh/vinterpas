@@ -1,0 +1,102 @@
+{
+  "app_name": "KØS Vinterpas",
+  "nav": {
+    "label": "Main menu",
+    "home": "Home",
+    "chart": "Chart",
+    "exercises": "Exercises",
+    "badges": "Badges",
+    "more": "More",
+    "menu": "Menu",
+    "home_child": "My week",
+    "family": "Family",
+    "settings": "Settings",
+    "help": "How the app works",
+    "install": "Add to home screen",
+    "feedback": "Give feedback",
+    "bug": "Something isn’t working",
+    "admin": "Admin",
+    "dev_login": "Switch test person",
+    "dev_ui": "UI catalogue"
+  },
+  "action": {
+    "back": "Back",
+    "close": "Close",
+    "go_home": "Go to the front page",
+    "retry": "Try again",
+    "skip_to_content": "Skip to content",
+    "save": "Save",
+    "cancel": "Cancel",
+    "next": "Next",
+    "done": "Done",
+    "ok": "OK",
+    "yes": "Yes",
+    "no": "No",
+    "login": "Log in",
+    "logout": "Log out",
+    "continue": "Continue",
+    "edit": "Edit",
+    "delete": "Delete",
+    "undo": "Undo",
+    "skip": "Skip",
+    "show_more": "Show more"
+  },
+  "language": {
+    "label": "Language",
+    "da": "Dansk",
+    "en": "English"
+  },
+  "state": {
+    "loading": "Loading …",
+    "saved_offline": "Saved – it will be sent when you're online",
+    "offline": "You're offline"
+  },
+  "error": {
+    "title": "Oops, something got tangled",
+    "generic": "Something went wrong. Please try again in a moment.",
+    "not_found_title": "Page not found",
+    "not_found": "We couldn't find that page. Maybe the link is old.",
+    "offline_title": "No connection",
+    "offline": "Looks like you’re offline. Anything you save will be sent when you’re back online."
+  },
+  "menu": {
+    "signed_in_as": "Signed in as {name}"
+  },
+  "avatar": {
+    "pick": "Pick an avatar",
+    "opti-blue": "Blue Optimist",
+    "opti-red": "Red Optimist",
+    "seal": "Seal",
+    "gull": "Gull",
+    "crab": "Crab",
+    "fish": "Fish",
+    "whale": "Whale",
+    "anchor": "Anchor",
+    "star": "Starfish",
+    "lighthouse": "Lighthouse",
+    "sailboat": "Sailboat",
+    "turtle": "Turtle"
+  },
+  "buoy": {
+    "label": "{done} of {goal} sessions"
+  },
+  "week_label": "Week {week}",
+  "stub": {
+    "text": "This screen is on its way."
+  },
+  "club_name": "KØS Sailing",
+  "screen": {
+    "onboarding": "Welcome",
+    "invite": "Invitation",
+    "pair_child": "Log in as a sailor",
+    "exercise": "Exercise",
+    "admin_pilot": "Pilot status",
+    "admin_tour": "Tour and route",
+    "admin_invites": "Invitations",
+    "log": "Log a session",
+    "celebrate": "Celebration",
+    "timebar": "Time machine"
+  },
+  "today": "Today",
+  "yesterday": "Yesterday"
+}

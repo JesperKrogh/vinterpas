@@ -1,0 +1,225 @@
+"""Cookie-mode login (ADR-002), sessions, devices, roles and rate limits."""
+
+import json
+import time
+from datetime import timedelta
+from urllib.parse import parse_qs, urlsplit
+
+import jwt
+import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from jwt.algorithms import OKPAlgorithm
+
+from tests.conftest import login_as, post
+from vinterpas import auth, clock, db, seed
+from vinterpas.auth import TokenVerifier
+from vinterpas.errors import ApiError
+
+ISS = "https://www.test.kossejlsport.dk"
+LOGIN = "https://www.test.kossejlsport.dk/auth/refresh"
+KEY = Ed25519PrivateKey.generate()
+
+
+def token(**over):
+    now = int(time.time())
+    claims = {
+        "iss": ISS,
+        "aud": ["www", "logbog", "vinterpas"],
+        "sub": seed.U_ANNA,
+        "name": "Anna Holm",
+        "email": "anna@example.com",
+        "roles": [],
+        "iat": now,
+        "exp": now + 900,
+    }
+    claims.update(over)
+    return jwt.encode(claims, KEY, algorithm="EdDSA", headers={"kid": "k1"})
+
+
+@pytest.fixture
+def cookie_app(make_app, seeded):
+    app = make_app(
+        auth_mode="cookie",
+        auth_issuer=ISS,
+        auth_jwks_url=ISS + "/.well-known/jwks.json",
+        auth_login_url=LOGIN,
+        auth_cookie_name="kos_auth_test",
+    )
+    jwk = json.loads(OKPAlgorithm.to_jwk(KEY.public_key()))
+    jwk["kid"] = "k1"
+    app.extensions["vinterpas.verifier"] = TokenVerifier.from_jwks({"keys": [jwk]}, issuer=ISS, audience="vinterpas")
+    return app
+
+
+def test_login_without_token_redirects_to_main_site(cookie_app):
+    r = cookie_app.test_client().get("/auth/login?next=/sokort")
+    assert r.status_code == 302
+    loc = urlsplit(r.headers["Location"])
+    assert f"{loc.scheme}://{loc.netloc}{loc.path}" == LOGIN
+    q = parse_qs(loc.query)
+    assert q["prefer"] == ["code"]
+    assert q["return_to"] == ["http://localhost:8080/auth/callback?next=%2Fsokort"]
+
+
+def test_login_with_valid_token_creates_session(cookie_app):
+    client = cookie_app.test_client()
+    client.set_cookie("kos_auth_test", token())
+    r = client.get("/auth/login?next=/sokort")
+    assert r.status_code == 302 and r.headers["Location"] == "/sokort"
+    set_cookie = r.headers.get("Set-Cookie", "")
+    assert "vp_session=" in set_cookie and "HttpOnly" in set_cookie and "SameSite=Lax" in set_cookie
+    assert "Domain" not in set_cookie
+    client.delete_cookie("kos_auth_test")  # our own session must work without the main-site cookie
+    p = client.get("/api/me").get_json()["principal"]
+    assert p["kind"] == "guardian" and p["family_id"] == seed.F_HOLM
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"exp": int(time.time()) - 300, "iat": int(time.time()) - 1300},
+        {"aud": ["www", "logbog"]},
+        {"iss": "https://www.kossejlsport.dk"},
+    ],
+    ids=["expired", "wrong-aud", "wrong-iss"],
+)
+def test_callback_rejects_bad_tokens(cookie_app, bad):
+    client = cookie_app.test_client()
+    client.set_cookie("kos_auth_test", token(**bad))
+    r = client.get("/auth/callback?next=/")
+    assert r.status_code == 302 and r.headers["Location"] == "/?login=failed"
+    assert "vp_session=" not in r.headers.get("Set-Cookie", "")
+
+
+def test_alg_none_cookie_rejected(cookie_app):
+    client = cookie_app.test_client()
+    client.set_cookie("kos_auth_test", jwt.encode({"sub": seed.U_ANNA}, None, algorithm="none"))
+    assert client.get("/auth/callback").headers["Location"] == "/?login=failed"
+
+
+@pytest.mark.parametrize("nxt", ["//evil.example/x", "https://evil.example/", "/\\evil", "javascript:alert(1)"])
+def test_no_open_redirect(cookie_app, nxt):
+    client = cookie_app.test_client()
+    client.set_cookie("kos_auth_test", token())
+    r = client.get("/auth/login", query_string={"next": nxt})
+    assert r.headers["Location"] == "/"
+
+
+def test_dev_login_absent_in_cookie_mode(cookie_app):
+    assert cookie_app.test_client().get("/dev/login-as").status_code == 404
+
+
+def test_admin_role_expires_after_one_hour(cookie_app):
+    client = cookie_app.test_client()
+    client.set_cookie("kos_auth_test", token(sub=seed.U_ALICE, name="Alice", roles=["vinterpas:admin"]))
+    client.get("/auth/login")
+    client.delete_cookie("kos_auth_test")
+    assert client.get("/api/me").get_json()["principal"]["is_admin"] is True
+    with db.conn() as c:
+        c.execute(
+            "UPDATE app_session SET roles_checked_at = %s WHERE user_id = %s",
+            (clock.wall_now() - timedelta(hours=2), seed.U_ALICE),
+        )
+    p = client.get("/api/me").get_json()["principal"]
+    assert p["is_admin"] is False and p["roles_stale"] is True
+    # A fresh kos_auth refreshes the roles on any request.
+    client.set_cookie("kos_auth_test", token(sub=seed.U_ALICE, name="Alice", roles=["vinterpas:admin"]))
+    assert client.get("/api/me").get_json()["principal"]["is_admin"] is True
+
+
+def test_logout_ends_session(make_app, seeded):
+    client = make_app().test_client()
+    login_as(client, "parent-anna")
+    r = post(client, "/auth/logout")
+    assert r.status_code == 200 and r.get_json()["redirect"] == "/"
+    assert client.get("/api/me").get_json()["principal"]["kind"] == "anon"
+    with db.conn() as c:
+        assert db.value(c, "SELECT count(*) FROM app_session WHERE user_id = %s", (seed.U_ANNA,)) == 0
+
+
+def test_expired_session_is_anonymous(make_app, seeded):
+    client = make_app().test_client()
+    login_as(client, "parent-bo")
+    with db.conn() as c:
+        c.execute(
+            "UPDATE app_session SET expires_at = %s WHERE user_id = %s",
+            (clock.wall_now() - timedelta(seconds=1), seed.U_BO),
+        )
+    assert client.get("/api/me").get_json()["principal"]["kind"] == "anon"
+
+
+def test_rolling_session_extends(make_app, seeded):
+    client = make_app().test_client()
+    login_as(client, "parent-bo")
+    old = clock.wall_now() - timedelta(days=2)
+    with db.conn() as c:
+        c.execute(
+            "UPDATE app_session SET last_seen_at = %s, expires_at = %s WHERE user_id = %s",
+            (old, old + timedelta(days=90), seed.U_BO),
+        )
+    r = client.get("/api/me")
+    assert "vp_session=" in r.headers.get("Set-Cookie", "")
+    with db.conn() as c:
+        exp = db.value(c, "SELECT expires_at FROM app_session WHERE user_id = %s", (seed.U_BO,))
+    assert exp > clock.wall_now() + timedelta(days=89)
+
+
+def test_revoked_device_gets_401_on_next_request(make_app, seeded):
+    client = make_app().test_client()
+    login_as(client, "child-noah")
+    assert client.get("/api/me").get_json()["principal"]["kind"] == "child"
+    with db.conn() as c:
+        c.execute(
+            "UPDATE child_device SET revoked_at = now() WHERE participant_id = %s AND label LIKE '%%(dev)'",
+            (seed.P_NOAH,),
+        )
+    r = client.get("/api/me")
+    assert r.status_code == 401 and r.get_json()["error"] == "device_revoked"
+    # The cookie is cleared, so the device is simply logged out afterwards.
+    assert client.get("/api/me").get_json()["principal"]["kind"] == "anon"
+
+
+def test_require_decorators(make_app, seeded):
+    app = make_app()
+
+    @app.get("/api/_test/guardian")
+    @auth.require_guardian
+    def _g():
+        return {"ok": True}
+
+    @app.get("/api/_test/admin")
+    @auth.require_admin
+    def _a():
+        return {"ok": True}
+
+    @app.get("/api/_test/sailor")
+    @auth.require(("guardian", "child", "youth"), family=True)
+    def _s():
+        return {"ok": True}
+
+    c = app.test_client()
+    assert c.get("/api/_test/guardian").status_code == 401
+    login_as(c, "child-ida")
+    assert c.get("/api/_test/guardian").status_code == 403
+    assert c.get("/api/_test/admin").status_code == 403
+    assert c.get("/api/_test/sailor").status_code == 200
+    login_as(c, "parent-new")
+    assert c.get("/api/_test/sailor").status_code == 409
+    login_as(c, "parent-anna")
+    assert c.get("/api/_test/guardian").status_code == 200
+    assert c.get("/api/_test/admin").status_code == 403
+    login_as(c, "admin-alice")
+    assert c.get("/api/_test/admin").status_code == 200
+
+
+def test_rate_limit(app, seeded):
+    key = f"test:{time.time()}"
+    with app.test_request_context("/"):
+        for _ in range(5):
+            auth.check_rate_limit(key, 5, 900)
+            auth.record_attempt(key)
+        with pytest.raises(ApiError) as e:
+            auth.check_rate_limit(key, 5, 900)
+        assert e.value.status == 429
+        auth.clear_attempts(key)
+        auth.check_rate_limit(key, 5, 900)

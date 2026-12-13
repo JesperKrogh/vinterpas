@@ -1,0 +1,11 @@
+line-length = 120
+target-version = "py314"
+cache-dir = "/tmp/ruff-cache"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+ignore = ["S101", "S311", "S608"]
+
+[lint.per-file-ignores]
+"tests/**" = ["S105", "S106"]
+"vinterpas/seed.py" = ["S105", "S106"]

@@ -13,3 +13,11 @@ build/
 .svelte-kit/
 test-results/
 playwright-report/
+
+# Vinterpas build/test output
+web/dist/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+web/e2e/results/
+.vite/

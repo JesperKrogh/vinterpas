@@ -1,0 +1,124 @@
+/* Landing — navy hero with the winter-sea scene, actions card overlapping it. */
+
+.landing { display: flex; flex-direction: column; min-height: 100dvh; }
+
+.landing__hero {
+  position: relative;
+  padding: calc(var(--safe-top) + var(--sp-3)) var(--gutter) 0;
+  background:
+    radial-gradient(140% 70% at 85% 10%, rgb(250 204 21 / 0.10), transparent 55%),
+    var(--grad-navy);
+  color: #fff;
+  overflow: hidden;
+}
+.landing__top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: var(--tap); }
+.landing__brand {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text-on-dark-muted);
+}
+.landing__logo { width: 36px; height: 36px; }
+.landing__intro { position: relative; z-index: 1; padding-top: var(--sp-6); }
+.landing__eyebrow {
+  display: inline-block;
+  font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--navy); background: var(--sun);
+  padding: 2px var(--sp-3); border-radius: var(--r-pill);
+}
+.landing__title {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-3xl); font-weight: 900; letter-spacing: -0.02em;
+  color: #fff;
+}
+.landing__lead {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-lg); line-height: var(--lh-snug);
+  color: var(--text-on-dark-muted);
+  max-width: 30ch;
+}
+.landing__scene { margin: calc(-1 * var(--sp-8)) calc(-1 * var(--gutter)) 0; }
+.landing__scene svg { width: 100%; height: auto; }
+
+.hero-scene .hs-boat__rock { animation: boat-rock 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 90%; }
+.hero-scene .hs-boat { animation: hs-drift 9s ease-in-out infinite; }
+.hero-scene .hs-buoy { animation: bob 3.6s ease-in-out infinite; transform-box: fill-box; }
+.hero-scene .hs-buoy--b { animation-delay: -1.4s; }
+.hero-scene .hs-wave-back { animation: hs-wave 7s ease-in-out infinite alternate; }
+.hero-scene .hs-wave-front { animation: hs-wave 5s ease-in-out infinite alternate-reverse; }
+.hero-scene .hs-star { animation: twinkle 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.hero-scene .hs-star:nth-child(2n) { animation-delay: -1.2s; }
+.hero-scene .hs-star:nth-child(3n) { animation-delay: -2.1s; }
+@keyframes hs-drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(14px, -4px); } }
+@keyframes hs-wave { from { transform: translateX(0); } to { transform: translateX(-30px); } }
+
+.landing__actions {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; gap: var(--sp-3);
+  margin: calc(-1 * var(--sp-6)) var(--gutter) 0;
+  padding: var(--sp-5);
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-3);
+}
+.landing__hint { font-size: var(--fs-sm); color: var(--text-muted); text-align: center; margin: calc(-1 * var(--sp-1)) auto 0; }
+
+.landing-kid {
+  display: flex; align-items: center; gap: var(--sp-3);
+  min-height: 72px; padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-lg);
+  background: linear-gradient(135deg, #fff6cc, var(--sun-soft));
+  box-shadow: inset 0 0 0 2px #f3d65c;
+  color: var(--navy); text-decoration: none;
+  transition: transform var(--dur-1) var(--ease-out);
+}
+.landing-kid:active { transform: scale(0.98); }
+.landing-kid__art {
+  display: grid; place-items: center; flex: none;
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--sun); color: var(--navy);
+}
+.landing-kid__art svg { width: 26px; height: 26px; }
+.landing-kid__text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.landing-kid__text strong { font-family: var(--font-display); font-size: var(--fs-base); font-weight: 800; line-height: var(--lh-snug); }
+.landing-kid__text span { font-size: var(--fs-sm); color: var(--text-muted); }
+.landing-kid__chev svg { width: 24px; height: 24px; }
+
+.landing__how { padding: var(--sp-8) var(--gutter) 0; }
+.landing__how h2 { font-size: var(--fs-xl); margin-bottom: var(--sp-4); }
+.landing-steps { display: flex; flex-direction: column; gap: var(--sp-3); }
+.landing-step {
+  display: flex; gap: var(--sp-4); align-items: flex-start;
+  padding: var(--sp-4);
+  background: var(--surface); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1), inset 0 0 0 1px var(--line);
+}
+.landing-step__badge {
+  display: grid; place-items: center; flex: none;
+  width: 56px; height: 56px; border-radius: var(--r-md);
+  background: var(--blue-soft); color: var(--blue);
+}
+.landing-step__badge svg { width: 28px; height: 28px; }
+.landing-step__buoys { display: flex; gap: 2px; }
+.landing-step__buoys .buoy--sm svg { width: 22px; height: 30px; }
+.landing-step__body h3 { font-size: var(--fs-base); font-weight: 800; text-wrap: pretty; }
+.landing-step__body p { font-size: var(--fs-sm); color: var(--text-muted); margin-top: 2px; }
+
+.landing__promise {
+  display: flex; gap: var(--sp-4); align-items: flex-start;
+  margin: var(--sp-6) var(--gutter) 0;
+  padding: var(--sp-5);
+  border-radius: var(--r-lg);
+  background: var(--sea-100);
+}
+.landing__promise-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--surface); color: var(--blue); }
+.landing__promise-icon svg { width: 22px; height: 22px; }
+.landing__promise h2 { font-size: var(--fs-base); font-weight: 800; }
+.landing__promise p { font-size: var(--fs-sm); color: var(--text-muted); margin-top: 2px; }
+
+.landing__foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-2);
+  padding: var(--sp-8) var(--gutter) calc(var(--sp-8) + var(--safe-bottom));
+  font-weight: 600; font-size: var(--fs-sm);
+}
+.landing__foot a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--sp-2); }
+.landing__foot .caption { flex-basis: 100%; text-align: center; max-width: none; }

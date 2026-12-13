@@ -1,0 +1,158 @@
+# Local development stack (spec section 15, build contract section 8).
+#   cp .env.example .env && docker compose up -d && make migrate seed && open http://localhost:8080
+# Only two ports are published: 8080 (the app, via Vite) and 8025 (Mailpit's inbox).
+# Taken on your machine? Set WEB_PORT / MAILPIT_PORT in .env (and PUBLIC_BASE_URL to match).
+# The API (5001) and PostgreSQL stay on the internal network; use `make shell` / `make psql`.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-api: &api
+  build:
+    context: .
+    dockerfile: Dockerfile.api
+    target: dev
+  image: vinterpas-api:dev
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    PGHOST: db
+    PGPORT: "5432"
+    PGDATABASE: ${POSTGRES_DB:-vinterpas}
+    PGUSER: ${POSTGRES_USER:-vinterpas}
+    PGPASSWORD: ${POSTGRES_PASSWORD:-vinterpas}
+    LOCALES_DIR: /srv/locales
+    CONTENT_DIR: /srv/content
+    MIGRATIONS_DIR: /app/migrations
+    # The e2e container always talks to http://localhost:8080 inside the web container's network.
+    EXTRA_ORIGINS: ${EXTRA_ORIGINS:-http://localhost:8080}
+    HOME: /tmp
+  # Same uid as the host user, so files written into the bind mounts stay yours.
+  user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+  volumes:
+    - ./api:/app
+    - ./locales:/srv/locales:ro
+    - ./content:/srv/content:ro
+  depends_on:
+    db:
+      condition: service_healthy
+  logging: *logging
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-vinterpas}
+      POSTGRES_USER: ${POSTGRES_USER:-vinterpas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vinterpas}
+    volumes:
+      # PostgreSQL 18 keeps its files in a version subfolder, so mount the parent.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    logging: *logging
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.32
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"   # inbox UI; SMTP 1025 stays internal
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+      MP_MAX_MESSAGES: "2000"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+    restart: unless-stopped
+
+  api:
+    <<: *api
+    command: ["flask", "--app", "vinterpas:create_app", "run", "--host", "0.0.0.0", "--port", "5001", "--reload"]
+    expose:
+      - "5001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5001/api/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
+  worker:
+    <<: *api
+    command: ["python", "-m", "vinterpas.worker"]
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+  web:
+    image: node:26.14-alpine
+    working_dir: /web
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      HOME: /tmp
+      API_PROXY_TARGET: http://api:5001
+      CHOKIDAR_USEPOLLING: ${WEB_POLLING:-false}
+    # Layout mirrors the repo, so web/vite.config.ts can read ../locales, ../content and ../assets.
+    volumes:
+      - ./web:/web
+      - ./locales:/locales:ro
+      - ./content:/content:ro
+      - ./assets:/assets:ro
+    command:
+      - sh
+      - -c
+      - |
+        if [ ! -f package.json ]; then echo "web/package.json is missing - waiting for the web app"; exec sleep infinity; fi
+        npm install --no-audit --no-fund && exec npx vite --host 0.0.0.0 --port 8080 --strictPort
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "[ ! -f package.json ] || wget -q -O /dev/null http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+    logging: *logging
+    restart: unless-stopped
+
+  # Playwright end-to-end tests (make test-e2e). Shares the web container's network namespace, so
+  # the browser talks to http://localhost:8080 = PUBLIC_BASE_URL and the CSRF origin check holds.
+  e2e:
+    profiles: ["e2e"]
+    image: ${PLAYWRIGHT_IMAGE:-mcr.microsoft.com/playwright:v1.65.0-noble}
+    network_mode: "service:web"
+    working_dir: /web
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      HOME: /tmp
+      BASE_URL: http://localhost:8080
+      CI: "1"
+    volumes:
+      - ./web:/web
+      - ./locales:/locales:ro
+      - ./content:/content:ro
+      - ./assets:/assets:ro
+    command: ["npx", "playwright", "test"]
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  pgdata:

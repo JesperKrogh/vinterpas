@@ -1,0 +1,20 @@
+{
+  "bad_request": "Noget i forespørgslen var ikke, som det skulle være.",
+  "not_logged_in": "Du skal logge ind først.",
+  "forbidden": "Det har du ikke adgang til.",
+  "needs_onboarding": "Opret jeres familie først.",
+  "reauth_required": "Log ind igen for at bruge admin- og trænersiderne.",
+  "csrf": "Forespørgslen blev afvist af sikkerhedshensyn. Genindlæs siden og prøv igen.",
+  "rate_limited": "Mange forsøg på kort tid. Vent lidt, og prøv igen.",
+  "device_revoked": "Denne enhed er ikke længere koblet til appen. Bed en voksen om en ny kode.",
+  "invalid_locale": "Det sprog kender vi ikke.",
+  "unknown_persona": "Den testperson findes ikke.",
+  "seed_missing": "Testdata mangler. Kør make seed.",
+  "db_unavailable": "Vi kan ikke nå databasen lige nu. Prøv igen om lidt.",
+  "not_implemented": "Den del af appen er ikke bygget endnu.",
+  "not_found": "Det findes ikke.",
+  "method_not_allowed": "Den handling er ikke mulig her.",
+  "too_large": "Det var for meget data på én gang.",
+  "http_error": "Noget gik galt. Prøv igen.",
+  "server_error": "Noget gik galt hos os. Prøv igen om lidt."
+}

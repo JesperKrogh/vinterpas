@@ -1,0 +1,19 @@
+{
+  "name": "vinterpas-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "e2e": "playwright test",
+    "icons": "node scripts/gen-icons.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "bad_request": "Something in the request wasn't quite right.",
+  "not_logged_in": "Please log in first.",
+  "forbidden": "You don't have access to that.",
+  "needs_onboarding": "Please set up your family first.",
+  "reauth_required": "Log in again to use the admin and trainer pages.",
+  "csrf": "The request was refused for security reasons. Reload the page and try again.",
+  "rate_limited": "Lots of tries in a short time. Wait a little and try again.",
+  "device_revoked": "This device is no longer connected to the app. Ask a grown-up for a new code.",
+  "invalid_locale": "We don't know that language.",
+  "unknown_persona": "That test person doesn't exist.",
+  "seed_missing": "Test data is missing. Run make seed.",
+  "db_unavailable": "We can't reach the database right now. Please try again in a moment.",
+  "not_implemented": "That part of the app isn't built yet.",
+  "not_found": "That doesn't exist.",
+  "method_not_allowed": "That action isn't possible here.",
+  "too_large": "That was too much data at once.",
+  "http_error": "Something went wrong. Please try again.",
+  "server_error": "Something went wrong on our side. Please try again in a moment."
+}

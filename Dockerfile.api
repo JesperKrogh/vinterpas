@@ -1,0 +1,53 @@
+# KØS Vinterpas API image (Flask + gunicorn). Targets:
+#   dev  – docker-compose.yml: Flask dev server with reload, source bind-mounted, pytest/ruff included
+#   test – self-contained test image (CI): source copied in, runs pytest
+#   prod – gunicorn, non-root, read-only friendly (deploy/compose.prod.yml)
+# Same pinned base as ../kossejlsport (contract section 1).
+FROM python:3.15.3-slim AS base
+RUN apt-get update && apt-get -y upgrade && rm -rf /var/lib/apt/lists/*
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    LOCALES_DIR=/srv/locales \
+    CONTENT_DIR=/srv/content \
+    MIGRATIONS_DIR=/app/migrations
+WORKDIR /app
+COPY api/requirements.txt ./
+RUN pip install --no-cache-dir --only-binary=:all: -r requirements.txt
+
+# ── dev ──────────────────────────────────────────────────────────────────────
+FROM base AS dev
+COPY api/requirements-dev.txt ./
+RUN pip install --no-cache-dir -r requirements-dev.txt
+# Copied so the image also works without the bind mounts; compose mounts ./api, ./locales, ./content.
+COPY api/ /app/
+COPY locales/ /srv/locales/
+COPY content/ /srv/content/
+EXPOSE 5001
+CMD ["flask", "--app", "vinterpas:create_app", "run", "--host", "0.0.0.0", "--port", "5001", "--reload"]
+
+# ── test ─────────────────────────────────────────────────────────────────────
+FROM dev AS test
+CMD ["python", "-m", "pytest"]
+
+# ── prod ─────────────────────────────────────────────────────────────────────
+FROM base AS prod
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
+COPY api/vinterpas /app/vinterpas
+COPY api/migrations /app/migrations
+COPY locales/ /srv/locales/
+COPY content/ /srv/content/
+ARG APP_UID=1000
+ARG APP_GID=1000
+# pip is not needed at runtime; the app runs as an unprivileged user (CWE-250).
+RUN pip uninstall -y -q pip \
+ && groupadd --gid "${APP_GID}" app \
+ && useradd --uid "${APP_UID}" --gid app --no-create-home --shell /usr/sbin/nologin app \
+ && chmod -R a-w /app /srv
+USER app
+EXPOSE 5001
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5001/api/health')" || exit 1
+CMD ["gunicorn", "--bind", "0.0.0.0:5001", "--worker-class", "gthread", "--workers", "2", "--threads", "8", \
+     "--timeout", "60", "--no-control-socket", "--access-logfile", "-", "vinterpas:create_app()"]

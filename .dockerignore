@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+!.env.example
+*.zip
+**/node_modules
+**/dist
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+design
+docs
+test-results
+playwright-report
+web/e2e/results

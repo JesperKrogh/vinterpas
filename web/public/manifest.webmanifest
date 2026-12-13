@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "KØS Vinterpas",
+  "short_name": "Vinterpas",
+  "description": "To korte pas om ugen – hjemmetræning for KØS' ungdomssejlere og deres familier.",
+  "lang": "da",
+  "dir": "ltr",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0b1f3a",
+  "background_color": "#0b1f3a",
+  "categories": ["sports", "health", "kids"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "app_name": "KØS Vinterpas",
+  "nav": {
+    "label": "Hovedmenu",
+    "home": "Hjem",
+    "chart": "Søkort",
+    "exercises": "Øvelser",
+    "badges": "Mærker",
+    "more": "Mere",
+    "menu": "Menu",
+    "home_child": "Min uge",
+    "family": "Familie",
+    "settings": "Indstillinger",
+    "help": "Sådan virker appen",
+    "install": "Læg på hjemmeskærmen",
+    "feedback": "Giv feedback",
+    "bug": "Noget virker ikke",
+    "admin": "Admin",
+    "dev_login": "Skift testperson",
+    "dev_ui": "UI-katalog"
+  },
+  "action": {
+    "back": "Tilbage",
+    "close": "Luk",
+    "go_home": "Til forsiden",
+    "retry": "Prøv igen",
+    "skip_to_content": "Spring til indholdet",
+    "save": "Gem",
+    "cancel": "Annullér",
+    "next": "Næste",
+    "done": "Færdig",
+    "ok": "OK",
+    "yes": "Ja",
+    "no": "Nej",
+    "login": "Log ind",
+    "logout": "Log ud",
+    "continue": "Fortsæt",
+    "edit": "Ret",
+    "delete": "Slet",
+    "undo": "Fortryd",
+    "skip": "Spring over",
+    "show_more": "Vis mere"
+  },
+  "language": {
+    "label": "Sprog",
+    "da": "Dansk",
+    "en": "English"
+  },
+  "state": {
+    "loading": "Henter …",
+    "saved_offline": "Gemt – sendes når du er online",
+    "offline": "Du er offline"
+  },
+  "error": {
+    "title": "Hov, det drillede",
+    "generic": "Noget gik galt. Prøv igen om lidt.",
+    "not_found_title": "Siden findes ikke",
+    "not_found": "Vi kunne ikke finde den side. Måske er linket gammelt.",
+    "offline_title": "Ingen forbindelse",
+    "offline": "Du er vist offline. Det, du gemmer, bliver sendt, når der er forbindelse igen."
+  },
+  "menu": {
+    "signed_in_as": "Logget ind som {name}"
+  },
+  "avatar": {
+    "pick": "Vælg en avatar",
+    "opti-blue": "Blå optimist",
+    "opti-red": "Rød optimist",
+    "seal": "Sæl",
+    "gull": "Måge",
+    "crab": "Krabbe",
+    "fish": "Fisk",
+    "whale": "Hval",
+    "anchor": "Anker",
+    "star": "Søstjerne",
+    "lighthouse": "Fyrtårn",
+    "sailboat": "Sejlbåd",
+    "turtle": "Skildpadde"
+  },
+  "buoy": {
+    "label": "{done} af {goal} pas"
+  },
+  "week_label": "Uge {week}",
+  "stub": {
+    "text": "Denne skærm er på vej."
+  },
+  "club_name": "KØS Sejlsport",
+  "screen": {
+    "onboarding": "Velkommen",
+    "invite": "Invitation",
+    "pair_child": "Log ind som sejler",
+    "exercise": "Øvelse",
+    "admin_pilot": "Pilotstatus",
+    "admin_tour": "Tur og rute",
+    "admin_invites": "Invitationer",
+    "log": "Log pas",
+    "celebrate": "Fejring",
+    "timebar": "Tidsmaskine"
+  },
+  "today": "I dag",
+  "yesterday": "I går"
+}
