@@ -2,9 +2,15 @@
 
 A guardian logs in with the main site's account (ADR-002) and then has no family yet. Two kinds of
 invitation lead here (ADR-005): the club's pilot invitation (``family_id`` NULL: creates a new
-family) and a co-parent invitation (``family_id`` set: joins that family). In both cases the
-invitation is matched by the e-mail address in the JWT *at login*; Vinterpas never stores the
-login e-mail, so ``principal.invitation_id`` is the proof, not anything in the request.
+family) and a co-parent invitation (``family_id`` set: joins that family). The e-mail address in
+the JWT is matched against the open invitations *at login*; Vinterpas never stores the login
+e-mail, so ``principal.invitation_id`` (one invitation to that address) is the proof of the
+address. A token the user followed is accepted when its invitation went to the same address.
+
+Joining someone else's family needs the co-parent token itself, never only the e-mail match:
+anyone can invite any address, so a stranger's invitation must not decide where you end up. The
+screen first asks ``POST /api/onboarding/invite`` which family and who invited, and the guardian
+confirms before ``POST /api/onboarding``.
 """
 
 from __future__ import annotations
@@ -47,6 +53,29 @@ def _open_invitation(c: Any, *, token: str | None = None, invitation_id: str | N
     )
 
 
+def _invitation_for_token(c: Any, p: auth.Principal, token: str) -> dict[str, Any]:
+    """The open invitation behind ``token``, if it went to the e-mail address this login proved.
+
+    400 ``invalid_invite`` for an unknown, used or expired token; 403 ``invite_mismatch`` when it
+    went to another address than the one matched at login (a leaked link is not enough)."""
+    inv = _open_invitation(c, token=token)
+    if inv is None:
+        raise ApiError(400, "invalid_invite")
+    same = p.invitation_id is not None and db.value(
+        c, "SELECT lower(email) = lower(%s) FROM invitation WHERE id = %s", (inv["email"], p.invitation_id)
+    )
+    if not same:
+        raise ApiError(403, "invite_mismatch")
+    return inv
+
+
+def _token_from_body(body: dict[str, Any]) -> str | None:
+    token = body.get("invite_token")
+    if token is not None and not isinstance(token, str):
+        raise ApiError(400, "bad_request")
+    return token or None
+
+
 @bp.get("/api/invite/<token>")
 def get_invite(token: str):
     """Is this invitation link still good? Anyone may ask; the answer reveals only a masked hint."""
@@ -70,13 +99,15 @@ def onboarding_info():
     today = clock.today()
     with db.conn() as c:
         inv = _open_invitation(c, invitation_id=p.invitation_id) if p.invitation_id else None
+        if inv is not None and inv["family_id"] is not None:
+            inv = None  # a co-parent invitation only counts with its token (see /api/onboarding/invite)
         tour = tours.active_tour(c, today) or tours.next_tour(c, today)
         locale = request_locale(None, p)
         return jsonify(
             {
                 "has_family": p.family_id is not None,
                 "privacy_version": PRIVACY_VERSION,
-                "invitation": None if inv is None else {"coparent": inv["family_id"] is not None},
+                "invitation": None if inv is None else {"coparent": False},
                 "tour": None
                 if tour is None
                 else {
@@ -86,6 +117,34 @@ def onboarding_info():
                 },
             }
         )
+
+
+@bp.post("/api/onboarding/invite")
+@auth.require("guardian")
+def onboarding_invite():
+    """What the invitation link the user followed leads to, before anything is saved.
+
+    For a co-parent invitation: the family's name and the inviter's first name, so the guardian can
+    see whose family they are about to join and confirm it (or start their own family instead)."""
+    p = auth.current()
+    if p.family_id:
+        raise ApiError(409, "already_onboarded")
+    token = _token_from_body(json_body())
+    if token is None:
+        raise ApiError(400, "invalid_invite")
+    with db.conn() as c:
+        inv = _invitation_for_token(c, p, token)
+        if inv["family_id"] is None:
+            return jsonify({"coparent": False, "family_name": None, "inviter": None})
+        fam = db.one(c, "SELECT display_name, status FROM family WHERE id = %s", (inv["family_id"],))
+        if fam is None or fam["status"] == "left":
+            raise ApiError(400, "invalid_invite")
+        inviter = db.value(
+            c,
+            "SELECT first_name FROM guardian WHERE family_id = %s AND user_id = %s",
+            (inv["family_id"], inv["created_by"]),
+        )
+    return jsonify({"coparent": True, "family_name": fam["display_name"], "inviter": inviter})
 
 
 def _smallest_crew(c: Any, tour_id: str) -> str | None:
@@ -111,9 +170,7 @@ def onboard():
         raise ApiError(409, "already_onboarded")
     body = json_body()
     privacy = u.clean_text(body.get("privacy_version"), lo=1, hi=20, code="privacy_required")
-    token = body.get("invite_token")
-    if token is not None and not isinstance(token, str):
-        raise ApiError(400, "bad_request")
+    token = _token_from_body(body)
     avatar = body.get("avatar_key", DEFAULT_AVATAR)
     if avatar not in u.AVATAR_KEYS:
         raise ApiError(400, "invalid_avatar")
@@ -126,13 +183,11 @@ def onboard():
         with db.conn() as c:
             inv = None
             if token:
-                inv = _open_invitation(c, token=token)
-                if inv is None:
-                    raise ApiError(400, "invalid_invite")
-                if p.invitation_id != str(inv["id"]):
-                    raise ApiError(403, "invite_mismatch")  # the login e-mail is not the invited one
+                inv = _invitation_for_token(c, p, token)
             elif p.invitation_id:
                 inv = _open_invitation(c, invitation_id=p.invitation_id)
+                if inv is not None and inv["family_id"] is not None:
+                    inv = None  # never join a family on the e-mail match alone: that needs its token
             now, (iso_year, iso_week) = clock.now(), clock.iso_week(today)
             if inv is not None and inv["family_id"] is not None:
                 fid = str(inv["family_id"])

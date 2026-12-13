@@ -47,9 +47,10 @@
     "streak": "Streak",
     "weeks_unit": "{n|week|weeks}",
     "longest": "Longest {n}",
-    "weeks": "Weeks",
+    "weeks": "Measured weeks",
     "weeks_hint": "in total",
-    "joker": "Joker"
+    "joker": "Joker",
+    "first_week": "Your first measured week is waiting."
   },
   "family": {
     "title": "The family this week",
@@ -97,7 +98,7 @@
   "sessions": {
     "title": "This week's sessions",
     "empty": "No sessions this week yet.",
-    "joint": "Together",
+    "joint": "Joint session",
     "logged_by": "logged by {name}",
     "undo": "Undo",
     "undo_aria": "Undo {kind} with {names}",
@@ -105,5 +106,10 @@
     "undo_text": "The session is taken out of this week. Use this if it was logged by mistake.",
     "undo_confirm": "Yes, undo it",
     "undone": "The session was undone."
+  },
+  "ios_install": {
+    "title": "Add the app to your home screen",
+    "text": "Then it can send reminders and opens like a real app. It takes half a minute.",
+    "cta": "Show me how"
   }
 }

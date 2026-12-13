@@ -123,7 +123,7 @@ Test: `test_R2a_family_week_counts_active_and_goal_met`, `test_R2a_family_week_j
 
 **Hvem tæller med** (`counted_in_crew`): sejleren er tilmeldt turen (ugen ligger på eller efter tilmeldingsugen), og hverken sejleren eller familien er på pause i ugen.
 
-**Pause.** Pause og udmeldelse gælder fra den uge, hvor ændringen sker. Ved genaktivering tæller sejleren igen fra ugen **efter**. Databasen gemmer kun den nuværende status og tidspunktet for sidste ændring (`status_changed_at`). Ældre uger efter en genaktivering bruger derfor det `pause_week`, som ugelukningen gemte (`scoring.is_pause_week`).
+**Pause.** Pause og udmeldelse gælder fra den uge, hvor ændringen sker. Ved genaktivering tæller sejleren igen fra ugen **efter**. Databasen gemmer kun den nuværende status og tidspunktet for sidste ændring (`status_changed_at`). Ældre uger, der sluttede før den seneste ændring, bruger derfor det `pause_week`, som ugelukningen gemte (`scoring.is_pause_week`). Det gælder både efter en genaktivering og når sejleren sætter på pause igen: uger fra en tidligere pause forbliver pause-uger, når `close_week` regner uge 1..n igen.
 
 **Tilmelding.** Tilmeldingsdagen er den seneste af to datoer: mandag i sejlerens (eller familiens) `joined_iso_week` og datoen i `tour_enrollment.enrolled_at`. Den måleuge, dagen ligger i, er den første, der tæller.
 
@@ -137,13 +137,13 @@ Jokeren ændrer aldrig point og påvirker derfor ikke scoren.
 
 **Eksempel.** Feva har 5 sejlere, der tæller med. Tre har 2 pas, én har 1 pas, og én har 0. Det giver points_sum = 7 og score = 7/10 = 0,700, som vises som **70 %**. En score på 0,675 vises som 70 %, og 0,674 som 65 %. Med kun 4 sejlere er scoren `NULL`.
 
-Test: `test_R3_crew_score_share_of_possible_points`, `test_R3_score_null_below_min_crew_sailors`, `test_R3_rounded_to_nearest_5_percent`, `test_R3_counted_in_crew_rules_and_own_crew`, `test_R3_joker_does_not_change_crew_score`, `test_R3_pause_from_the_week_of_the_change_resume_from_next_week`, `test_R3_crew_score_with_enough_sailors`, `test_R3_crew_score_null_with_too_few_sailors`.
+Test: `test_R3_crew_score_share_of_possible_points`, `test_R3_score_null_below_min_crew_sailors`, `test_R3_rounded_to_nearest_5_percent`, `test_R3_counted_in_crew_rules_and_own_crew`, `test_R3_joker_does_not_change_crew_score`, `test_R3_pause_from_the_week_of_the_change_resume_from_next_week`, `test_R3_crew_score_with_enough_sailors`, `test_R3_crew_score_null_with_too_few_sailors`, `test_R3_S2_earlier_pause_keeps_stored_flag_after_pausing_again`, `test_R3_S2_pause_resume_pause_again_keeps_first_pause`.
 
 ### R4 – Etape-stilling
 
 - Etaperne deles ved `tour.restart_week_seqs`. I Sjælland Rundt er `{6}` uge 7: etape 1 er seq 1-5 (uge 2-6), og etape 2 er seq 6-11 (uge 7-12 + 13).
 - Besætningskonkurrencen starter i `tour.crew_competition_from_week` (Sjælland Rundt: seq 2 = uge 3). Før det, og hvis den er `NULL` (Ven Rundt), er `crew` på Hjem `null`.
-- Etapens score er gennemsnittet af besætningens ugescorer i etapen fra startugen. `NULL`-uger springes over.
+- Etapens score er gennemsnittet af besætningens ugescorer i etapen fra startugen. `NULL`-uger springes over. Gennemsnittet regnes af de eksakte ugescorer (`points_sum / (2 × sailors_counted)` fra `crew_week`), ikke af den afrundede `crew_week.score`, og rundes kun én gang til 5 %. Så ændrer etapescoren sig ikke, når en uge lukkes.
 - Den igangværende uge tæller med live.
 - En ny etape starter fra 0.
 - Vinderen af forrige etape vises som en vimpel (`previous_stage_winner`, fx "Etape 1: Feva"). Står to besætninger lige, vælges den første id i sorteret rækkefølge, så resultatet er stabilt.
@@ -151,7 +151,7 @@ Test: `test_R3_crew_score_share_of_possible_points`, `test_R3_score_null_below_m
 
 **Eksempel.** Etape 1 for Feva: seq 2 0,800, seq 3 `NULL`, seq 4 0,600. Gennemsnittet er (0,8 + 0,6) / 2 = 0,70, altså 70 %.
 
-Test: `test_R4_stages_split_at_restart_seqs`, `test_R4_stage_average_skips_null_weeks_and_competition_starts_at_from_week`, `test_R4_restart_starts_a_new_stage_from_zero_and_names_the_winner`, `test_R3_R4_crew_payload_in_sjaelland`.
+Test: `test_R4_stages_split_at_restart_seqs`, `test_R4_stage_average_skips_null_weeks_and_competition_starts_at_from_week`, `test_R4_restart_starts_a_new_stage_from_zero_and_names_the_winner`, `test_R3_R4_crew_payload_in_sjaelland`, `test_R4_stage_average_from_exact_scores_not_stored_rounding`.
 
 ### R5 – Klubbens søkort
 

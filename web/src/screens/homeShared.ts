@@ -17,6 +17,8 @@ import { confirmSheet } from './confirm'
 import { SYNCED_EVENT, pendingCount } from '../offline/sync'
 import { openLogSheet } from './logSheet'
 import { celebrateSaved } from './celebrate'
+import { syncAppBadge } from '../appBadge'
+import { isIos, isStandalone } from '../offline/pwa'
 
 // ── Payload (contract 5.1) ─────────────────────────────────────────────────
 
@@ -142,6 +144,7 @@ export function mountHome(root: HTMLElement, variant: Variant): () => void {
       const pending = await pendingCount()
       const sessions = stale ? null : await loadWeekSessions(home)
       if (!alive || mine !== seq) return
+      if (!stale) syncAppBadge(home.sailors)
       data = { home, stale, pending, sessions }
       paint()
     } catch (err) {
@@ -212,6 +215,15 @@ function monthName(m: number): string {
 
 // ── Sections ───────────────────────────────────────────────────────────────
 
+/** Spec 4.2: a parent or youth on iOS in Safari is nudged to the install guide until it is done (or the app runs installed). */
+function needsIosInstall(): boolean {
+  const kind = getMe().principal.kind
+  if (kind !== 'guardian' && kind !== 'youth') return false
+  let done = false
+  try { done = localStorage.getItem('vp_ios_guide_done') === '1' } catch { /* private mode */ }
+  return isIos() && !isStandalone() && !done
+}
+
 function statusNotices(home: HomeData, o: BuildOpts): HTMLElement | null {
   const items: HTMLElement[] = []
   if (o.stale) items.push(notice(t('home.offline_stale'), { icon: 'wifiOff' }))
@@ -219,6 +231,10 @@ function statusNotices(home: HomeData, o: BuildOpts): HTMLElement | null {
     const n = notice(t('home.pending', { n: o.pending }), { icon: 'refresh', tone: 'sun' })
     n.dataset.pending = String(o.pending)
     items.push(n)
+  }
+  if (needsIosInstall()) {
+    items.push(h('a', { class: 'notice notice--sun home__ios-note', href: '/installer' }, icon('smartphone'),
+      h('div', null, h('strong', null, t('home.ios_install.title')), h('div', { class: 'small' }, t('home.ios_install.text'))), icon('chevronRight')))
   }
   for (const n of home.notices) {
     if (n.key === 'home.notice.new_stage') items.push(notice(t(n.key), { icon: 'flag', tone: 'kelp' }))
@@ -318,6 +334,17 @@ function logButton(home: HomeData, o: BuildOpts): HTMLElement {
 function statRow(s: HomeSailor): HTMLElement {
   const j = s.joker
   const jokerHint = j?.policy === 'per_month' && j.month ? t('home.joker.month', { month: monthName(j.month) }) : t('home.joker.tour')
+  // At the very start two big zeros read as failure: show a neutral line instead of the streak/weeks tiles.
+  const fresh = s.streak === 0 && s.weeks_total === 0
+  if (fresh) {
+    return h('div', { class: [j ? 'grid-2' : 'stack', 'home__stats'] },
+      notice(t('home.stat.first_week'), { icon: 'flame' }),
+      j ? statCard({
+        icon: 'lifeBuoy', label: t('home.stat.joker'),
+        value: j.available ? t('home.joker.card_ready') : t('home.joker.card_used'),
+        hint: j.available ? jokerHint : undefined,
+      }) : null)
+  }
   return h('div', { class: [j ? 'grid-3' : 'grid-2', 'home__stats'] },
     statCard({
       icon: 'flame', label: t('home.stat.streak'),

@@ -1,4 +1,5 @@
 {
+  "dropped": "{n|# session|# sessions} could not be saved (too old or outside a tour). Fix the date and log again.",
   "kind": {
     "label": "Which session?",
     "A": {

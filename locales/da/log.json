@@ -1,4 +1,5 @@
 {
+  "dropped": "{n|# pas kunne ikke gemmes (for gammelt eller uden for en tur). Ret datoen og log igen.|# pas kunne ikke gemmes (for gammelt eller uden for en tur). Ret datoen og log igen.}",
   "kind": {
     "label": "Hvilket pas?",
     "A": {

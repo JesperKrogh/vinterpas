@@ -201,11 +201,15 @@ def is_pause_week(
     Pausing or leaving takes effect from the week the change happens. Resuming counts again only
     from the following week, so the week of the resume itself is still a pause week. Only the
     current status and the time of the last change are stored, so for older weeks after a resume
-    we fall back to what the week-close job stored (``stored_pause``)."""
+    we fall back to what the week-close job stored (``stored_pause``). That also holds for weeks
+    that ended before the current pause began: an earlier pause (pause, resume, pause again) keeps
+    its stored pause flag, so already closed weeks never change after the fact."""
     if status in ("paused", "left"):
         if changed_on is None:
-            return True
-        return changed_on <= week.last_day
+            return True if stored_pause is None else bool(stored_pause)
+        if changed_on > week.last_day:
+            return bool(stored_pause)  # an earlier pause (if any); we only know what was stored
+        return True
     # active
     if changed_on is None:
         return bool(stored_pause)

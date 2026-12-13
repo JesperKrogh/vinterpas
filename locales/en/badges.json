@@ -11,7 +11,7 @@
     "label": "A badge you haven't found yet"
   },
   "earned_on": "Earned {date}",
-  "port_name": "Harbour: {port}",
+  "port_name": "{port}",
   "port_desc": "The club boat reached {port}, and you were part of it.",
   "port": {
     "tuborg_havn": "Tuborg Harbour",

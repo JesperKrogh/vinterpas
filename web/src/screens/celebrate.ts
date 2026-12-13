@@ -7,6 +7,7 @@ import { h } from '../dom'
 import { setQueuedFun, type SaveOutcome, type SessionPayload } from '../offline/sync'
 import { toast } from '../ui/toast'
 import { celebrate } from '../ui/celebrate'
+import { syncAppBadge } from '../appBadge'
 import { openSheet } from '../ui/sheet'
 import type { HomeData } from './homeShared'
 import { FUN_EMOJI } from './logSheet'
@@ -30,6 +31,7 @@ export async function celebrateSaved(o: CelebrateSavedOptions): Promise<void> {
     : home.sailors.filter(s => payload.participant_ids.includes(s.participant_id) && s.status === 'active' && s.sessions + 1 === s.goal).map(s => s.participant_id)
   const names = home.sailors.filter(s => reached.includes(s.participant_id)).map(s => s.nickname)
   const big = reached.length > 0
+  if (big) syncAppBadge(home.sailors.map(s => reached.includes(s.participant_id) ? { ...s, sessions: s.goal } : s))
 
   const title = big
     ? (isChild && reached.includes(viewerId) ? t('log.celebrate.week_done_you') : t('log.celebrate.week_done'))

@@ -61,6 +61,10 @@ const dicts = buildDicts()
 let current: Locale = initialLocale()
 const listeners = new Set<(l: Locale) => void>()
 
+// Precedence: the family's saved language (applyLocale from /api/me at boot) beats this device's
+// choice (localStorage vp_locale, used before login and offline), which beats the default (da).
+// A click on DA|EN goes through setLocale(): it writes localStorage and saves to the family,
+// so an explicit choice made after login is the one that wins after the next reload.
 function initialLocale(): Locale {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)

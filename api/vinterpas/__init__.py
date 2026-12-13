@@ -17,7 +17,7 @@ from flask.json.provider import DefaultJSONProvider
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from vinterpas import auth, clock, content, db, i18n
+from vinterpas import auth, clock, content, db, i18n, logredact
 from vinterpas.config import Settings
 from vinterpas.errors import ApiError
 
@@ -121,6 +121,7 @@ def create_app(settings: Settings | None = None) -> Flask:
     """Build the Flask app. Refuses to start with unsafe settings (``ConfigError``)."""
     settings = (settings or Settings.from_env()).validate()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    logredact.install("werkzeug", "vinterpas")  # no invitation tokens or codes from URLs in the logs
 
     app = Flask(__name__)
     app.json_provider_class = JSONProvider

@@ -7,6 +7,8 @@
 // the foreground and from the service worker's Background Sync.
 
 import { ApiError, post } from '../api'
+import { t } from '../i18n'
+import { toast } from '../ui/toast'
 import { drain, enqueue, list, patch, remove, type OutboxItem, type SendResult, type SessionPayload } from './queue'
 
 export type { SessionPayload } from './queue'
@@ -127,6 +129,11 @@ export async function setQueuedFun(id: string, fun: 1 | 2 | 3): Promise<boolean>
 
 /** Wire up automatic syncing: app open, back online, back in the foreground, and messages from the service worker. */
 export function startSync(): void {
+  // A queued session the server will never take (too old, outside a tour) is dropped; tell the family (R1).
+  window.addEventListener(SYNCED_EVENT, ev => {
+    const dropped = (ev as CustomEvent<{ dropped?: number }>).detail?.dropped ?? 0
+    if (dropped > 0) toast(t('log.dropped', { n: dropped }), { duration: 9000 })
+  })
   void flushQueue()
   window.addEventListener('online', () => void flushQueue())
   document.addEventListener('visibilitychange', () => {

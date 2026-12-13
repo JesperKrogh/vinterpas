@@ -48,6 +48,7 @@
   "must_take_part": "Du kan kun logge pas, du selv var med i.",
   "no_participant": "Din profil mangler i familien. Skriv til os, så hjælper vi.",
   "no_tour_on_date": "Der er ingen tur på den dato, så der kan ikke logges pas.",
+  "harbour_stay": "Der er havneophold, så der kan hverken logges eller fortrydes pas lige nu.",
   "not_a_child_account": "Det er kun børnekonti, der kan få en kode.",
   "not_enrolled": "Familien er ikke tilmeldt den tur endnu.",
   "privacy_required": "Du skal acceptere privatlivsteksten for at komme videre.",

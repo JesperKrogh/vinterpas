@@ -127,3 +127,63 @@ def test_existing_guardians_cannot_onboard_and_children_cannot(make_app, seeded)
     ida = second_client(anna, "child-ida")
     assert post(ida, "/api/onboarding", BODY).status_code == 403
     assert make_app().test_client().get("/api/onboarding").status_code == 401
+
+
+def _stranger_invites_nina(make_app) -> str:
+    """Bo (another family) invites Nina's address as co-parent after the club's pilot invitation."""
+    bo = new_client(make_app, "parent-bo")
+    r = post(bo, "/api/family/coparent-invite", {"email": "nina@example.com"})
+    assert r.status_code == 201
+    return r.get_json()["dev_url"].rsplit("/", 1)[1]
+
+
+def test_adr_005_stranger_coparent_invite_cannot_block_the_pilot_invite(make_app, seeded):
+    """ADR-005: a co-parent invitation from another family, made after the pilot invitation, does not
+    take over Nina's login: the pilot link still creates her own family."""
+    _stranger_invites_nina(make_app)
+    nina = new_client(make_app, "parent-new")
+    assert nina.get("/api/onboarding").get_json()["invitation"] == {"coparent": False}
+    r = post(nina, "/api/onboarding", BODY | {"invite_token": seed.DEV_INVITE_TOKEN})
+    assert r.status_code == 201, r.get_json()
+    assert r.get_json()["family"]["id"] != seed.F_BERG
+    assert count("SELECT count(*) FROM guardian WHERE family_id = %s", seed.F_BERG) == 1
+
+
+def test_adr_005_no_family_is_joined_without_the_coparent_token(make_app, seeded):
+    """ADR-005/spec 11.6: the e-mail match alone never adds anyone to another family."""
+    with db.conn() as c:
+        c.execute("DELETE FROM invitation")  # only the stranger's co-parent invitation is left
+    _stranger_invites_nina(make_app)
+    nina = new_client(make_app, "parent-new")
+    assert nina.get("/api/onboarding").get_json()["invitation"] is None
+    r = post(nina, "/api/onboarding", BODY)
+    assert r.status_code == 403 and r.get_json()["error"] == "invite_required"  # Ven Rundt is invite-only
+    assert count("SELECT count(*) FROM guardian WHERE family_id = %s", seed.F_BERG) == 1
+
+
+def test_adr_005_coparent_preview_shows_family_and_inviter(make_app, seeded):
+    """Before joining, the screen learns whose family it is and who invited (and nothing is saved)."""
+    token = _stranger_invites_nina(make_app)
+    nina = new_client(make_app, "parent-new")
+    r = post(nina, "/api/onboarding/invite", {"invite_token": token})
+    assert r.status_code == 200
+    assert r.get_json() == {"coparent": True, "family_name": "Familien Berg", "inviter": "Bo"}
+    pilot = post(nina, "/api/onboarding/invite", {"invite_token": seed.DEV_INVITE_TOKEN}).get_json()
+    assert pilot == {"coparent": False, "family_name": None, "inviter": None}
+    assert post(nina, "/api/onboarding/invite", {"invite_token": "nope"}).status_code == 400
+    assert post(nina, "/api/onboarding/invite", {}).status_code == 400
+    assert count("SELECT count(*) FROM guardian WHERE family_id = %s", seed.F_BERG) == 1
+    # Confirming with the token joins that family.
+    joined = post(nina, "/api/onboarding", {"privacy_version": "2026-12-13", "invite_token": token})
+    assert joined.status_code == 201 and joined.get_json()["family"]["id"] == seed.F_BERG
+
+
+def test_adr_005_preview_refuses_someone_elses_link(make_app, seeded):
+    token = _stranger_invites_nina(make_app)
+    anna = new_client(make_app, "parent-anna")
+    assert post(anna, "/api/onboarding/invite", {"invite_token": token}).status_code == 409  # has a family
+    sofie_like = new_client(make_app, "parent-new")
+    with db.conn() as c:
+        c.execute("UPDATE invitation SET email = 'other@example.com' WHERE family_id = %s", (seed.F_BERG,))
+    r = post(sofie_like, "/api/onboarding/invite", {"invite_token": token})
+    assert r.status_code == 403 and r.get_json()["error"] == "invite_mismatch"

@@ -142,6 +142,30 @@ def test_S2_pause_resume_from_following_week(c):
     assert liva[3]["streak_after"] == 1
 
 
+def test_R3_S2_pause_resume_pause_again_keeps_first_pause(c):
+    """R3/S2: Ella pauses 17.12 (week 1), resumes 22.12 (week 2, still a pause week) and pauses again
+    29.12 (week 3). Both Ella and Familien Lund have a status_changed_at, so neither masks the other.
+    Re-closing must keep weeks 1-2 as neutral pause weeks (idempotent close_week, spec 12)."""
+    db.execute(c, "UPDATE family SET status_changed_at = '2026-11-01T10:00:00+01' WHERE id = %s", (seed.F_LUND,))
+
+    def ella_status(status, at):
+        db.execute(
+            c, "UPDATE participant SET status = %s, status_changed_at = %s WHERE id = %s", (status, at, seed.P_ELLA)
+        )
+
+    ella_status("paused", "2026-12-17T10:00:00+01")
+    jobs.close_week(c, VEN, 1)
+    ella_status("active", "2026-12-22T10:00:00+01")
+    jobs.close_week(c, VEN, 2)
+    ella_status("paused", "2026-12-29T10:00:00+01")
+    jobs.close_week(c, VEN, 3)
+    ella = sw(c, seed.P_ELLA)
+    assert [(ella[s]["pause_week"], ella[s]["counted_in_crew"]) for s in (1, 2, 3)] == [(True, False)] * 3
+    before = snapshot(c)
+    jobs.close_week(c, VEN, 3)
+    assert snapshot(c) == before
+
+
 def test_S2_late_enrollment_in_sjaelland_rundt(c):
     """A family enrolled in Sjælland Rundt in ISO week 5 (seq 4) only counts from that week."""
     db.execute(

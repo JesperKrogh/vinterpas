@@ -93,6 +93,12 @@ export default defineConfig(({ mode }) => {
   // Keep the browser's Host header (changeOrigin: false) so the API sees
   // localhost:8080 — cookies, redirects and the CSRF origin check match.
   const proxy = { target, changeOrigin: false, xfwd: true }
+  // Hosts besides localhost the dev server answers to (an HTTPS tunnel for phone tests, README):
+  // VITE_ALLOWED_HOSTS (comma separated) plus the host of PUBLIC_BASE_URL.
+  const allowedHosts = (env.VITE_ALLOWED_HOSTS || '').split(',').map(h => h.trim()).filter(Boolean)
+  try {
+    if (env.PUBLIC_BASE_URL) allowedHosts.push(new URL(env.PUBLIC_BASE_URL).hostname)
+  } catch { /* an unparsable PUBLIC_BASE_URL is the API's problem, not Vite's */ }
 
   return {
     plugins: [animations(), serviceWorker()],
@@ -105,6 +111,7 @@ export default defineConfig(({ mode }) => {
       host: '0.0.0.0',
       port: 8080,
       strictPort: true,
+      allowedHosts,
       fs: { allow: [resolve(WEB), join(ROOT, 'locales'), join(ROOT, 'content')] },
       proxy: {
         '/api': proxy,
@@ -119,6 +126,6 @@ export default defineConfig(({ mode }) => {
         },
       },
     },
-    preview: { host: '0.0.0.0', port: 8080 },
+    preview: { host: '0.0.0.0', port: 8080, allowedHosts },
   }
 })

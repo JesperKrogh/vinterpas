@@ -5,7 +5,7 @@
 import './more.css'
 import { get } from '../api'
 import { escape, h, raw } from '../dom'
-import { formatNumber, t } from '../i18n'
+import { formatNumber, getLocale, t } from '../i18n'
 import { button } from '../ui/button'
 import { card, notice, progressBar } from '../ui/card'
 import { emptyState, errorState, skeleton } from '../ui/states'
@@ -32,7 +32,7 @@ export function render(root: HTMLElement): void {
   async function load(): Promise<void> {
     view.replaceChildren(skeleton([120, 360, 90]))
     try {
-      paint(await get<ChartData>('/api/chart'))
+      paint(await get<ChartData>('/api/chart', { locale: getLocale() }))
     } catch (err) {
       view.replaceChildren(errorState(err, () => void load()))
     }

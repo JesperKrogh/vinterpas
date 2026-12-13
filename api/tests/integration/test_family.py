@@ -325,6 +325,10 @@ def test_csv_does_not_execute_formulas(make_app, seeded):
 def test_delete_family_removes_every_trace(make_app, seeded):
     anna = new_client(make_app, "parent-anna")
     kid = second_client(anna, "child-ida")
+    # Leave rate-limit rows behind first: their keys carry the family id (login_attempt).
+    assert post(anna, f"/api/family/participants/{seed.P_IDA}/pairing-code").status_code == 201
+    assert post(anna, "/api/family/coparent-invite", {"email": "co@example.com"}).status_code == 201
+    assert count("SELECT count(*) FROM login_attempt WHERE key LIKE %s", f"%{seed.F_HOLM}") == 2
     bad = send(anna, "delete", "/api/family", {"confirm_name": "Familien Berg"})
     assert bad.status_code == 400 and bad.get_json()["error"] == "confirm_name_mismatch"
     assert send(anna, "delete", "/api/family", {}).status_code == 400

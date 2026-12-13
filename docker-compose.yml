@@ -105,6 +105,8 @@ services:
     environment:
       HOME: /tmp
       API_PROXY_TARGET: http://api:5001
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
+      VITE_ALLOWED_HOSTS: ${VITE_ALLOWED_HOSTS:-}
       CHOKIDAR_USEPOLLING: ${WEB_POLLING:-false}
     # Layout mirrors the repo, so web/vite.config.ts can read ../locales, ../content and ../assets.
     volumes:
@@ -129,6 +131,23 @@ services:
       timeout: 5s
       retries: 60
       start_period: 20s
+    logging: *logging
+    restart: unless-stopped
+
+  # The production build (Dockerfile.web: Vite build + nginx) on its own port, for trying the service
+  # worker, offline, Background Sync and push locally (make preview). Not part of `docker compose up`.
+  # The API only accepts writes from PUBLIC_BASE_URL and EXTRA_ORIGINS: add http://localhost:8090 to
+  # EXTRA_ORIGINS in .env (and `docker compose up -d api`) or use an HTTPS tunnel to this port.
+  preview:
+    profiles: ["preview"]
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    ports:
+      - "${PREVIEW_PORT:-8090}:80"
+    depends_on:
+      api:
+        condition: service_healthy
     logging: *logging
     restart: unless-stopped
 

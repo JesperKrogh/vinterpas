@@ -40,8 +40,16 @@ def home():
 def chart():
     """The sea chart: route, ports, club distance (R5). Aggregated, the same for every family except
     that a family's own contribution is only filled in for that family."""
+    p = auth.current()
     with db.conn() as c:
-        return jsonify(stats.chart_payload(c, auth.current(), clock.today()))
+        # Port names and week labels in the language on screen (the app sends ``locale``).
+        locale = request.args.get("locale")
+        if locale not in i18n.LOCALES:
+            family_locale = None
+            if p.family_id:
+                family_locale = db.value(c, "SELECT locale FROM family WHERE id = %s", (p.family_id,))
+            locale = request_locale(family_locale, p)
+        return jsonify(stats.chart_payload(c, p, clock.today(), locale))
 
 
 @bp.get("/api/badges")

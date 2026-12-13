@@ -182,6 +182,8 @@ def log_session():
         tour = tours.tour_for_day(c, day)
         if tour is None:
             raise ApiError(409, "no_tour_on_date")  # T1: harbour stay and dates between tours
+        if tours.active_tour(c, today) is None:
+            raise ApiError(409, "harbour_stay")  # T1: logging is off between tours, also for back-dated days
         earliest = (
             tour["start_date"]
             if tour["backfill_until"] and today <= tour["backfill_until"]
@@ -322,6 +324,8 @@ def undo_session(sid: str):
         if session is None:
             raise ApiError(404, "not_found")
         if session["deleted_at"] is None:
+            if tours.active_tour(c, clock.today()) is None:
+                raise ApiError(409, "harbour_stay")  # frozen between tours: closed weeks must not change
             if not session["can_undo"]:
                 raise ApiError(403, "undo_not_allowed")
             db.execute(c, "UPDATE session_log SET deleted_at = %s WHERE id = %s", (clock.now(), sid))

@@ -1,6 +1,8 @@
 // Welcome (spec 4.1): four steps with dots — what this is, privacy, the family's pledge, children and
 // participants — and, only when the tour has crews, the crew message at the end.
 // Nothing is saved until the last step; then the family, its sailors and the pledge are created together.
+// A co-parent invitation (ADR-005) first shows whose family it is and who invited, and only joins the
+// family when the guardian confirms; they can start their own family instead.
 
 import './family.css'
 import { ApiError, get, post } from '../api'
@@ -22,16 +24,31 @@ interface OnboardingInfo {
   tour: { name: string; start_date: string; invite_only: boolean } | null
 }
 
+interface InviteInfo { coparent: boolean; family_name: string | null; inviter: string | null }
+
 interface Anchor { dow: number; text: string }
 
 export async function render(root: HTMLElement): Promise<void> {
   const info = await get<OnboardingInfo>('/api/onboarding')
   if (info.has_family) { navigate('/', { replace: true }); return }
-  const coparent = Boolean(info.invitation?.coparent)
-  const token = sessionStorage.getItem('vp_invite') || undefined
+  let token = sessionStorage.getItem('vp_invite') || undefined
+  let invite: InviteInfo | null = null
+  let inviteError: string | null = null
+  if (token) {
+    try {
+      invite = await post<InviteInfo>('/api/onboarding/invite', { invite_token: token })
+    } catch (e) {
+      // A link for another address or an expired one: say so, and carry on without it.
+      inviteError = e instanceof ApiError ? e.messageKey : 'common.error.generic'
+      token = undefined
+      sessionStorage.removeItem('vp_invite')
+    }
+  }
+  let coparent = Boolean(invite?.coparent)
 
   // The steps: a co-parent joining an existing family only needs 1 and 2.
-  const steps = coparent ? ['intro', 'privacy'] as const : ['intro', 'privacy', 'pledge', 'people'] as const
+  const stepsFor = (joining: boolean) => joining ? ['intro', 'privacy'] as const : ['intro', 'privacy', 'pledge', 'people'] as const
+  let steps: readonly string[] = stepsFor(coparent)
   let step = 0
   let familyName = ''
   const anchors: Anchor[] = [{ dow: 2, text: '' }, { dow: 6, text: '' }]
@@ -71,12 +88,37 @@ export async function render(root: HTMLElement): Promise<void> {
     body.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true })
   }
 
+  // Decline the co-parent invitation: start an own family instead (the token is forgotten).
+  const ownFamily = () => {
+    coparent = false
+    invite = null
+    token = undefined
+    sessionStorage.removeItem('vp_invite')
+    steps = stepsFor(false)
+    draw()
+  }
+
   // 1 — what is this
   function drawIntro(inner: HTMLElement): void {
+    if (coparent && invite) {
+      const family = invite.family_name ?? ''
+      body.append(
+        h('div', { class: 'onb__art' }, raw(ART_CALM)),
+        h('h1', null, t('onboarding.intro.title_join', { family })),
+        h('p', { class: 'lead' }, invite.inviter
+          ? t('onboarding.intro.lead_join', { inviter: invite.inviter, family })
+          : t('onboarding.intro.lead_join_anon', { family })),
+        h('p', null, t('onboarding.intro.join_check')))
+      inner.prepend(
+        button({ label: t('onboarding.intro.join', { family }), size: 'lg', block: true, icon: 'check', onClick: () => { step += 1; draw() } }),
+        button({ label: t('onboarding.intro.own_family'), variant: 'ghost', block: true, onClick: ownFamily }))
+      return
+    }
+    if (inviteError) body.append(h('div', { role: 'alert' }, notice(tOr(inviteError, t('common.error.generic')), { icon: 'info' })))
     body.append(
       h('div', { class: 'onb__art' }, raw(ART_CALM)),
-      h('h1', null, coparent ? t('onboarding.intro.title_coparent') : t('onboarding.intro.title')),
-      h('p', { class: 'lead' }, coparent ? t('onboarding.intro.lead_coparent') : t('onboarding.intro.lead')),
+      h('h1', null, t('onboarding.intro.title')),
+      h('p', { class: 'lead' }, t('onboarding.intro.lead')),
       h('ol', { class: 'steps' }, [1, 2, 3].map(n => h('li', null,
         h('span', { class: 'steps__n', 'aria-hidden': 'true' }, n),
         h('div', null, h('strong', null, t(`onboarding.intro.s${n}.title`)), h('span', { class: 'muted' }, t(`onboarding.intro.s${n}.text`)))))))

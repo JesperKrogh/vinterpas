@@ -13,6 +13,7 @@ import { ART_BUOY } from '../ui/art'
 import { button, withLoading } from '../ui/button'
 import { notice } from '../ui/card'
 import { langSwitch } from '../ui/langswitch'
+import { isIos, isStandalone } from '../offline/pwa'
 
 interface Detector { detect(source: CanvasImageSource): Promise<{ rawValue: string }[]> }
 type DetectorCtor = new (o: { formats: string[] }) => Detector
@@ -43,7 +44,13 @@ export function render(root: HTMLElement, _params: Params): (() => void) | void 
       h('div', { class: 'row row--between' }, h('span', { class: 'chip chip--sun' }, icon('anchor'), t('common.app_name')), langSwitch('dark')),
       h('h1', null, t('child.title')),
       h('p', { class: 'lead' }, t('child.lead')),
-      tabs, panel)))
+      // iOS keeps a separate cookie jar for the home-screen app (spec 8): pair inside the installed app, not in Safari.
+      isIos() && !isStandalone()
+        ? h('div', { class: 'stack stack--sm' }, notice(t('child.ios_first'), { icon: 'smartphone' }),
+            h('a', { class: 'btn btn--secondary btn--block', href: '/installer' }, icon('smartphone'), h('span', null, t('child.ios_guide'))))
+        : null,
+      tabs, panel,
+      h('a', { class: 'btn btn--ghost btn--block', href: '/' }, icon('chevronLeft'), h('span', null, t('child.back'))))))
 
   function select(next: 'scan' | 'shared'): void {
     tab = next

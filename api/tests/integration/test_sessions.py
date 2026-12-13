@@ -187,6 +187,9 @@ def test_no_logging_in_harbour_stay_or_outside_tours(make_app, seeded):
     harbour = new_client(make_app, "parent-anna", fake_now="2027-01-07T12:00:00+01:00")
     r = post(harbour, "/api/sessions", session_body([seed.P_IDA], day="2027-01-07"))
     assert r.status_code == 409 and r.get_json()["error"] == "no_tour_on_date"
+    # T1: back-dating into Ven Rundt's last week must not work either while the fleet is in harbour
+    r = post(harbour, "/api/sessions", session_body([seed.P_IDA], day="2027-01-05"))
+    assert r.status_code == 409 and r.get_json()["error"] == "harbour_stay"
     before = new_client(make_app, "parent-anna")
     r = post(before, "/api/sessions", session_body([seed.P_IDA], day="2026-12-10"))
     assert r.status_code == 409 and r.get_json()["error"] == "no_tour_on_date"
@@ -337,3 +340,11 @@ def test_independent_youth_is_hidden_from_family_sessions(make_app, seeded):
     assert send(karen, "delete", f"/api/sessions/{own['id']}").status_code == 404
     # the youth still sees their own session
     assert own["id"] in magnus.get("/api/sessions").get_data(as_text=True)
+
+
+def test_no_undo_in_harbour_stay(make_app, seeded):
+    parent = new_client(make_app, "parent-anna")
+    sid = post(parent, "/api/sessions", session_body([seed.P_IDA])).get_json()["session"]["id"]
+    harbour = new_client(make_app, "parent-anna", fake_now="2027-01-07T12:00:00+01:00")
+    r = send(harbour, "delete", f"/api/sessions/{sid}")
+    assert r.status_code == 409 and r.get_json()["error"] == "harbour_stay"

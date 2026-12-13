@@ -44,12 +44,13 @@
     "title": "Log pas"
   },
   "stat": {
-    "streak": "Streak",
+    "streak": "Måleuger i træk",
     "weeks_unit": "{n|uge|uger}",
     "longest": "Længste {n}",
     "weeks": "Måleuger",
-    "weeks_hint": "i alt",
-    "joker": "Joker"
+    "weeks_hint": "måleuger i alt",
+    "joker": "Joker",
+    "first_week": "Din første måleuge venter."
   },
   "family": {
     "title": "Familien i denne uge",
@@ -97,7 +98,7 @@
   "sessions": {
     "title": "Ugens pas",
     "empty": "Ingen pas i denne uge endnu.",
-    "joint": "Sammen",
+    "joint": "Fællespas",
     "logged_by": "logget af {name}",
     "undo": "Fortryd",
     "undo_aria": "Fortryd {kind} med {names}",
@@ -105,5 +106,10 @@
     "undo_text": "Passet bliver taget ud af ugen. Brug det, hvis passet blev logget ved en fejl.",
     "undo_confirm": "Ja, fortryd passet",
     "undone": "Passet er fortrudt."
+  },
+  "ios_install": {
+    "title": "Læg appen på hjemmeskærmen",
+    "text": "Så kan den sende påmindelser og åbner som en rigtig app. Det tager et halvt minut.",
+    "cta": "Vis mig hvordan"
   }
 }

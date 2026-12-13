@@ -67,7 +67,7 @@ export function render(root: HTMLElement): void {
       card({ icon: 'bug', title: t('admin.pilot.bugs', { n: d.bug_reports.count }), level: 2 },
         d.bug_reports.latest.length ? h('ul', { class: 'adm-notes' }, d.bug_reports.latest.map(b => h('li', null,
           h('p', null, b.free_text),
-          h('p', { class: 'caption' }, `${formatDate(b.created_at, 'medium')}${b.tech_context?.last_screen ? ` · ${b.tech_context.last_screen}` : ''}`)))) : h('p', { class: 'muted' }, t('admin.pilot.none'))),
+          h('p', { class: 'caption' }, formatDate(b.created_at, 'medium'))))) : h('p', { class: 'muted' }, t('admin.pilot.none'))),
       card({ icon: 'messageCircle', title: t('admin.pilot.latest'), level: 2 },
         d.feedback.latest.length ? h('ul', { class: 'adm-notes' }, d.feedback.latest.map(f => h('li', null,
           h('p', null, h('span', { class: 'chip' }, t(`admin.pilot.kind.${f.kind}`, {}) ), ' ',

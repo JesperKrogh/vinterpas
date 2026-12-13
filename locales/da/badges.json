@@ -11,7 +11,7 @@
     "label": "Et mærke, du ikke har fundet endnu"
   },
   "earned_on": "Fået {date}",
-  "port_name": "Havn: {port}",
+  "port_name": "{port}",
   "port_desc": "Klubbens båd nåede {port}, og I var med.",
   "port": {
     "tuborg_havn": "Tuborg Havn",

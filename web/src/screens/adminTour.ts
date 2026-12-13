@@ -157,7 +157,7 @@ export function render(root: HTMLElement): void {
         h('span', { class: 'caption' }, t('admin.tour.port.nm_short', { nm: formatNumber(p.cumulative_nm) })),
         h('span', { class: 'row' },
           button({ label: t('common.action.edit'), size: 'sm', variant: 'ghost', onClick: () => portForm(d, p) }),
-          button({ label: t('common.action.delete'), size: 'sm', variant: 'ghost', onClick: () => confirmSheet({
+          button({ label: t('common.action.delete'), size: 'sm', variant: 'ghost', class: 'btn--danger-text', onClick: () => confirmSheet({
             title: t('common.action.delete'), text: t('admin.tour.port.delete_text', { name: p.name_da }), confirmLabel: t('common.action.delete'),
             onConfirm: async () => { await del(`/api/admin/tours/${d.tour.id}/ports/${p.id}`); await load() } }) })))))
         : h('p', { class: 'muted' }, t('admin.tour.no_ports')),
@@ -190,7 +190,7 @@ export function render(root: HTMLElement): void {
         h('span', { class: 'caption' }, t('admin.tour.crew.counts', { families: c.family_count, sailors: c.sailor_count })),
         h('span', { class: 'row' },
           button({ label: t('common.action.edit'), size: 'sm', variant: 'ghost', onClick: () => crewForm(d, c) }),
-          button({ label: t('common.action.delete'), size: 'sm', variant: 'ghost', onClick: () => confirmSheet({
+          button({ label: t('common.action.delete'), size: 'sm', variant: 'ghost', class: 'btn--danger-text', onClick: () => confirmSheet({
             title: t('common.action.delete'), text: t('admin.tour.crew.delete_text', { name: c.name_da }), confirmLabel: t('common.action.delete'),
             onConfirm: async () => { await del(`/api/admin/tours/${d.tour.id}/crews/${c.id}`); await load() } }) })))))
         : h('p', { class: 'muted' }, t('admin.tour.no_crews')),

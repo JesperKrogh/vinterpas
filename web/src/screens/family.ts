@@ -39,7 +39,8 @@ export function render(root: HTMLElement): void {
 
   function paint(data: FamilyData): void {
     const sailors = data.participants.filter(p => p.kind === 'sailor')
-    const others = data.participants.filter(p => p.kind !== 'sailor')
+    // A parent's own participant is listed once, under Parents.
+    const others = data.participants.filter(p => p.kind !== 'sailor' && p.account_type !== 'guardian')
     view.replaceChildren(
       h('div', { class: 'stack stack--sm' }, h('h1', { class: 'page__title' }, data.family.display_name), h('p', { class: 'page__lead' }, t('family.lead'))),
       h('section', { class: 'stack', 'aria-labelledby': 'sailors-h' },
@@ -66,7 +67,7 @@ export function render(root: HTMLElement): void {
         h('div', null,
           h('div', { class: 'person__name' }, s.nickname),
           h('div', { class: 'person__meta' }, s.age !== null ? t('family.age', { n: s.age }) : '', paused ? ` · ${t('family.paused')}` : '')),
-        h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onClick: () => removeSheet(s) }, h('span', null, t('family.remove')))),
+        h('button', { class: 'btn btn--remove btn--sm', type: 'button', onClick: () => removeSheet(s) }, h('span', null, t('family.remove')))),
       s.offer_own_account ? notice(t('family.own_account', { name: s.nickname }), { icon: 'sparkles', tone: 'sun' }) : null,
       h('div', { class: 'stack stack--sm' },
         h('h3', { class: 'field__label' }, t('family.devices')),
@@ -83,7 +84,7 @@ export function render(root: HTMLElement): void {
       h('div', { class: 'device__top' },
         h('div', null, h('div', { class: 'device__label' }, d.label),
           h('div', { class: 'device__meta' }, t('family.device_paired', { date: formatDate(d.created_at, 'short') }), d.last_seen_at ? ` · ${t('family.device_seen', { date: formatDate(d.last_seen_at, 'short') })}` : '')),
-        h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onClick: () => confirmSheet({
+        h('button', { class: 'btn btn--remove btn--sm', type: 'button', onClick: () => confirmSheet({
           title: t('family.revoke.title', { label: d.label }), text: t('family.revoke.text', { name: s.nickname }), confirmLabel: t('family.revoke.confirm'),
           onConfirm: async () => { await del(`/api/devices/${d.id}`); void load() },
         }) }, h('span', null, t('family.revoke.button')))),
@@ -97,7 +98,7 @@ export function render(root: HTMLElement): void {
       // A parent's own participant (and a youth account) can't be removed here; the API refuses it.
       o.account_type === 'guardian' || o.account_type === 'youth'
         ? null
-        : h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onClick: () => removeSheet(o) }, h('span', null, t('family.remove'))))
+        : h('button', { class: 'btn btn--remove btn--sm', type: 'button', onClick: () => removeSheet(o) }, h('span', null, t('family.remove'))))
   }
 
   function removeSheet(m: Member): void {
@@ -120,6 +121,7 @@ export function render(root: HTMLElement): void {
           h('p', { class: 'small muted' }, t('family.pair.or_code')),
           h('div', { class: 'pair-card__code', 'aria-label': res.code.split('').join(' ') }, res.code)),
         h('p', { class: 'small muted' }, t('family.pair.expiry')),
+        notice(t('family.pair.ios'), { icon: 'smartphone' }),
         h('p', { class: 'small muted' }, t('family.pair.url', { url: new URL(res.url).host + '/barn' })),
         ),
     })

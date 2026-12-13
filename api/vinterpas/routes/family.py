@@ -30,6 +30,8 @@ PAIRING_TTL = timedelta(minutes=10)
 INVITE_TTL = timedelta(days=14)
 MAX_PARTICIPANTS = 12
 FAMILY_STATUSES = ("active", "paused", "left")
+# Rate-limit keys "<prefix>:<family id>" in login_attempt; a family delete removes them.
+FAMILY_LIMIT_KEYS = ("coparent", "paircode")
 
 
 # ── Reading ──────────────────────────────────────────────────────────────────
@@ -548,6 +550,12 @@ def delete_family():
         if pids or gids:
             db.execute(c, "DELETE FROM audit_event WHERE target = ANY(%s)", (pids + gids,))
         db.execute(c, "DELETE FROM family WHERE id = %s", (p.family_id,))
+        # The per-family rate limits are keyed on the family id: they go too (spec 12 acceptance).
+        db.execute(
+            c,
+            "DELETE FROM login_attempt WHERE key = ANY(%s)",
+            ([f"{prefix}:{p.family_id}" for prefix in FAMILY_LIMIT_KEYS],),
+        )
         audit(c, "family_deleted")
     return jsonify({"ok": True})
 

@@ -29,7 +29,7 @@ export function render(root: HTMLElement): void {
   root.append(view)
   let filter: 'all' | Status = 'all'
 
-  const ta = h('textarea', { class: 'textarea', id: 'inv-csv', rows: '5', placeholder: 'navn@example.com' }) as HTMLTextAreaElement
+  const ta = h('textarea', { class: 'textarea', id: 'inv-csv', rows: '5', placeholder: 'name@example.com' }) as HTMLTextAreaElement
   const file = h('input', { type: 'file', accept: '.csv,.txt,text/csv,text/plain', id: 'inv-file', class: 'sr-only' }) as HTMLInputElement
   file.addEventListener('change', async () => { const f = file.files?.[0]; if (f) ta.value = await f.text() })
   const sendNow = h('input', { type: 'checkbox', id: 'inv-send', checked: true }) as HTMLInputElement

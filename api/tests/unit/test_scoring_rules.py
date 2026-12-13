@@ -161,6 +161,24 @@ def test_R3_pause_from_the_week_of_the_change_resume_from_next_week():
     assert not scoring.is_pause_week(w1, "active", None)
 
 
+def test_R3_S2_earlier_pause_keeps_stored_flag_after_pausing_again():
+    """Pause → resume → pause again: weeks of the first pause end before the current change, so
+    only the stored flag knows they were pause weeks. A re-close must not lose it."""
+    w1, w2, w3 = VEN
+    # Currently paused since 29.12 (week 3); weeks 1 and 2 were stored as pause weeks.
+    assert scoring.is_pause_week(w1, "paused", date(2026, 12, 29), stored_pause=True)
+    assert scoring.is_pause_week(w2, "paused", date(2026, 12, 29), stored_pause=True)
+    assert not scoring.is_pause_week(w1, "paused", date(2026, 12, 29), stored_pause=False)
+    assert not scoring.is_pause_week(w1, "paused", date(2026, 12, 29))  # never closed: counted
+    assert scoring.is_pause_week(w3, "paused", date(2026, 12, 29), stored_pause=False)  # the week of the change
+    assert scoring.is_pause_week(w3, "left", date(2026, 12, 29), stored_pause=None)
+    # The case from the review: a closed pause week long before a later pause.
+    assert scoring.is_pause_week(SJ[2], "paused", date(2027, 2, 16), stored_pause=True)
+    # No time of change: paused for the whole tour unless a week close stored otherwise.
+    assert scoring.is_pause_week(w1, "paused", None)
+    assert not scoring.is_pause_week(w1, "paused", None, stored_pause=False)
+
+
 # ── R4 ──
 
 

@@ -28,7 +28,7 @@
   "device_seen": "used {date}",
   "push_label": "May send reminders",
   "revoke": {
-    "button": "Remove",
+    "button": "Remove device",
     "title": "Remove {label}?",
     "text": "The device is logged out at once. {name} can always be paired again with a new code.",
     "confirm": "Yes, remove the device"
@@ -42,6 +42,7 @@
     "steps": "Open Vinterpas on {name}'s phone or tablet and scan the code or type the digits.",
     "qr_label": "QR code for pairing",
     "or_code": "or type the code",
+    "ios": "An iPhone or iPad? Add the app to the home screen first, open it from there and type the code there. Otherwise the installed app will not be paired.",
     "expiry": "The code works for 10 minutes and can be used once. Make a new one if it has expired.",
     "url": "The address on the child's device: {url}"
   },

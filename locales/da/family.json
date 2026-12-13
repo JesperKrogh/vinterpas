@@ -28,7 +28,7 @@
   "device_seen": "brugt {date}",
   "push_label": "Må sende påmindelser",
   "revoke": {
-    "button": "Fjern",
+    "button": "Fjern enhed",
     "title": "Fjern {label}?",
     "text": "Enheden bliver logget ud med det samme. {name} kan altid parres igen med en ny kode.",
     "confirm": "Ja, fjern enheden"
@@ -42,6 +42,7 @@
     "steps": "Åbn Vinterpas på {name}s telefon eller tablet, og scan koden eller tast tallene.",
     "qr_label": "QR-kode til parring",
     "or_code": "eller skriv koden",
+    "ios": "Er det en iPhone eller iPad? Læg først appen på hjemmeskærmen, åbn den derfra, og tast koden dér. Ellers mister appen forbindelsen, når den åbnes fra hjemmeskærmen.",
     "expiry": "Koden virker i 10 minutter og kan bruges én gang. Brug en ny kode, hvis den er udløbet.",
     "url": "Adressen på barnets enhed: {url}"
   },

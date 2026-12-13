@@ -648,14 +648,19 @@ def crew_payload(conn: Any, td: TourData, principal: Any, seq: int, locale: str)
     restarts = list(td.tour["restart_week_seqs"] or [])
     min_n = td.tour["min_crew_sailors"]
     stage = scoring.stage_of(restarts, seq)
+    # R4: stage averages from the exact weekly scores (points_sum / possible points), not from the
+    # rounded ``crew_week.score`` column, so the average does not change when a week is closed and
+    # is rounded to 5 % only once.
     stored = db.all(
         conn,
-        "SELECT crew_id, week_seq, score FROM crew_week WHERE tour_id = %s AND week_seq < %s",
+        "SELECT crew_id, week_seq, points_sum, sailors_counted FROM crew_week WHERE tour_id = %s AND week_seq < %s",
         (td.tour["id"], seq),
     )
     scores: dict[str, dict[int, Any]] = {cid: {} for cid in td.crews}
     for r in stored:
-        scores.setdefault(str(r["crew_id"]), {})[r["week_seq"]] = r["score"]
+        scores.setdefault(str(r["crew_id"]), {})[r["week_seq"]] = scoring.crew_score(
+            r["points_sum"], r["sailors_counted"], min_n
+        )
     live, _, _, _ = week_totals(td, seq)
     week_score = {cid: scoring.crew_score(*live.get(cid, (0, 0)), min_n) for cid in td.crews}
     for cid, sc in week_score.items():

@@ -3,7 +3,7 @@
   "title": "Log ind som sejler",
   "lead": "Bed en voksen om en kode til din egen telefon eller tablet.",
   "tabs": "Sådan logger du ind",
-  "tab_scan": "Scan kode",
+  "tab_scan": "Skriv kode",
   "tab_shared": "Delt enhed",
   "scan_text": "Scan QR-koden fra din forælder, eller skriv de 6 tal.",
   "open_camera": "Åbn kameraet",
@@ -14,9 +14,12 @@
   "err_length": "Koden har 6 tal. Prøv igen.",
   "err_invalid": "Koden passer ikke, eller den er for gammel. Bed din forælder om en ny kode.",
   "err_camera": "Kameraet er ikke tilgængeligt. Skriv de 6 tal i stedet.",
-  "shared_text": "Delt enhed med billedkode er ikke slået til endnu.",
+  "shared_text": "Delt enhed er til flere børn, der låner den samme telefon eller tablet. Den er ikke slået til endnu.",
   "device_label": "Barnets enhed",
   "welcome": "Hej {name}!",
   "welcome_text": "Her kan du se din uge og logge dine pas. Din forælder og din træner kan se, om du har trænet.",
-  "start": "Kom i gang"
+  "start": "Kom i gang",
+  "ios_first": "Er du på iPhone eller iPad? Læg først appen på hjemmeskærmen, åbn den derfra og tast koden dér. Koden kan kun bruges én gang.",
+  "ios_guide": "Sådan lægger du appen på hjemmeskærmen",
+  "back": "Tilbage"
 }

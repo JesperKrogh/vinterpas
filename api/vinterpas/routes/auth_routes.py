@@ -22,6 +22,14 @@ from vinterpas.errors import ApiError
 bp = Blueprint("auth_routes", __name__)
 dev_bp = Blueprint("dev", __name__)
 
+# Spec 11.11: login endpoints are rate-limited (per IP; each call may verify a JWT and write a session).
+LOGIN_LIMIT = 30
+LOGIN_WINDOW_S = 15 * 60
+
+
+def _limit_login() -> None:
+    auth.rate_limit(f"login:{auth.client_ip()}", LOGIN_LIMIT, LOGIN_WINDOW_S)
+
 
 def safe_next(value: str | None) -> str:
     """Only a relative path on this site; anything else becomes "/" (no open redirect)."""
@@ -51,6 +59,7 @@ def login():
     nxt = safe_next(request.args.get("next"))
     if s.auth_mode == "dev":
         return redirect(f"/dev/login?next={quote(nxt, safe='')}")
+    _limit_login()
     ident = auth.identity_from_request()
     if ident is None:
         return redirect(main_site_login_url(nxt))
@@ -65,6 +74,7 @@ def callback():
     nxt = safe_next(request.args.get("next"))
     if s.auth_mode == "dev":
         return redirect(f"/dev/login?next={quote(nxt, safe='')}")
+    _limit_login()
     ident = auth.identity_from_request()
     if ident is None:
         # Never bounce back to the main site from here: that could loop forever.

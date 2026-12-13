@@ -361,13 +361,18 @@ def apply_cookies(response: Any) -> Any:
 
 
 def match_invitation(c: Any, email: str) -> str | None:
-    """An open invitation for this e-mail (ADR-005), so onboarding can link the family to it."""
+    """An open invitation for this e-mail (ADR-005), stored on the session as proof of the address.
+
+    The id proves "this login owns e-mail X" and nothing more: onboarding accepts any invitation
+    whose token the user presents if it went to the same address as this one, and it only joins a
+    family when a co-parent token was presented. The club's pilot invitation (``family_id`` NULL)
+    is preferred, so a co-parent invitation from a stranger can never stand in for it."""
     if not email:
         return None
     row = db.one(
         c,
         "SELECT id FROM invitation WHERE lower(email) = lower(%s) AND used_at IS NULL AND expires_at > %s "
-        "ORDER BY created_at DESC LIMIT 1",
+        "ORDER BY family_id IS NULL DESC, created_at DESC LIMIT 1",
         (email, clock.wall_now()),
     )
     return _uuid(row["id"]) if row else None
@@ -397,7 +402,13 @@ def create_session(
 
 
 def start_sso_session(c: Any, ident: Identity, *, is_pwa: bool = False) -> str:
-    """A verified main-site identity becomes a Vinterpas session (login and callback)."""
+    """A verified main-site identity becomes a Vinterpas session (login and callback).
+
+    A session cookie this browser already holds for the same user is replaced, not kept next to
+    the new one, so logging in again and again doesn't pile up ``app_session`` rows."""
+    old = request.cookies.get(SESSION_COOKIE)
+    if old:
+        db.execute(c, "DELETE FROM app_session WHERE token_hash = %s AND user_id = %s", (hash_token(old), ident.sub))
     has_family = db.value(c, "SELECT 1 FROM guardian WHERE user_id = %s", (ident.sub,))
     invitation_id = None if has_family else match_invitation(c, ident.email)
     return create_session(

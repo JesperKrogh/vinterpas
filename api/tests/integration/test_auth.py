@@ -74,6 +74,27 @@ def test_login_with_valid_token_creates_session(cookie_app):
     assert p["kind"] == "guardian" and p["family_id"] == seed.F_HOLM
 
 
+def test_spec_11_11_login_replaces_own_session_and_is_rate_limited(cookie_app):
+    """Spec 11.11: logging in again replaces the browser's session row, and /auth/login and
+    /auth/callback are rate-limited per IP."""
+    from vinterpas.routes import auth_routes
+
+    client = cookie_app.test_client()
+    client.set_cookie("kos_auth_test", token())
+    for _ in range(3):
+        assert client.get("/auth/login").status_code == 302
+    with db.conn() as c:
+        assert db.value(c, "SELECT count(*) FROM app_session WHERE user_id = %s", (seed.U_ANNA,)) == 1
+    for _ in range(auth_routes.LOGIN_LIMIT - 4):
+        client.get("/auth/callback")
+    assert client.get("/auth/login").status_code == 302  # the 30th call
+    r = client.get("/auth/callback")
+    assert r.status_code == 429 and r.get_json()["error"] == "rate_limited"
+    other_ip = cookie_app.test_client()
+    other_ip.set_cookie("kos_auth_test", token())
+    assert other_ip.get("/auth/login", headers={"X-Forwarded-For": "203.0.113.5"}).status_code == 302
+
+
 @pytest.mark.parametrize(
     "bad",
     [

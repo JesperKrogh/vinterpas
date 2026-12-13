@@ -7,15 +7,19 @@
   "intro": {
     "title": "Welcome aboard",
     "lead": "Two short sessions a week – at home in the living room, together or alone. The club's boat sails a little further every time you take part.",
-    "title_coparent": "Welcome aboard",
-    "lead_coparent": "You have been invited to your family's Vinterpas. You will see the same week and you can both log sessions.",
+    "title_join": "Join {family}",
+    "lead_join": "{inviter} has invited you to {family}'s Vinterpas. You will see the same week and you can both log sessions.",
+    "lead_join_anon": "You have been invited to {family}'s Vinterpas. You will see the same week and you can both log sessions.",
+    "join_check": "If you don't know the family or the person, tap \"Start my own family instead\". Then they see nothing about you.",
+    "join": "Yes, join {family}",
+    "own_family": "Start my own family instead",
     "s1": {
       "title": "2 sessions a week",
       "text": "Each session takes 6-10 minutes. That is enough."
     },
     "s2": {
-      "title": "One tap to log",
-      "text": "Tap Log session and it is saved – even without internet."
+      "title": "Two taps and it is saved",
+      "text": "Tap Log session, then Save session – it works even without internet."
     },
     "s3": {
       "title": "The club's boat sails",

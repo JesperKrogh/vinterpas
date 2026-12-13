@@ -55,6 +55,34 @@ def test_fun_on_another_familys_session_is_not_found(make_app, seeded):
     assert post(bo, "/api/feedback/fun", {"session_id": str(uuid.uuid4()), "fun": 2}).status_code == 404
 
 
+def test_fun_r2b_child_only_on_own_sessions(make_app, seeded):
+    """R2b/spec 2.5: a child may only rate sessions they took part in; any other family session is a 404."""
+    from tests.conftest import login_as
+
+    anna = new_client(make_app, "parent-anna")
+    sid = log_session(anna, [seed.P_FAR])  # Ida was not there
+    ida = anna.application.test_client()
+    login_as(ida, "child-ida")
+    assert post(ida, "/api/feedback/fun", {"session_id": sid, "fun": 3}).status_code == 404
+    assert count("SELECT count(*) FROM session_log WHERE id = %s AND fun IS NOT NULL", sid) == 0
+    assert post(anna, "/api/feedback/fun", {"session_id": sid, "fun": 2}).status_code == 200
+
+
+def test_fun_spec_2_5_hidden_youth_session_is_not_found(make_app, seeded):
+    """Spec 2.5: a session logged by a youth who trains independently can't be rated or probed by the family."""
+    from tests.conftest import login_as
+    from vinterpas import db
+
+    with db.conn() as c:
+        db.execute(c, "UPDATE participant SET shares_with_family = false WHERE id = %s", (seed.P_MAGNUS,))
+    magnus = new_client(make_app, "youth-in-family")
+    sid = log_session(magnus, [seed.P_MAGNUS])
+    karen = magnus.application.test_client()
+    login_as(karen, "parent-karen")
+    assert post(karen, "/api/feedback/fun", {"session_id": sid, "fun": 1}).status_code == 404
+    assert post(magnus, "/api/feedback/fun", {"session_id": sid, "fun": 1}).status_code == 200
+
+
 def test_children_cannot_post_free_text_or_read_prompts(make_app, seeded):
     child = new_client(make_app, "child-ida", fake_now=SUNDAY_EVENING)
     for body in (

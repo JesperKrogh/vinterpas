@@ -50,6 +50,8 @@ Ingen kodeændringer i `kossejlsport`. Der skal gøres følgende:
 ## ADR-005 – Invitationer (13.12.2026)
 Pilotforældrene har allerede konti på hovedsitet. Admin importerer e-mails (CSV) i Vinterpas, og Vinterpas sender en invitationsmail med et link til `/invite/<token>`. Linket sender videre til hovedsitets login (`AUTH_LOGIN_URL?return_to=…&prefer=code`). Ved første login kobles brugeren til invitationen, når e-mailen i JWT'en matcher invitationens e-mail. Invitationens e-mail slettes 30 dage efter brug eller udløb. Hvis en e-mail ikke har en konto på hovedsitet, skal admin oprette brugeren der. Det løses for Sjælland Rundt i en senere ADR.
 
+*Præcisering (13.12.2026, sikkerhed):* Alle forældre kan invitere en hvilken som helst e-mail som medforælder, så e-mail-matchet ved login er kun et bevis på adressen (`app_session.invitation_id`, klubbens pilotinvitation foretrækkes). Et token, brugeren selv har fulgt, accepteres, når dets invitation gik til samme adresse. En familie tilsluttes kun med medforælder-tokenet, og velkomsten viser familiens navn og den inviterende først, så man bekræfter, før man bliver en del af den.
+
 ## ADR-006 – Lokal opstart kun med Docker (13.12.2026)
 **Beslutning:** `docker compose up -d` starter `app` (FastAPI med hot reload + Vite dev-server), `postgres` og `mailpit`. `make migrate seed test reset logs` kører i containerne. `AUTH_MODE=dev` giver `/dev/login-as` uden netværk. Afviger fra Logbog (som bruger uv/pnpm på værtsmaskinen i tre terminaler), fordi afsnit 15 kræver, at kun Docker og make er nødvendige.
 
@@ -87,3 +89,6 @@ Valgt under bygningen af `scoring`. Detaljer og tests er i `docs/scoring.md`.
 - **`stormvejr`** gives i turens genstartsuge (`restart_week_seqs`), så intet ugenummer er hardkodet.
 - **`pilot`** gives, når familien har givet feedback af en hvilken som helst slags, også en smiley efter et pas.
 - **Ugelukning** kører dagligt kl. 03:00 (`jobs.close_due_weeks`), ikke kun mandag, fordi sammenlagte uger (fx "Uge 53 + 1") slutter på andre dage end søndag.
+
+## ADR-014 – Øvelseskort (PDF) og offline-forhåndscache er ikke klar til pilotstart (13.12.2026)
+Spec 4.8 og afsnit 8 nævner PDF-kort og forhåndscache af øvelser. `content/pas.json` har ingen PDF-links endnu, og PDF'erne er ikke leveret. Til piloten vises øvelserne i appen (tekst og video-link, når de findes); servicearbejderen cacher `/api/content` og PDF'er efter første brug. Når PDF'erne er klar, tilføjes `pdf_url` (da/en) i `content/pas.json`, en knap på `/pas/a` og `/pas/b`, og indholdet lægges i precache.

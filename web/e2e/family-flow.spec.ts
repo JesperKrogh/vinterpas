@@ -88,7 +88,7 @@ test.describe.serial('parent and child on two devices', () => {
 
     const rows = child.getByTestId('week-sessions').locator('.week-session')
     await expect(rows).toHaveCount(2)
-    await expect(rows.filter({ hasText: 'Sammen' })).toHaveCount(1)
+    await expect(rows.filter({ hasText: 'Fællespas' })).toHaveCount(1)
   })
 
   test('4. the parent sees both sessions and undoes one', async () => {
@@ -97,12 +97,12 @@ test.describe.serial('parent and child on two devices', () => {
     await expect(mine).toHaveCount(2)
     await expect(mine.filter({ hasText: `logget af ${nick}` })).toHaveCount(2)
 
-    const solo = mine.filter({ hasNotText: 'Sammen' })
+    const solo = mine.filter({ hasNotText: 'Fællespas' })
     await solo.getByRole('button', { name: 'Fortryd' }).click()
     await parent.getByRole('dialog').getByRole('button', { name: 'Ja, fortryd passet' }).click()
     await expect(parent.getByText('Passet er fortrudt.')).toBeVisible()
     await expect(mine).toHaveCount(1)
-    await expect(mine).toContainText('Sammen')
+    await expect(mine).toContainText('Fællespas')
 
     // The server agrees: one session left for the child this week.
     const res = await parent.request.get('/api/sessions')

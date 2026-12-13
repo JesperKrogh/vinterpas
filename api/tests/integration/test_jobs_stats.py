@@ -114,6 +114,14 @@ def test_privacy_no_other_family_in_payloads(c):
             assert needle not in text, needle
 
 
+def test_chart_week_labels_follow_locale(c):
+    """The 'week by week' list is labelled in the language on screen, not always Danish."""
+    jobs.close_week(c, VEN, 1)
+    jobs.update_chart(c, VEN, D18)
+    assert stats.chart_payload(c, ANNA, D18, "da")["week_progress"][0]["label"].startswith("Uge")
+    assert stats.chart_payload(c, ANNA, D18, "en")["week_progress"][0]["label"].startswith("Week")
+
+
 def test_R5_chart_live_in_pilot(c):
     ch = stats.chart_payload(c, ANNA, D18)
     assert ch["tour"]["key"] == "ven-rundt"
@@ -193,6 +201,25 @@ def test_R3_R4_crew_payload_in_sjaelland(c):
     h = stats.home_payload(c, BO, date(2027, 2, 16))  # seq 6 = ISO week 7: restart
     assert h["crew"]["stage"] == 2
     assert {"key": "home.notice.new_stage"} in h["notices"]
+
+
+def test_R4_stage_average_from_exact_scores_not_stored_rounding(c):
+    """R4: the stage average is the mean of the exact weekly scores, rounded to 5 % once (R3).
+    22/28 and 19/22 average 0.8247 → 80 %; the stored 3-decimal scores (0.786, 0.864) would give
+    0.825 → 85 %."""
+    feva = seed.crew_id(2, "feva")
+    db.execute(c, "UPDATE tour SET min_crew_sailors = 5 WHERE id = %s", (SJ,))
+    for week_seq, points, sailors, score in ((2, 22, 14, "0.786"), (3, 19, 11, "0.864")):
+        db.execute(
+            c,
+            "INSERT INTO crew_week (crew_id, tour_id, week_seq, sailors_counted, points_sum, score) "
+            "VALUES (%s, %s, %s, %s, %s, %s)",
+            (feva, SJ, week_seq, sailors, points, score),
+        )
+    crew = stats.home_payload(c, BO, date(2027, 2, 2))["crew"]  # seq 4, the live week has too few sailors
+    assert crew["week_seq"] == 4
+    row = next(x for x in crew["crews"] if x["key"] == "feva")
+    assert row["too_few"] and row["stage_avg_pct"] == 80
 
 
 def test_S7_badges_after_session(c):

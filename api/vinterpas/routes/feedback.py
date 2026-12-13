@@ -23,6 +23,7 @@ from psycopg.types.json import Jsonb
 from vinterpas import auth, clock, db, stats, tours
 from vinterpas.errors import ApiError
 from vinterpas.routes import _util as u
+from vinterpas.routes.sessions import _load_session
 
 # Spec 1b.6: all feedback disappears on this day, whatever the kind.
 DELETE_AFTER = date(2027, 3, 31)
@@ -96,8 +97,11 @@ def _scores(value: Any) -> dict[str, int]:
 def post_fun():
     """The one-tap "How was it?" after a session (1 = great, 2 = fine, 3 = hard).
 
-    Any logged-in member of the session's family may answer, children included. Answering again
-    simply replaces the answer, so an offline retry is harmless."""
+    A guardian may answer for any session of the family; a child or a youth only for sessions they
+    took part in (R2b), and a session logged by a youth who trains independently stays hidden from
+    the family (spec 2.5): the same visibility as ``GET /api/sessions/<id>``. Anything else is a
+    404, exactly like a missing session. Answering again simply replaces the answer, so an offline
+    retry is harmless."""
     body = u.json_body()
     p = auth.current()
     session_id = u.parse_uuid(body.get("session_id"))
@@ -105,13 +109,9 @@ def post_fun():
     if isinstance(fun, bool) or not isinstance(fun, int) or not 1 <= fun <= 3:
         raise ApiError(400, "invalid_fun")
     with db.conn() as c:
-        row = db.one(
-            c,
-            "SELECT family_id FROM session_log WHERE id = %s AND deleted_at IS NULL FOR UPDATE",
-            (session_id,),
-        )
-        # Another family's session looks exactly like a missing one.
-        if row is None or str(row["family_id"]) != str(p.family_id):
+        row = _load_session(c, p, session_id)
+        # Another family's session, or one the caller may not see, looks exactly like a missing one.
+        if row is None or row["deleted_at"] is not None:
             raise ApiError(404, "not_found")
         db.execute(c, "UPDATE session_log SET fun = %s WHERE id = %s", (fun, session_id))
     return jsonify({"ok": True, "session_id": session_id, "fun": fun})

@@ -85,6 +85,39 @@ def test_wrong_codes_are_rate_limited_per_ip(make_app, seeded):
     assert count("SELECT count(*) FROM child_device WHERE label = 'x'") == 0
 
 
+def _pair_from(kid, code: str, ip: str):
+    return post(kid, "/api/child/pair", {"code": code, "label": "x"}, headers={"X-Forwarded-For": ip})
+
+
+def test_spec_11_5_global_pressure_cannot_switch_pairing_off(make_app, seeded):
+    """Spec 11.5: many wrong codes from many IPs limit each IP to one try, but a family typing the
+    right code from a clean IP still pairs; only a botnet-sized flood blocks everyone."""
+    from vinterpas.routes import child
+
+    parent = new_client(make_app, "parent-anna")
+    good = _code(parent)["code"]
+    wrong = "000000" if good != "000000" else "111111"
+    kid = parent.application.test_client()
+    with db.conn() as c:  # a distributed attack has filled the global count past the soft cap
+        c.execute(
+            "INSERT INTO login_attempt (key, at) SELECT 'pair:all', now() FROM generate_series(1, %s)",
+            (child.PAIR_GLOBAL_SOFT + 50,),
+        )
+    # An IP with a wrong code in the window is locked out under pressure ...
+    assert _pair_from(kid, wrong, "198.51.100.7").status_code == 400
+    assert _pair_from(kid, wrong, "198.51.100.7").status_code == 429
+    # ... while a clean IP still gets its try and pairs with the right code.
+    assert _pair_from(kid, good, "203.0.113.9").status_code == 200
+    # The hard cap blocks everyone, even a clean IP.
+    other = parent.application.test_client()
+    with db.conn() as c:
+        c.execute(
+            "INSERT INTO login_attempt (key, at) SELECT 'pair:all', now() FROM generate_series(1, %s)",
+            (child.PAIR_GLOBAL_HARD,),
+        )
+    assert _pair_from(other, _code(parent)["code"], "192.0.2.1").status_code == 429
+
+
 def test_malformed_codes_are_just_wrong(make_app, seeded):
     kid = make_app().test_client()
     for bad in ("12345", "1234567", "abcdef", "", None, 123456.0, ["123456"]):

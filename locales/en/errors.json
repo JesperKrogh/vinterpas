@@ -48,6 +48,7 @@
   "must_take_part": "You can only log sessions you took part in yourself.",
   "no_participant": "Your profile is missing in the family. Write to us and we'll help.",
   "no_tour_on_date": "There is no tour on that date, so no session can be logged.",
+  "harbour_stay": "The fleet is in harbour, so sessions cannot be logged or undone right now.",
   "not_a_child_account": "Only child accounts can get a code.",
   "not_enrolled": "The family isn't signed up for that tour yet.",
   "privacy_required": "You need to accept the privacy text to continue.",

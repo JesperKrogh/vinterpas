@@ -1,0 +1,41 @@
+# Ændringslog
+
+Alle brugervendte ændringer pr. version. Formatet følger [Keep a Changelog](https://keepachangelog.com/da/1.1.0/).
+
+## [0.1.0] – 2026-12-13 (pilot)
+
+### Ændret
+- iPhone/iPad: forsiden for forældre og unge viser et kort, der fører til vejledningen om hjemmeskærmen. Barnets parringsside og forældrenes parringsark siger, at appen skal lægges på hjemmeskærmen først.
+- Forsiden viser en rolig tekst i stedet for to nuller, før første måleuge er afsluttet.
+- Familie: forælderen vises kun under Forældre, og Fjern på enheder hedder Fjern enhed og har en tydelig ramme.
+- Lange titler i topbaren ombrydes i stedet for at blive afkortet. Havnemærket hedder kun havnens navn. Fanen på /barn hedder Skriv kode og har en Tilbage-knap.
+
+### Tilføjet
+- Udvikling: `make preview` kører den byggede app med service worker på port 8090, og dev-serveren kan nås via en HTTPS-tunnel (`VITE_ALLOWED_HOSTS`).
+- Login med KØS-kontoen via invitation, og familie-opsætning med navn, ankerdage og sejlere.
+- Log pas (A, B, langt pas, mikropas, bonus) med valg af, hvem der var med, også uden net. Fortryd et pas.
+- Ugens bøjer, streak, joker, måleuger og fælles uger på forsiden.
+- Klubbens båd på søkortet, mærker og øvelsesbibliotek.
+- Børn kan få appen på egen enhed med QR-kode eller 6-cifret kode.
+- Påmindelser på ankerdage (fra som standard) og mandagsstatus på mail.
+- Pause, udmeldelse, hent data og sletning af familien under Indstillinger.
+- Inviter en medforælder.
+- Ikonmærket på appen (Badging) forsvinder igen, når alle sejlere har nået ugens mål.
+- "Sådan virker appen" for voksne og i børnesprog, dansk og engelsk.
+- Adminskærme til pilotstatus, tur og rute, og invitationer (CSV).
+- Vejledninger: forældre (dansk/engelsk), børn, trænere og admin.
+
+### Rettet
+- Søkortets "Uge for uge" følger nu sproget (Week 51 på engelsk). Ensartede ord: Fællespas, Måleuger, "6-10 minutter pr. pas", og "To tryk og så er det gemt". Slet-knapper i admin er røde, og fejlrapporter viser ikke længere en rå sti.
+- En sejler, der sætter på pause, genaktiverer og sætter på pause igen, beholder de første pause-uger som neutrale uger. Før kunne de blive talt med igen ved næste ugelukning, så streaken eller jokeren blev påvirket bagud.
+- Havneophold: det er ikke længere muligt at logge pas bagud i den sidste tur eller fortryde pas, mens flåden ligger i havn, så frosne streaks ikke ændrer sig.
+- Invitation som medforælder: velkomsten viser nu familiens navn og hvem der har inviteret, og man bliver kun en del af familien efter at have bekræftet (eller kan oprette sin egen familie i stedet). En medforælder-invitation fra en anden familie kan ikke længere overtage eller blokere klubbens pilotinvitation, og man kommer aldrig ind i en anden familie uden selv at have fulgt linket.
+- "Hvordan var det?" efter et pas kan kun besvares af nogen, der kan se passet: et barn kun for pas, det selv var med i.
+- Parring af børneenheder kan ikke længere slås fra for alle med mange forkerte koder fra få adresser; en familie, der taster den rigtige kode, kommer stadig ind.
+- Login er begrænset til 30 forsøg pr. 15 minutter pr. adresse, og et nyt login fra samme browser erstatter den gamle session.
+- Sletning af en familie fjerner nu også familiens rækker i login-begrænsningen, så familiens id ikke findes i nogen tabel bagefter.
+- Invitationslinks, parringskoder og afmeldingslinks skrives ikke længere i klartekst i serverens access-logs.
+- Et pas, der lå i offline-køen og blev afvist (fx for gammelt), forsvinder ikke længere i tavshed: appen viser en besked, så datoen kan rettes og passet logges igen.
+
+### Ikke med endnu
+- Besætninger og besætningsscore, billedkode på delt enhed, trænervisning og eksport for admin (fase 3).
