@@ -13,6 +13,7 @@ from vinterpas import logredact
         ('"GET /invite/velkommen-nina HTTP/1.1" 200', "velkommen-nina"),
         ('"GET /api/invite/abc_DEF-123 HTTP/1.1" 200', "abc_DEF-123"),
         ('"GET /barn?code=123456 HTTP/1.1" 200', "123456"),
+        ('"GET /barn?t=Zk3vQ9xY_aB-c1d2E3f4gH HTTP/1.1" 200', "Zk3vQ9xY_aB-c1d2E3f4gH"),
         ('"GET /api/email/unsubscribe?t=fam.sig HTTP/1.1" 200', "fam.sig"),
         ("https://vinterpas.example/invite/tok?x=1", "tok"),
     ],

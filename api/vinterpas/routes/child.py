@@ -36,6 +36,8 @@ PAIR_GLOBAL_SOFT = 100
 # keeps the chance of hitting any open code around 0.1 % per window.
 PAIR_GLOBAL_HARD = 300
 _CODE = re.compile(r"^\d{6}$")
+_TOKEN = re.compile(r"^[A-Za-z0-9_-]{20,64}$")
+PAIR_QR_LIMIT = 20  # wrong QR tokens per IP per window: only against junk traffic
 
 
 def network_of(ip: str) -> str:
@@ -65,6 +67,9 @@ def _check_global_limit(net_key: str) -> None:
 def pair_device():
     """Exchange a pairing code for a long-lived device cookie.
 
+    Two ways in: the QR's 128-bit ``token`` (unguessable, so only a loose per-IP limit, and never
+    blocked by the global limits an attacker could fill), or the 6 typed digits ``code``:
+
     Wrong, expired or already used codes all give the same answer, and every failure counts
     against the caller's IP (5 per 15 minutes), its network (/24 or /64: 20) and a global count, so
     the 6 digits cannot be brute-forced; under pressure each network gets a single try per window.
@@ -76,28 +81,43 @@ def pair_device():
     body = json_body()
     ip = auth.client_ip()
     ip_key, net_key = f"pair:{ip}", f"pairnet:{network_of(ip)}"
-    auth.check_rate_limit(ip_key, PAIR_LIMIT, PAIR_WINDOW_S)
-    auth.check_rate_limit(net_key, PAIR_NET_LIMIT, PAIR_WINDOW_S)
-    _check_global_limit(net_key)
-    code = str(body.get("code", "")).replace(" ", "")
     label_raw = body.get("label")
     if label_raw is not None and not isinstance(label_raw, str):
         raise ApiError(400, "bad_request")
+    token = body.get("token")
+    if token is not None:
+        # Scanned QR: a 128-bit token can't be guessed, so only a loose per-IP limit applies and the
+        # global pressure limits (which an attacker can fill) never block scanning.
+        auth.check_rate_limit(f"pairqr:{ip}", PAIR_QR_LIMIT, PAIR_WINDOW_S)
 
-    def reject() -> ApiError:
-        auth.record_attempt(ip_key)
-        auth.record_attempt(net_key)
-        auth.record_attempt("pair:all")
-        return ApiError(400, "invalid_code")
+        def reject() -> ApiError:
+            auth.record_attempt(f"pairqr:{ip}")
+            return ApiError(400, "invalid_code")
 
-    if not _CODE.match(code):
-        raise reject()
+        if not isinstance(token, str) or not _TOKEN.match(token):
+            raise reject()
+        column, secret = "qr_token_hash", token
+    else:
+        auth.check_rate_limit(ip_key, PAIR_LIMIT, PAIR_WINDOW_S)
+        auth.check_rate_limit(net_key, PAIR_NET_LIMIT, PAIR_WINDOW_S)
+        _check_global_limit(net_key)
+
+        def reject() -> ApiError:
+            auth.record_attempt(ip_key)
+            auth.record_attempt(net_key)
+            auth.record_attempt("pair:all")
+            return ApiError(400, "invalid_code")
+
+        secret = str(body.get("code", "")).replace(" ", "")
+        if not _CODE.match(secret):
+            raise reject()
+        column = "code_hash"
     with db.conn() as c:
         row = db.one(
             c,
-            "UPDATE pairing_code SET used_at = %s WHERE code_hash = %s AND used_at IS NULL AND expires_at > %s "
-            "RETURNING id, participant_id, created_by",
-            (clock.wall_now(), auth.hash_token(code), clock.wall_now()),
+            f"UPDATE pairing_code SET used_at = %s WHERE {column} = %s AND used_at IS NULL "  # noqa: S608
+            "AND expires_at > %s RETURNING id, participant_id, created_by",
+            (clock.wall_now(), auth.hash_token(secret), clock.wall_now()),
         )
         part = (
             db.one(

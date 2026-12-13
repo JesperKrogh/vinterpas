@@ -128,6 +128,7 @@ erDiagram
     uuid participant_id FK
     uuid created_by FK
     text code_hash
+    text qr_token_hash
   }
   picture_code {
     uuid participant_id PK

@@ -72,13 +72,20 @@ export function render(root: HTMLElement, _params: Params): (() => void) | void 
     const video = h('video', { class: 'pair__video', playsinline: true, muted: true, hidden: true, 'aria-label': t('child.camera_label') }) as HTMLVideoElement
     video.muted = true
 
-    const submit = async (code: string, btn?: HTMLElement): Promise<void> => {
+    /** Pair with typed digits, or with the long token from a scanned QR (`{ token }`). */
+    const submit = async (code: string | { token: string }, btn?: HTMLElement): Promise<void> => {
       error.hidden = true
-      const clean = code.replace(/\D/g, '')
-      if (clean.length !== 6) { error.replaceChildren(notice(t('child.err_length'), { icon: 'info' })); error.hidden = false; return }
+      let payload: { code: string } | { token: string }
+      if (typeof code === 'string') {
+        const clean = code.replace(/\D/g, '')
+        if (clean.length !== 6) { error.replaceChildren(notice(t('child.err_length'), { icon: 'info' })); error.hidden = false; return }
+        payload = { code: clean }
+      } else {
+        payload = code
+      }
       stopCamera()
       try {
-        const run = () => post<{ participant: { nickname: string; avatar_key: string } }>('/api/child/pair', { code: clean, label: deviceLabel() })
+        const run = () => post<{ participant: { nickname: string; avatar_key: string } }>('/api/child/pair', { ...payload, label: deviceLabel() })
         const res = btn ? await withLoading(btn, run) : await run()
         await loadMe()
         welcome(res.participant)
@@ -104,6 +111,8 @@ export function render(root: HTMLElement, _params: Params): (() => void) | void 
           try {
             const hit = (await det.detect(video))[0]?.rawValue
             if (!hit) return
+            const token = hit.match(/[?&]t=([A-Za-z0-9_-]{20,64})/)?.[1]
+            if (token) { void submit({ token }); return }
             const code = hit.match(/[?&]code=(\d{6})/)?.[1] ?? (/^\d{6}$/.test(hit) ? hit : null)
             if (code) { input.value = code; void submit(code) }
           } catch { /* a frame that can't be read: try the next */ }
@@ -118,9 +127,12 @@ export function render(root: HTMLElement, _params: Params): (() => void) | void 
     append(panel, h('p', null, t('child.scan_text')), camera, video,
       h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'pair-code' }, canCamera ? t('child.or_code') : t('child.code_label')), input),
       error, go)
-    // A QR scanned with the phone's own camera opens /barn?code=123456.
-    const prefill = new URLSearchParams(location.search).get('code')
-    if (prefill && /^\d{6}$/.test(prefill)) { input.value = prefill; history.replaceState(null, '', location.pathname); void submit(prefill) }
+    // A QR scanned with the phone's own camera opens /barn?t=<token> (older codes: /barn?code=123456).
+    const query = new URLSearchParams(location.search)
+    const qrToken = query.get('t')
+    const prefill = query.get('code')
+    if (qrToken && /^[A-Za-z0-9_-]{20,64}$/.test(qrToken)) { history.replaceState(null, '', location.pathname); void submit({ token: qrToken }) }
+    else if (prefill && /^\d{6}$/.test(prefill)) { input.value = prefill; history.replaceState(null, '', location.pathname); void submit(prefill) }
   }
 
   function welcome(p: { nickname: string; avatar_key: string }): void {

@@ -472,13 +472,14 @@ def pairing_code(pid: str):
             if not taken:
                 break
         expires = wall + PAIRING_TTL
+        qr_token = secrets.token_urlsafe(16)  # 128 bit: the QR path needs no brute-force budget
         db.execute(
             c,
-            "INSERT INTO pairing_code (participant_id, code_hash, expires_at, created_by, created_at) "
-            "VALUES (%s, %s, %s, %s, %s)",
-            (pid, auth.hash_token(code), expires, p.guardian_id, wall),
+            "INSERT INTO pairing_code (participant_id, code_hash, qr_token_hash, expires_at, created_by, created_at) "
+            "VALUES (%s, %s, %s, %s, %s, %s)",
+            (pid, auth.hash_token(code), auth.hash_token(qr_token), expires, p.guardian_id, wall),
         )
-    url = f"{s.public_origin}/barn?code={code}"
+    url = f"{s.public_origin}/barn?t={qr_token}"
     qr_svg = segno.make(url, error="m").svg_inline(dark="#0b1f3a", light="#ffffff", scale=4, border=2, omitsize=True)
     return jsonify({"code": code, "qr_svg": qr_svg, "url": url, "expires_at": expires}), 201
 

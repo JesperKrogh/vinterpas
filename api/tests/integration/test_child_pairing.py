@@ -18,7 +18,7 @@ def test_pairing_flow_end_to_end(make_app, seeded):
     made = _code(parent)
     assert len(made["code"]) == 6 and made["code"].isdigit()
     assert made["qr_svg"].startswith("<svg") and "viewBox" in made["qr_svg"]
-    assert made["url"].endswith(f"/barn?code={made['code']}")
+    assert "/barn?t=" in made["url"] and made["code"] not in made["url"]  # QR carries a 128-bit token
     # Ten minutes, counted on the wall clock.
     exp = clock.parse_instant(made["expires_at"]) if isinstance(made["expires_at"], str) else made["expires_at"]
     assert timedelta(minutes=9) < exp - clock.wall_now() <= timedelta(minutes=10)
@@ -215,3 +215,39 @@ def test_spec_11_5_soft_cap_counts_networks_not_addresses(make_app, seeded):
         )
     assert _pair_from(kid, "000000", "2001:db8:5:6::1").status_code == 400
     assert _pair_from(kid, "000000", "2001:db8:5:6::2").status_code == 429
+
+
+def _token(made: dict) -> str:
+    return made["url"].split("?t=", 1)[1]
+
+
+def test_spec_11_5_qr_token_pairs_even_when_typed_codes_are_blocked(make_app, seeded):
+    """An attacker can fill the global budget for typed codes, but scanning the QR still works."""
+    from vinterpas.routes import child
+
+    parent = new_client(make_app, "parent-anna")
+    made = _code(parent)
+    with db.conn() as c:
+        c.execute(
+            "INSERT INTO login_attempt (key, at) SELECT 'pair:all', now() FROM generate_series(1, %s)",
+            (child.PAIR_GLOBAL_HARD + 5,),
+        )
+    kid = parent.application.test_client()
+    assert _pair_from(kid, made["code"], "192.0.2.10").status_code == 429  # typed: blocked
+    r = post(kid, "/api/child/pair", {"token": _token(made), "label": "x"}, headers={"X-Forwarded-For": "192.0.2.10"})
+    assert r.status_code == 200 and r.get_json()["participant"]["nickname"] == "Ida"
+
+
+def test_qr_token_is_single_use_and_shares_the_code(make_app, seeded):
+    parent = new_client(make_app, "parent-anna")
+    made = _code(parent)
+    a, b = parent.application.test_client(), parent.application.test_client()
+    assert post(a, "/api/child/pair", {"token": _token(made)}).status_code == 200
+    assert post(b, "/api/child/pair", {"token": _token(made)}).status_code == 400  # used
+    assert post(b, "/api/child/pair", {"code": made["code"]}).status_code == 400  # same pairing, used
+
+
+def test_bad_qr_tokens_are_just_wrong(make_app, seeded):
+    kid = make_app().test_client()
+    for bad in ("short", "x" * 65, "a" * 22 + "!", 5, ["t"]):
+        assert post(kid, "/api/child/pair", {"token": bad}).status_code in (400, 429), bad
