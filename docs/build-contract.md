@@ -1,0 +1,190 @@
+# Build contract (internal, for the agents that build Vinterpas)
+
+The spec is `CLAUDE.md` (v9). Decisions are in `DECISIONS.md` (ADR-011 below wins over ADR-001).
+This file pins down the shared structure, so several agents can work in parallel without colliding.
+When the contract and the spec disagree, the spec wins **except** where DECISIONS.md says otherwise.
+If you must change something in this contract, change this file in the same edit and say so in your final report.
+
+## 1. Stack (same as `../kossejlsport`)
+
+- **API:** Python 3.15, Flask 3, gunicorn, psycopg 3 + psycopg-pool, **plain SQL (no ORM)**, PyJWT[crypto] (Ed25519 verify against the main site's JWKS), pywebpush (VAPID), segno (QR as SVG). Tests: pytest (`api/tests/unit`, `api/tests/integration`).
+- **Web:** vanilla TypeScript + Vite (no UI framework), a hand-written service worker, an IndexedDB offline queue. Styling: plain CSS with tokens, following `../kossejlsport/DESIGN.md` and the brand tokens in `../kossejlsport/src/style/base.css`. Fonts are self-hosted (copied from `../kossejlsport/public/fonts`). There's no CDN.
+- **DB:** PostgreSQL 18, database `vinterpas`. Migrations are numbered SQL files in `api/migrations/NNN_name.sql`, applied in order by `python -m vinterpas.migrate` (a `schema_migrations` table records what has run).
+- **Images:** pinned like kossejlsport: `python:3.15.3-slim`, `node:26.14-alpine`, `nginx:1.31.10-alpine`, `postgres:18.7-alpine`, `axllent/mailpit`.
+- **E2E:** Playwright in a container (`mcr.microsoft.com/playwright` image matching the npm version), run by `make test`.
+
+## 2. Repository layout and who owns what
+
+```
+api/
+  vinterpas/
+    __init__.py         create_app() app factory, registers every blueprint below      [foundation]
+    config.py           all env vars in one place (Settings)                            [foundation]
+    clock.py            now(), today(), FAKE_NOW, admin override in app_setting         [foundation]
+    db.py               pool, conn() context manager, tx helpers, rows as dicts         [foundation]
+    migrate.py          migration runner                                                [foundation]
+    i18n.py             loads locales/{da,en}/*.json, t(locale, key, **vars)           [foundation]
+    auth.py             principals, vp_session/vp_device cookies, kos_auth verify, decorators [foundation]
+    content.py          loads content/pas.json                                          [foundation]
+    seed.py             `make seed` data (section 7)                                    [foundation]
+    tours.py            create tour + generate tour_week (rule T2), active tour, harbour stay [scoring]
+    scoring.py          pure functions R1-R6, S0-S7 (no DB)                             [scoring]
+    stats.py            DB reads → scoring → home/child/chart payloads                  [scoring]
+    jobs.py             close_week, update_chart (daily in pilot), award_badges, cleanup [scoring]
+    badges.py           badge rules S7 (called by jobs and after a logged session)      [scoring]
+    mailer.py           SMTP (Mailpit locally), templates per locale                    [notify]
+    push.py             VAPID, send, 404/410 cleanup, caps                              [notify]
+    reminders.py        who gets a reminder now (section 8 rules), Monday email         [notify]
+    worker.py           scheduler loop: close_week Mon 03:00, reminders, daily chart, cleanup [notify]
+    routes/
+      auth_routes.py    /auth/login, /auth/callback, /auth/logout, /dev/*                [foundation]
+      me.py             /api/me, /api/locale                                            [foundation]
+      onboarding.py     invitations (public), privacy accept, pledge, family create     [core-api]
+      family.py         family, participants, pairing codes, devices, co-parent, pause, delete, export [core-api]
+      child.py          /api/child/pair, picture code (later)                           [core-api]
+      sessions.py       log / list / undo sessions, idempotent sync                     [core-api]
+      home.py           /api/home, /api/chart, /api/badges                              [core-api]
+      content_routes.py /api/content                                                    [core-api]
+      feedback.py       fun score, weekly, bug, final survey                            [admin-api]
+      push_routes.py    vapid key, subscribe, unsubscribe                               [admin-api]
+      admin.py          tours, weeks, ports, crews, invitations CSV, pilot status, feedback CSV, clock, run jobs [admin-api]
+  migrations/001_initial.sql   the WHOLE data model from spec section 5 + section 3 below   [foundation]
+  tests/unit/ tests/integration/  (conftest.py with a test DB fixture: [foundation])
+web/
+  index.html, vite.config.ts, tsconfig.json, package.json
+  public/ fonts/, icons, manifest.webmanifest, animations/ (copied from assets/animations at build)
+  src/
+    main.ts             boot: load /api/me, i18n, router                                [foundation]
+    router.ts           path → screen module (all routes pre-registered as stubs)       [foundation]
+    api.ts              fetch wrapper, typed calls, error handling                      [foundation]
+    i18n.ts             t(), setLocale(), date/week formatting                          [foundation]
+    dom.ts              h() helper, escape, icons                                       [foundation]
+    clock.ts            server-supplied now (respects FAKE_NOW)                         [foundation]
+    style/              tokens.css, base.css, components.css                            [foundation]
+    ui/                 shared components: button, sheet, card, buoy, avatar, toast, tabbar, topbar [foundation]
+    offline/            queue.ts (IndexedDB), sync.ts                                   [web-core]
+    sw.ts               service worker (app shell, /pas pages, animations)              [web-core]
+    screens/
+      landing.ts devlogin.ts                                                            [foundation]
+      home.ts homeChild.ts logSheet.ts celebrate.ts                                     [web-core]
+      onboarding.ts invite.ts family.ts settings.ts pairChild.ts (/barn) install.ts     [web-core]
+      chart.ts badges.ts exercises.ts exercise.ts help.ts feedback.ts bugReport.ts      [web-more]
+      admin.ts adminPilot.ts adminTour.ts adminInvites.ts                               [web-more]
+      timebar.ts (fake-time bar for admin in local/test)                                [web-more]
+locales/
+  da/<area>.json  en/<area>.json   one file per area (common, home, log, onboarding, family, child,
+                                   chart, badges, exercises, help, feedback, admin, push, email, errors)
+docs/  README.md  DECISIONS.md  PRIVACY.md  CHANGELOG.md                                [docs]
+docker-compose.yml  Makefile  .env.example  Dockerfile.api  Dockerfile.web  deploy/   [foundation]
+scripts/check-i18n.mjs (fails on missing keys / unused files)                           [foundation]
+```
+
+Owners: **foundation** builds first. Then **scoring**, **core-api**, **admin-api/notify**, **web-core**, **web-more** and **docs** run in parallel. Touch only files you own. You may *add* keys to `locales/da/<your area>.json` and `locales/en/<your area>.json`. If you need a change in a foundation file, make the smallest edit and mention it in your final report. Don't run `git commit`.
+
+## 3. Extra tables (beyond spec section 5, in 001_initial.sql)
+
+```sql
+CREATE TABLE app_session (           -- Vinterpas' own login session (guardian/youth/admin/trainer)
+  id uuid PRIMARY KEY, token_hash text NOT NULL UNIQUE, user_id uuid NOT NULL,
+  first_name text NOT NULL, roles text[] NOT NULL DEFAULT '{}', roles_checked_at timestamptz NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(), last_seen_at timestamptz NOT NULL DEFAULT now(),
+  expires_at timestamptz NOT NULL, is_pwa boolean NOT NULL DEFAULT false
+);
+CREATE TABLE app_setting (key text PRIMARY KEY, value jsonb NOT NULL);   -- fake_now override, week texts
+CREATE TABLE family_flag (family_id uuid REFERENCES family ON DELETE CASCADE, flag text,
+  set_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (family_id, flag));  -- 'pwa_seen', 'ios_guide_done'
+CREATE TABLE week_text (tour_id uuid REFERENCES tour ON DELETE CASCADE, week_seq smallint,
+  text_da text NOT NULL, text_en text NOT NULL, PRIMARY KEY (tour_id, week_seq));
+CREATE TABLE login_attempt (key text, at timestamptz NOT NULL DEFAULT now());  -- rate limits (pairing, picture code)
+```
+`sailor_week`, `family_week` and `crew_week` use `(tour_id, week_seq)` (ADR-008). `sailor_week` also stores `tour_id`, `week_seq` and `pause_week boolean`. Order the `CREATE TABLE`s so every FK target exists first. Add `tour_enrollment` for youth too (`participant_id` nullable, `family_id` nullable, one set).
+
+## 4. Auth and principals
+
+Cookies (all `HttpOnly; SameSite=Lax; Path=/`, `Secure` except in `APP_ENV=local` over http):
+- `vp_session`: random token → `app_session.token_hash` (sha256). 90 days, rolling (extend when last_seen > 1 day old).
+- `vp_device`: random token → `child_device.token_hash`. 180 days, rolling. A revoked device gives 401 on the next request.
+- Both are host-only (no `Domain`).
+
+`AUTH_MODE=cookie` (test/prod): `GET /auth/login?next=/x` → if a valid `AUTH_COOKIE_NAME` JWT is present (verified via `AUTH_JWKS_URL`, `iss=AUTH_ISSUER`, `aud` contains `AUTH_AUDIENCE`, `exp` with 60 s leeway, only EdDSA/RS256), create `vp_session` and redirect to `next` (a relative path only). Otherwise redirect to `AUTH_LOGIN_URL?return_to=<PUBLIC_BASE_URL>/auth/callback?next=…&prefer=code`. `/auth/callback` does the same verification. Roles come from the JWT: `admin`/`vinterpas:admin` → admin, `vinterpas:traener` → trainer. Roles in `app_session` are refreshed from `kos_auth` whenever one is present and are trusted for at most 1 h. After that, admin/trainer rights need a fresh `kos_auth` (send the user through `/auth/login` again). Guardian rights don't expire.
+`AUTH_MODE=dev` (local/test only; refuse to start in prod): `/dev/login-as` lists the seed personas; `POST /dev/login-as {persona}` creates a real `vp_session`, or for a child a real `child_device` + `vp_device`.
+
+Principal (`g.principal`) has: `kind` ∈ `anon|guardian|child|youth`, plus `is_admin`, `is_trainer`, `user_id`, `participant_id`, `family_id`, `first_name`, `via` (`sso|child_device|picture_code`). A logged-in SSO user without a guardian/youth row is `guardian` with `family_id=null` → onboarding.
+Decorators: `@require(kind=...)`, `@require_admin`, `@require_guardian`. **Children can never reach settings, other families, admin or export endpoints** (403).
+CSRF: every state-changing request must carry the header `X-Requested-With: vinterpas` and have an `Origin`/`Referer` equal to `PUBLIC_BASE_URL`. `api.ts` sends the header.
+
+## 5. API (JSON; errors are `{"error": "<code>", "message": "<i18n key>"}`)
+
+All dates are ISO `YYYY-MM-DD` in Europe/Copenhagen. "now" always comes from `clock`.
+
+| Method & path | Who | Request → response (main fields) |
+|---|---|---|
+| GET `/api/me` | all | `{principal, locale, env:{app_env, auth_mode, fake_now, now, today}, tour:{id,key,name,start_date,end_date,is_pilot,features,week:{seq,label,first_day,last_day}}|null, harbour_stay:{next_tour:{name,start_date}}|null, needs_onboarding, family:{id,display_name}|null, version}` |
+| POST `/api/locale` | all | `{locale}`; saves on family when there is one, otherwise a `vp_locale` cookie |
+| GET `/api/invite/<token>` | anon | `{valid, email_hint}` (hint like `j***@g***.com`) |
+| POST `/api/onboarding` | guardian w/o family | `{invite_token?, privacy_version, display_name, anchor1_dow, anchor1_text, anchor2_dow, anchor2_text}` → creates family + guardian + adult participant (account_type guardian) + enrollment in the active/next tour; crew assignment is automatic (smallest crew) when crews exist |
+| GET `/api/family` | guardian | `{family, guardians:[{id,first_name,role}], participants:[{id,kind,account_type,nickname,avatar_key,birth_year,birth_month,status,devices:[{id,label,created_at,last_seen_at,push_allowed}], age, offer_own_account}] }` |
+| PATCH `/api/family` | guardian | pledge/anchors/reminders/weekly_email/locale/display_name |
+| POST `/api/family/participants` | guardian | `{kind:'sailor'|'adult'|'guest', nickname, avatar_key, birth_year?, birth_month?}` → sailor = child account with consent (audit_event) |
+| PATCH/DELETE `/api/family/participants/<id>` | guardian | edit, pause/resume (`status`), remove |
+| POST `/api/family/participants/<id>/pairing-code` | guardian | → `{code:"123456", qr_svg, url, expires_at}` (10 min, single use, stored hashed) |
+| PATCH/DELETE `/api/devices/<id>` | guardian | `push_allowed` / revoke |
+| POST `/api/family/coparent-invite` | guardian | `{email}` → sends an invitation mail |
+| POST `/api/family/status` | guardian | `{status:'active'|'paused'|'left'}` |
+| DELETE `/api/family` | guardian | `{confirm_name}` → hard delete with cascade; audit_event without content |
+| GET `/api/family/export?format=json|csv` | guardian | download |
+| POST `/api/child/pair` | anon | `{code, label}` → sets `vp_device`, `{participant}`; rate-limited 5/15 min per IP |
+| GET `/api/home` | guardian, child, youth | see 5.1 |
+| POST `/api/sessions` | guardian, child, youth | `{id(uuid from client), performed_on, kind, long_base?, participant_ids[], fun?}` → upsert by id; `{session, celebration:{goal_reached:[participant_id], new_badges:[{key}]}}`; rules R1, R2b, T1, backfill |
+| GET `/api/sessions?week_seq=` | guardian, child, youth | sessions of the family for that week, with `logged_by` nickname and `can_undo` |
+| DELETE `/api/sessions/<id>` | guardian (7 d), logger (24 h) | soft delete |
+| GET `/api/chart` | all logged in | `{tour, route_total_nm, nm_total, extra_lap, ports:[{seq,name,cumulative_nm,x,y,reached}], family_nm, week_progress:[{seq,nm_added}]}` |
+| GET `/api/badges` / POST `/api/badges/seen` | guardian, child, youth | earned + `{locked_count}` (no criteria) |
+| GET `/api/content` | all | `content/pas.json` |
+| POST `/api/feedback/fun` | all logged in | `{session_id, fun 1-3}` |
+| POST `/api/feedback` | guardian, youth | `{kind:'weekly'|'bug'|'final', choice?, scores?, free_text?, tech_context?}`; weekly ≤280, bug ≤500; children → 403 |
+| GET `/api/feedback/prompts` | guardian, youth | `{weekly_due, final_due}` |
+| GET `/api/push/key`, POST/DELETE `/api/push/subscription` | guardian, youth, child (only if push_allowed) | |
+| `/api/admin/*` | admin | tours CRUD (+ regenerate weeks), ports, crews, week texts, invitations CSV import/list/send, pilot status, feedback CSV, clock GET/PUT (local/test only), POST jobs/close-week, jobs/send-reminders, jobs/update-chart |
+
+### 5.1 `/api/home` payload
+```json
+{
+  "mode": "tour|harbour_stay|before_first_tour|after_last_tour",
+  "tour": {...}, "week": {"seq":2,"label":"Uge 52","first_day":"...","last_day":"...","days_left":3},
+  "viewer": {"participant_id":"...","kind":"guardian|child|youth"},
+  "sailors": [{"participant_id":"...","nickname":"Ida","avatar_key":"seal","sessions":1,"goal":2,
+     "joint_sessions":1,"streak":3,"longest_streak":4,"weeks_total":7,
+     "joker":{"available":true,"used_this_week":false,"label_key":"home.joker.ready"},
+     "streak_note_key":null, "is_viewer":false}],
+  "others": [{"participant_id":"...","nickname":"Far","avatar_key":"gull","trained_this_week":true}],
+  "family": {"joint_weeks_total":2,"joint_this_week":true},
+  "chart": {"nm_total":12.5,"route_total_nm":30,"next_port":{"name":"Kyrkbacken","nm_to":3.2},"family_nm":4.1},
+  "crew": null,
+  "week_text": "Ugens knob: Pælestik",
+  "badges_unseen": [{"key":"first_session"}],
+  "prompts": {"weekly_due":false,"final_due":false},
+  "notices": [{"key":"home.notice.joker_took_over"}]
+}
+```
+For a child, `sailors` contains only the child (`is_viewer: true`) and `others` holds the rest of the family (dots only, rule 2.5). Youth with `shares_with_family=false` are not visible to the family.
+
+## 6. Frontend rules
+
+- Routes: `/` (home by principal; anon → landing), `/velkommen` (onboarding), `/invite/:token`, `/barn` (child pairing), `/sokort`, `/maerker`, `/pas`, `/pas/a`, `/pas/b`, `/pas/:pas/:exercise`, `/familie`, `/indstillinger`, `/hjaelp` (Sådan virker appen; there's a kids version toggle), `/installer`, `/feedback`, `/fejl`, `/admin`, `/admin/pilot`, `/admin/tur`, `/admin/invitationer`, `/dev/login` (local/test only). Use English route aliases too (`/chart`, `/badges`, `/exercises`, `/settings`, `/family`, `/kid`).
+- Bottom tab bar (mobile first): Hjem · Søkort · Øvelser · Mærker · Mere. Touch targets ≥ 48 px. Max content width 560 px, centred on desktop.
+- **Log pas** is a bottom sheet opened from the big button on Home: it must take ≤ 2 taps from Home with the defaults "i dag" and "alle deltagere" (tap 1: Log pas → sheet, pre-selected type is the week's suggested pas (A or B); tap 2: **Gem**).
+- Celebration: a boat that speeds off (CSS/SVG animation; respects `prefers-reduced-motion`); a bigger one at 2/2.
+- **Never** show the words "brudt"/"broken", "tabt"/"lost", red crosses or countdowns. Streak copy is positive ("Ny streak starter nu").
+- All text comes from `t()`. No hard-coded UI strings. Danish is the default; the language switch (DA | EN) sits in the top bar and in settings and takes effect at once.
+- Offline: `POST /api/sessions` goes through the IndexedDB queue (client UUID). Show "Gemt – sendes når du er online". Sync on `online`, on app open and with Background Sync when available.
+- Look: KØS navy `#0b1f3a` / blue `#1a56db` / sun `#facc15` on light surfaces. Maritime motifs (buoys that fill, a sea chart, a small boat). Friendly, calm, generous whitespace, rounded cards, the Inter + Montserrat fonts from kossejlsport. Use the animations in `assets/animations/*.mp4` on exercise screens (`autoplay muted loop playsinline`). Use `design/skitser.html` as the visual reference.
+- Accessibility: WCAG 2.2 AA, focus visible, labels on all controls, `lang` attribute follows the locale, Lighthouse a11y ≥ 90.
+
+## 7. Seed (`make seed`), personas for `/dev/login`
+
+Seed creates 2 tours: Ven Rundt (16.12.2026-05.01.2027, pilot, `features={"crews":false,"feedback":true,"picture_code":false}`, joker per_tour, route_total_nm 30.0 placeholder, ports Tuborg Havn 6, Kyrkbacken 13, Bäckviken 20, KØS 30) and Sjælland Rundt (10.01-31.03.2027, crews from week seq 2 (ISO week 3), restart at the seq for ISO week 7, joker per_month, route 390 nm placeholder, 10 ports from the spec). It also creates 3 crews per tour (Optimist, Feva, Wayfarer) and 6 families matching spec section 15, plus a trainer and an admin. Persona keys: `parent-anna` (1 child), `parent-bo` (2 siblings in different crews), `child-ida`, `child-noah`, `child-solo-ella`, `parent-solo` (child trains solo), `youth-in-family`, `youth-alone`, `parent-paused`, `trainer-tom`, `admin-alice`. Seed users have fixed UUIDs. Sessions are pre-logged for the first pilot week so Home isn't empty when `FAKE_NOW=2026-12-18T17:00:00+01:00`.
+
+## 8. Local run (`.env.example` works unchanged)
+
+`docker compose up -d` → services `db`, `mailpit` (UI 8025), `api` (Flask dev with reload, port 5001 internal), `worker`, `web` (Vite dev server on **8080**, proxies `/api`, `/auth`, `/dev` to api). Then `make migrate seed` → http://localhost:8080. `make test` = pytest (unit + integration against a `vinterpas_test` DB) + Playwright. `make reset`, `make logs`, `make check` (lint + i18n check). `.env.example`: `APP_ENV=local AUTH_MODE=dev FAKE_NOW= PUSH_ENABLED=false PUBLIC_BASE_URL=http://localhost:8080 SMTP_HOST=mailpit SMTP_PORT=1025 ...`. Production refuses to start with `FAKE_NOW` set or `AUTH_MODE=dev`.

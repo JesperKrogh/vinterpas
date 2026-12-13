@@ -69,3 +69,12 @@ Al "nu"-logik går gennem `vinterpas.clock.now()`/`today()` i Europe/Copenhagen.
 
 ## ADR-010 – Leverance og ansvar (13.12.2026)
 Claude Code committer og pusher til `JesperKrogh/vinterpas`. Jesper står for `feva`, DNS, Caddy, `.env`-hemmeligheder og deploy til test og produktion efter `docs/operations.md`. Pilotomfanget er afsnit 14 som skrevet. Push er med, hvis det er stabilt tirsdag aften. Ellers kører piloten på mandags-e-mail, og push følger senest 21.12.
+
+## ADR-011 – Samme stack som hovedsitet (erstatter ADR-001) (13.12.2026)
+**Beslutning:** Jesper har bedt om hovedsitets stack: Flask 3 + gunicorn + psycopg 3 (ren SQL, ingen ORM) i API'et, vanilla TypeScript + Vite som PWA (håndskrevet service worker), nginx til frontend, PostgreSQL 18, pytest + Playwright, de samme designtokens og selvhostede fonte som `kossejlsport` (`DESIGN.md`). Login følger stadig Logbogs cookie-mønster (ADR-002). Migrationer er nummererede SQL-filer i `api/migrations/`.
+**Begrundelse:** Én stack at vedligeholde for de frivillige. Samme Docker-images og samme mønstre som hovedsitet.
+**Detaljer:** `docs/build-contract.md`.
+
+## ADR-012 – Oversættelser opdelt pr. område (13.12.2026)
+**Beslutning:** Teksterne ligger i `locales/da/<område>.json` og `locales/en/<område>.json` i stedet for én `locales/da.json`. API og frontend fletter filerne ved indlæsning. `scripts/check-i18n.mjs` fejler i CI, hvis en nøgle mangler på et af sprogene.
+**Begrundelse:** Flere udviklere (og agenter) kan arbejde på hver sin skærm uden konflikter i én stor fil. Spec'ens krav (ingen hardkodede strenge, CI-tjek) er uændret.
