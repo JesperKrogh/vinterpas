@@ -7,6 +7,7 @@ The picture code for shared devices (spec 2.3 point 2) is not built yet.
 
 from __future__ import annotations
 
+import ipaddress
 import logging
 import re
 
@@ -27,17 +28,35 @@ PAIR_WINDOW_S = 15 * 60  # ... per 15 minutes (spec 11.5)
 # IPs must not be able to switch pairing off for every family. Above the soft cap only an IP with
 # no wrong code in the window may try (a family typing its code right still gets in); the hard cap
 # is a backstop against a large botnet and blocks everyone. Both are logged for the operator.
+# Addresses are also grouped per network (IPv4 /24, IPv6 /64): one IPv6 host owns a whole /64, so
+# counting single addresses would hand an attacker billions of fresh "IPs".
+PAIR_NET_LIMIT = 20
 PAIR_GLOBAL_SOFT = 100
-PAIR_GLOBAL_HARD = 2000
+# Hard backstop. 300 wrong codes per 15 min, with codes living 10 min and only a few open at once,
+# keeps the chance of hitting any open code around 0.1 % per window.
+PAIR_GLOBAL_HARD = 300
 _CODE = re.compile(r"^\d{6}$")
 
 
-def _check_global_limit(ip_key: str) -> None:
-    """429 when wrong codes from everywhere pile up (see PAIR_GLOBAL_SOFT / PAIR_GLOBAL_HARD)."""
+def network_of(ip: str) -> str:
+    """The rate-limit network of an address: IPv4 /24, IPv6 /64 (an IPv4-mapped IPv6 counts as IPv4)."""
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return ip
+    if isinstance(addr, ipaddress.IPv6Address) and addr.ipv4_mapped:
+        addr = addr.ipv4_mapped
+    prefix = 24 if addr.version == 4 else 64
+    return str(ipaddress.ip_network(f"{addr}/{prefix}", strict=False))
+
+
+def _check_global_limit(net_key: str) -> None:
+    """429 when wrong codes from everywhere pile up (see PAIR_GLOBAL_SOFT / PAIR_GLOBAL_HARD).
+    Above the soft cap only a network without any wrong code in the window may still try."""
     total = auth.attempts("pair:all", PAIR_WINDOW_S)
     if total < PAIR_GLOBAL_SOFT:
         return
-    if total >= PAIR_GLOBAL_HARD or auth.attempts(ip_key, PAIR_WINDOW_S) > 0:
+    if total >= PAIR_GLOBAL_HARD or auth.attempts(net_key, PAIR_WINDOW_S) > 0:
         log.warning("pairing under pressure: %d wrong codes in %d s", total, PAIR_WINDOW_S)
         raise ApiError(429, "rate_limited", headers={"Retry-After": str(PAIR_WINDOW_S)})
 
@@ -47,17 +66,19 @@ def pair_device():
     """Exchange a pairing code for a long-lived device cookie.
 
     Wrong, expired or already used codes all give the same answer, and every failure counts
-    against the caller's IP (5 per 15 minutes) and against a global count, so the 6 digits cannot
-    be brute-forced: under pressure each IP gets a single try per window. The code is consumed in
-    the same transaction that creates the device, so it can only be used once even when two
-    devices race."""
+    against the caller's IP (5 per 15 minutes), its network (/24 or /64: 20) and a global count, so
+    the 6 digits cannot be brute-forced; under pressure each network gets a single try per window.
+    The code is consumed in the same transaction that creates the device, so it can only be used
+    once even when two devices race."""
     p = auth.current()
     if p.kind not in ("anon", "child"):
         raise ApiError(409, "logout_first")
     body = json_body()
-    ip_key = f"pair:{auth.client_ip()}"
+    ip = auth.client_ip()
+    ip_key, net_key = f"pair:{ip}", f"pairnet:{network_of(ip)}"
     auth.check_rate_limit(ip_key, PAIR_LIMIT, PAIR_WINDOW_S)
-    _check_global_limit(ip_key)
+    auth.check_rate_limit(net_key, PAIR_NET_LIMIT, PAIR_WINDOW_S)
+    _check_global_limit(net_key)
     code = str(body.get("code", "")).replace(" ", "")
     label_raw = body.get("label")
     if label_raw is not None and not isinstance(label_raw, str):
@@ -65,6 +86,7 @@ def pair_device():
 
     def reject() -> ApiError:
         auth.record_attempt(ip_key)
+        auth.record_attempt(net_key)
         auth.record_attempt("pair:all")
         return ApiError(400, "invalid_code")
 

@@ -176,3 +176,42 @@ def test_push_for_a_child_device_is_off_until_a_parent_allows_it(make_app, seede
     assert r.status_code == 200
     assert count("SELECT count(*) FROM child_device WHERE id = %s AND push_allowed", dev["id"]) == 1
     assert send(parent, "patch", f"/api/devices/{dev['id']}", {"push_allowed": "yes"}).status_code == 400
+
+
+def test_spec_11_5_network_of_groups_ipv4_24_and_ipv6_64():
+    from vinterpas.routes.child import network_of
+
+    assert network_of("198.51.100.7") == network_of("198.51.100.250") == "198.51.100.0/24"
+    assert network_of("2001:db8:1:2::1") == network_of("2001:db8:1:2:ffff::9") == "2001:db8:1:2::/64"
+    assert network_of("2001:db8:1:3::1") != network_of("2001:db8:1:2::1")
+    assert network_of("::ffff:198.51.100.7") == "198.51.100.0/24"
+    assert network_of("unknown") == "unknown"
+
+
+def test_spec_11_5_rotating_addresses_in_one_ipv6_64_is_capped(make_app, seeded):
+    """One IPv6 host owns a whole /64: fresh addresses in it must not give fresh guesses."""
+    from vinterpas.routes import child
+
+    kid = make_app().test_client()
+    codes = []
+    for i in range(child.PAIR_NET_LIMIT + 3):
+        codes.append(_pair_from(kid, "000000", f"2001:db8:aa:bb::{i + 1:x}").status_code)
+    assert codes[: child.PAIR_NET_LIMIT] == [400] * child.PAIR_NET_LIMIT
+    assert set(codes[child.PAIR_NET_LIMIT :]) == {429}
+    # another network is unaffected
+    assert _pair_from(kid, "000000", "2001:db8:aa:cc::1").status_code == 400
+
+
+def test_spec_11_5_soft_cap_counts_networks_not_addresses(make_app, seeded):
+    """Above the soft cap a network that already guessed wrong is locked, whichever address it uses."""
+    from vinterpas.routes import child
+
+    parent = new_client(make_app, "parent-anna")
+    kid = parent.application.test_client()
+    with db.conn() as c:
+        c.execute(
+            "INSERT INTO login_attempt (key, at) SELECT 'pair:all', now() FROM generate_series(1, %s)",
+            (child.PAIR_GLOBAL_SOFT + 10,),
+        )
+    assert _pair_from(kid, "000000", "2001:db8:5:6::1").status_code == 400
+    assert _pair_from(kid, "000000", "2001:db8:5:6::2").status_code == 429
