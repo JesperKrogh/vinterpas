@@ -31,12 +31,12 @@ interface Persona {
 
 /** The personas from contract §7 — used if the API doesn't list them. */
 const KNOWN = ['parent-anna', 'parent-bo', 'child-ida', 'child-noah', 'child-solo-ella', 'parent-solo',
-  'youth-in-family', 'youth-alone', 'parent-paused', 'parent-new', 'trainer-tom', 'admin-alice']
+  'youth-in-family', 'youth-alone', 'parent-karen', 'parent-paused', 'parent-new', 'trainer-tom', 'admin-alice']
 
 const DEFAULT_AVATAR: Record<string, string> = {
   'parent-anna': 'gull', 'parent-bo': 'whale', 'child-ida': 'seal', 'child-noah': 'opti-blue',
   'child-solo-ella': 'star', 'parent-solo': 'lighthouse', 'youth-in-family': 'sailboat',
-  'youth-alone': 'fish', 'parent-paused': 'turtle', 'parent-new': 'opti-red', 'trainer-tom': 'anchor', 'admin-alice': 'crab',
+  'youth-alone': 'fish', 'parent-karen': 'gull', 'parent-paused': 'turtle', 'parent-new': 'opti-red', 'trainer-tom': 'anchor', 'admin-alice': 'crab',
 }
 
 type Group = 'guardian' | 'child' | 'youth' | 'staff'

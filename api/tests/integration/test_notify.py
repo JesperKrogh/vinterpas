@@ -53,7 +53,7 @@ def subscribe(c, column: str, owner: str) -> str:
     sid = str(uuid.uuid4())
     c.execute(
         f"INSERT INTO push_subscription (id, {column}, endpoint, p256dh, auth) VALUES (%s, %s, %s, 'p', 'a')",  # noqa: S608
-        (sid, owner, f"https://push.example/{sid}"),
+        (sid, owner, f"https://fcm.googleapis.com/fcm/send/{sid}"),
     )
     c.commit()
     return sid
@@ -435,6 +435,12 @@ def test_cannot_remove_somebody_elses_subscription(make_app, seeded):
         {},
         {"endpoint": "https://x.example/p"},
         {"endpoint": "http://evil.example/p", "keys": {"p256dh": "a", "auth": "b"}},
+        # SSRF: only the browsers' push services are accepted
+        {"endpoint": "https://evil.example/p", "keys": {"p256dh": "a", "auth": "b"}},
+        {"endpoint": "https://169.254.169.254/latest", "keys": {"p256dh": "a", "auth": "b"}},
+        {"endpoint": "https://fcm.googleapis.com.evil.example/p", "keys": {"p256dh": "a", "auth": "b"}},
+        {"endpoint": "https://fcm.googleapis.com:8443/p", "keys": {"p256dh": "a", "auth": "b"}},
+        {"endpoint": "http://fcm.googleapis.com/fcm/send/abc", "keys": {"p256dh": "a", "auth": "b"}},
         {"endpoint": 5, "keys": {"p256dh": "a", "auth": "b"}},
         {"subscription": "x"},
     ],

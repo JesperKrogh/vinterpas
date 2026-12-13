@@ -52,12 +52,15 @@ def _session_rows_json(c: Any, p: auth.Principal, rows: list[dict[str, Any]]) ->
     people: dict[str, list[dict[str, Any]]] = {}
     for r in db.all(
         c,
-        "SELECT sp.session_id, pa.id, pa.kind, pa.nickname, pa.avatar_key FROM session_participant sp "
+        "SELECT sp.session_id, pa.id, pa.kind, pa.nickname, pa.avatar_key, pa.shares_with_family "
+        "FROM session_participant sp "
         "JOIN participant pa ON pa.id = sp.participant_id WHERE sp.session_id = ANY(%s) "
         "ORDER BY pa.created_at, pa.nickname",
         (ids,),
     ):
-        people.setdefault(str(r["session_id"]), []).append(u.public_participant(r))
+        # Spec 2.5: a youth who trains independently is invisible to the family (except to itself).
+        if r["shares_with_family"] or str(r["id"]) == p.participant_id:
+            people.setdefault(str(r["session_id"]), []).append(u.public_participant(r))
     now = clock.now()
     out = []
     for r in rows:
@@ -90,12 +93,14 @@ _SESSION_SELECT = (
     "SELECT s.*, lb.nickname AS logged_by_nickname FROM session_log s "
     "JOIN participant lb ON lb.id = s.logged_by_participant "
 )
+# Spec 2.5: sessions logged by a youth who trains independently stay hidden from the family.
+_NOT_HIDDEN = " AND (lb.shares_with_family OR lb.id = %s)"
 
 
 def _load_session(c: Any, p: auth.Principal, sid: str) -> dict[str, Any] | None:
     """One session of the caller's family, or None. A child or youth only sees sessions they are in."""
-    sql = _SESSION_SELECT + "WHERE s.id = %s AND s.family_id = %s"
-    args: list[Any] = [sid, p.family_id]
+    sql = _SESSION_SELECT + "WHERE s.id = %s AND s.family_id = %s" + _NOT_HIDDEN
+    args: list[Any] = [sid, p.family_id, p.participant_id]
     if p.kind != "guardian":
         sql += _ONLY_MINE
         args.append(p.participant_id)
@@ -189,10 +194,16 @@ def log_session():
             raise ApiError(409, "family_not_active")
         found = db.all(
             c,
-            "SELECT id, kind, status FROM participant WHERE family_id = %s AND id = ANY(%s)",
+            "SELECT id, kind, status, shares_with_family FROM participant WHERE family_id = %s AND id = ANY(%s)",
             (p.family_id, ids),
         )
         if len(found) != len(ids) or any(r["status"] == "left" for r in found):
+            raise ApiError(400, "invalid_participants")
+        # Spec 2.4/2.5: nobody can mark a youth who trains independently, and that youth logs alone.
+        me_hidden = any(str(r["id"]) == p.participant_id and not r["shares_with_family"] for r in found)
+        if any(not r["shares_with_family"] and str(r["id"]) != p.participant_id for r in found) or (
+            me_hidden and len(ids) > 1
+        ):
             raise ApiError(400, "invalid_participants")
         _ensure_enrolled(c, tour, p.family_id)
         iso_year, iso_week = clock.iso_week(day)
@@ -275,8 +286,10 @@ def list_sessions():
             if want is not None:
                 raise ApiError(404, "not_found")
             return jsonify({"tour_id": tid, "week": None, "sessions": []})
-        sql = _SESSION_SELECT + ("WHERE s.family_id = %s AND s.deleted_at IS NULL AND s.performed_on BETWEEN %s AND %s")
-        args: list[Any] = [p.family_id, week["first_day"], week["last_day"]]
+        sql = _SESSION_SELECT + (
+            "WHERE s.family_id = %s AND s.deleted_at IS NULL AND s.performed_on BETWEEN %s AND %s" + _NOT_HIDDEN
+        )
+        args: list[Any] = [p.family_id, week["first_day"], week["last_day"], p.participant_id]
         if p.kind != "guardian":
             sql += _ONLY_MINE
             args.append(p.participant_id)

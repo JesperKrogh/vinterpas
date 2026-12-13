@@ -314,3 +314,26 @@ def test_home_after_logging_when_scoring_is_ready(make_app, seeded):
     home = ida.get("/api/home").get_json()
     assert [s["participant_id"] for s in home["sailors"]] == [seed.P_IDA]
     assert home["sailors"][0]["sessions"] == 2 and uuid.UUID(home["viewer"]["participant_id"])
+
+
+def test_independent_youth_is_hidden_from_family_sessions(make_app, seeded):
+    """Spec 2.4/2.5: a youth who chose "Træn selvstændigt" (shares_with_family=false) logs alone,
+    can't be marked by the family, and their sessions and name never reach the family."""
+    with db.conn() as c:
+        db.execute(c, "UPDATE participant SET shares_with_family = false WHERE id = %s", (seed.P_MAGNUS,))
+    magnus = new_client(make_app, "youth-in-family")
+    karen = second_client(magnus, "parent-karen")
+
+    own = session_body([seed.P_MAGNUS], day="2026-12-17")
+    assert post(magnus, "/api/sessions", own).status_code == 201
+    # the youth can't pull the family into a session, and the family can't mark the youth
+    assert post(magnus, "/api/sessions", session_body([seed.P_MAGNUS, seed.P_KAREN])).status_code == 400
+    assert post(karen, "/api/sessions", session_body([seed.P_KAREN, seed.P_MAGNUS])).status_code == 400
+
+    listing = karen.get("/api/sessions")
+    assert listing.status_code == 200
+    text = listing.get_data(as_text=True)
+    assert own["id"] not in text and seed.P_MAGNUS not in text and "Magnus" not in text
+    assert send(karen, "delete", f"/api/sessions/{own['id']}").status_code == 404
+    # the youth still sees their own session
+    assert own["id"] in magnus.get("/api/sessions").get_data(as_text=True)

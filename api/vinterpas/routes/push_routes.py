@@ -62,10 +62,29 @@ def _clean_subscription(body: dict[str, Any]) -> tuple[str, str, str]:
     for v in (endpoint, p256dh, secret):
         if not isinstance(v, str) or not v or len(v) > MAX_FIELD:
             raise ApiError(400, "invalid_subscription")
-    parts = urlsplit(endpoint)
-    if parts.scheme != "https" and not (parts.scheme == "http" and parts.hostname in ("localhost", "127.0.0.1")):
+    if not _is_push_service(endpoint):
         raise ApiError(400, "invalid_subscription")
     return endpoint, p256dh, secret
+
+
+# The server POSTs to whatever endpoint is stored, so only the browsers' own push services are
+# accepted (SSRF): a forged subscription must not make Vinterpas call internal or arbitrary hosts.
+PUSH_SERVICE_HOSTS = ("fcm.googleapis.com", "web.push.apple.com")
+PUSH_SERVICE_SUFFIXES = (".push.services.mozilla.com", ".notify.windows.com", ".push.apple.com")
+
+
+def _is_push_service(endpoint: str) -> bool:
+    """True for an https URL on a known Web Push service (Chrome/Edge FCM, Firefox, Safari, Windows),
+    on the default port and without credentials."""
+    try:
+        parts = urlsplit(endpoint)
+        port = parts.port
+    except ValueError:
+        return False
+    host = (parts.hostname or "").lower()
+    if parts.scheme != "https" or port not in (None, 443) or parts.username or parts.password:
+        return False
+    return host in PUSH_SERVICE_HOSTS or any(host.endswith(s) for s in PUSH_SERVICE_SUFFIXES)
 
 
 @bp.post("/api/push/subscription")

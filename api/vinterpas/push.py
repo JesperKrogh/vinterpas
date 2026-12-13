@@ -105,6 +105,10 @@ def send(conn: Any, subscription: dict[str, Any], payload: dict[str, Any], *, tt
     ``subscription`` is a ``push_subscription`` row (``id``, ``endpoint``, ``p256dh``, ``auth``).
     Other failures (network, 5xx, 429) keep the subscription and return False; the caller simply
     doesn't log a notification, so the next run may try again within the caps."""
+    from .routes.push_routes import _is_push_service
+
+    if not _is_push_service(subscription["endpoint"]):
+        return False  # SSRF guard: never POST to anything but a browser push service
     keys = ensure_vapid_keys(conn)
     if keys is None:
         return False

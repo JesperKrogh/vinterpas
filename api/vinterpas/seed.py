@@ -71,6 +71,7 @@ PERSONAS: dict[str, dict[str, Any]] = {
     "parent-solo": {"kind": "guardian", "name": "Sofie", "user_id": U_SOFIE, "email": "sofie@example.com"},
     "youth-in-family": {"kind": "youth", "name": "Magnus", "user_id": U_MAGNUS, "email": "magnus@example.com"},
     "youth-alone": {"kind": "youth", "name": "Sara", "user_id": U_SARA, "email": "sara@example.com"},
+    "parent-karen": {"kind": "guardian", "name": "Karen", "user_id": U_KAREN, "email": "karen@example.com"},
     "parent-paused": {"kind": "guardian", "name": "Peter", "user_id": U_PETER, "email": "peter@example.com"},
     "parent-new": {"kind": "guardian", "name": "Nina", "user_id": U_NINA, "email": "nina@example.com"},
     "trainer-tom": {
