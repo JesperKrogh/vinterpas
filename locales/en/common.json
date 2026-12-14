@@ -17,7 +17,14 @@
     "bug": "Something isn’t working",
     "admin": "Admin",
     "dev_login": "Switch test person",
-    "dev_ui": "UI catalogue"
+    "dev_ui": "UI catalogue",
+    "switch_to_admin": "Switch to admin",
+    "back_to_app": "Back to the app",
+    "admin_pilot": "Pilot status",
+    "admin_tour": "Tours",
+    "admin_invites": "Invitations",
+    "admin_time": "Time and jobs",
+    "admin_tools": "Tools"
   },
   "action": {
     "back": "Back",
@@ -95,7 +102,8 @@
     "admin_invites": "Invitations",
     "log": "Log a session",
     "celebrate": "Celebration",
-    "timebar": "Time machine"
+    "timebar": "Time machine",
+    "admin_time": "Time and jobs"
   },
   "today": "Today",
   "yesterday": "Yesterday"

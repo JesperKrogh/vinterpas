@@ -113,7 +113,8 @@ for (const size of SIZES) {
     test('admin', async ({ page }) => {
       test.skip(!!ONLY && ONLY !== 'admin')
       await loginViaUi(page, 'admin-alice')
-      for (const [path, name] of [['/admin', 'admin-menu'], ['/admin/tur', 'admin-tour'], ['/admin/invitationer', 'admin-invites'], ['/admin/pilot', 'admin-pilot'], ['/dev/login', 'dev-login'], ['/dev/ui', 'dev-ui']]) {
+      await visit(page, size, '/hjaelp', 'admin-user-mode-help')
+      for (const [path, name] of [['/admin', 'admin-menu'], ['/admin/tid', 'admin-time'], ['/admin/tur', 'admin-tour'], ['/admin/invitationer', 'admin-invites'], ['/admin/pilot', 'admin-pilot'], ['/dev/login', 'dev-login'], ['/dev/ui', 'dev-ui']]) {
         await visit(page, size, path, name)
       }
     })

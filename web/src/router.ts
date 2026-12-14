@@ -8,6 +8,7 @@
 // wrong principal (the API enforces them again).
 
 import { getMe, isLocalOrTest } from './state'
+import { isAdminMode, isAdminPath, setAdminMode } from './adminMode'
 import { t } from './i18n'
 import { renderShell } from './shell'
 import { closeAllSheets } from './ui/sheet'
@@ -68,6 +69,7 @@ const S = {
   adminPilot: () => import('./screens/adminPilot'),
   adminTour: () => import('./screens/adminTour'),
   adminInvites: () => import('./screens/adminInvites'),
+  adminTime: () => import('./screens/adminTime'),
 }
 
 export const ROUTES: Route[] = [
@@ -104,6 +106,7 @@ export const ROUTES: Route[] = [
   { path: '/admin/pilot', load: S.adminPilot, title: 'common.screen.admin_pilot', access: 'admin', tab: 'more', back: '/admin', width: 'wide' },
   { path: '/admin/tur', load: S.adminTour, title: 'common.screen.admin_tour', access: 'admin', tab: 'more', back: '/admin', width: 'wide' },
   { path: '/admin/invitationer', load: S.adminInvites, title: 'common.screen.admin_invites', access: 'admin', tab: 'more', back: '/admin' },
+  { path: '/admin/tid', load: S.adminTime, title: 'common.screen.admin_time', access: 'admin', tab: 'more', back: '/admin' },
   { path: '/dev/login', load: S.devlogin, title: 'dev.login.title', access: 'dev', tab: 'more' },
   { path: '/dev/ui', load: S.devui, title: 'dev.ui.title', access: 'dev', tab: 'more', width: 'wide' },
 ]
@@ -114,9 +117,8 @@ function resolveHome(): { route: Route } | { redirect: string } {
   const p = me.principal
   if (p.kind === 'anon') return { route: { path: '/', load: S.landing, title: 'common.app_name', access: 'public', chrome: 'bare' } }
   if (p.kind === 'guardian' && me.needs_onboarding) return { redirect: '/velkommen' }
-  // An admin or trainer without a family of their own has no Home: admins get the admin menu,
-  // anyone else can still start a family.
-  if (p.kind === 'guardian' && !me.family) return { redirect: p.is_admin ? '/admin' : '/velkommen' }
+  // No family yet: start one (an admin sees this too, in user mode; the admin screens are a separate mode).
+  if (p.kind === 'guardian' && !me.family) return { redirect: '/velkommen' }
   if (p.kind === 'child') return { route: { path: '/', load: S.homeChild, title: 'common.nav.home_child', access: 'user', tab: 'home', width: 'wide' } }
   // A young person (15+) gets the "Min uge" layout from home.ts, so the title matches it.
   return { route: { path: '/', load: S.home, title: p.kind === 'youth' ? 'common.nav.home_child' : 'common.nav.home', access: 'user', tab: 'home', width: 'wide' } }
@@ -228,6 +230,10 @@ async function render(o: { scrollTop: boolean; focus: boolean }): Promise<void> 
     }
     return navigate('/', { replace: true })
   }
+
+  // Admin mode follows the route: an admin opening /admin or /dev enters it, any other screen is user mode.
+  const wantAdmin = getMe().principal.is_admin && isAdminPath(path)
+  if (wantAdmin !== isAdminMode()) setAdminMode(wantAdmin)
 
   const title = t(route.title)
   const main = renderShell(appRoot, { chrome: route.chrome ?? 'app', tab: route.tab ?? null, title, back: route.back, width: route.width })

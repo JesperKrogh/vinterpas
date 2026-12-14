@@ -2,6 +2,7 @@
 // persona (contract §7). Also shows the environment and the (fake) time,
 // so a tester always knows what they are looking at.
 
+import { setAdminMode } from '../adminMode'
 import './dev.css'
 import { h, icon } from '../dom'
 import { formatDate, formatTime, t, tOr } from '../i18n'
@@ -99,7 +100,7 @@ function personaRow(p: Persona): HTMLElement {
       try {
         const next = new URLSearchParams(location.search).get('next') || '/'
         const res = await post<{ redirect?: string }>('/dev/login-as', { persona: p.key, next }, { allow401: true })
-        try { sessionStorage.removeItem('vp_next'); localStorage.removeItem('vp_me') } catch { /* ignore */ }
+        try { setAdminMode(false); sessionStorage.removeItem('vp_next'); localStorage.removeItem('vp_me') } catch { /* ignore */ }
         // Full reload: new cookies, fresh /api/me, clean state.
         location.assign(safeRedirect(res?.redirect ?? next))
       } catch (err) {

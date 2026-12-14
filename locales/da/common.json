@@ -17,7 +17,14 @@
     "bug": "Noget virker ikke",
     "admin": "Admin",
     "dev_login": "Skift testperson",
-    "dev_ui": "UI-katalog"
+    "dev_ui": "UI-katalog",
+    "switch_to_admin": "Skift til admin",
+    "back_to_app": "Tilbage til appen",
+    "admin_pilot": "Pilotstatus",
+    "admin_tour": "Ture",
+    "admin_invites": "Invitationer",
+    "admin_time": "Tid og jobs",
+    "admin_tools": "Værktøjer"
   },
   "action": {
     "back": "Tilbage",
@@ -95,7 +102,8 @@
     "admin_invites": "Invitationer",
     "log": "Log pas",
     "celebrate": "Fejring",
-    "timebar": "Tidsmaskine"
+    "timebar": "Tidsmaskine",
+    "admin_time": "Tid og jobs"
   },
   "today": "I dag",
   "yesterday": "I går"

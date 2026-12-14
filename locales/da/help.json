@@ -9,7 +9,7 @@
   "adult": {
     "goal": {
       "title": "Rutinen",
-      "text": "Målet er 2 pas om ugen på 5 til 10 minutter. Et pas er pas A, pas B, et mikropas eller en bonusleg. Alle pas tæller lige meget."
+      "text": "Målet er 2 pas om ugen. Et pas tager normalt 9 minutter, et mikropas kun 3 og et langt pas 13½. Et pas er pas A, pas B, et mikropas eller en bonusleg. Alle pas tæller lige meget."
     },
     "log": {
       "title": "Log et pas",
@@ -43,7 +43,7 @@
   "kids": {
     "goal": {
       "title": "Hvad skal jeg?",
-      "text": "Tag to korte pas hver uge. Det tager kun 5 til 10 minutter. Du kan træne alene eller sammen med din familie. Begge dele tæller."
+      "text": "Tag to korte pas hver uge. Det tager normalt 9 minutter, og et mikropas kun 3. Du kan træne alene eller sammen med din familie. Begge dele tæller."
     },
     "log": {
       "title": "Sådan logger du et pas",

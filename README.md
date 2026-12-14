@@ -61,11 +61,11 @@ Al "nu"-logik går gennem `api/vinterpas/clock.py`. To måder at flytte uret på
 #    FAKE_NOW=2026-12-18T17:00:00+01:00
 docker compose up -d api worker
 
-# 2) Uden genstart: log ind som "admin-alice" og brug tidsbjælken øverst
-#    ("Skift", "Kør ugelukning nu", "Send påmindelser nu").
+# 2) Uden genstart: log ind som "admin-alice", vælg Mere > Skift til admin > Tid og jobs
+#    ("Sæt tid", "Kør ugelukning nu", "Send påmindelser nu").
 ```
 
-Tidsbjælken gemmer en tilsidesættelse i databasen (`app_setting`), som vinder over `FAKE_NOW`. Tom `FAKE_NOW` + ryd bjælken = rigtig tid.
+Tid og jobs (adminvisning) gemmer en tilsidesættelse i databasen (`app_setting`), som vinder over `FAKE_NOW`. Tom `FAKE_NOW` + "Brug rigtig tid" = rigtig tid.
 `APP_ENV=prod` nægter at starte, hvis `FAKE_NOW` er sat. Sikkerhedsvinduer (login, parringskoder) bruger altid rigtig tid.
 
 ## Fejlfinding

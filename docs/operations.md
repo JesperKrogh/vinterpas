@@ -13,7 +13,7 @@
 | Web-container (Caddy proxyer hertil) | `vinterpas-test-web` | `vinterpas-prod-web` |
 | `APP_ENV` / `DEPLOY_ENV` | `test` | `prod` |
 | Login | `www.test.kossejlsport.dk`, cookie `kos_auth_test` | `www.kossejlsport.dk`, cookie `kos_auth` |
-| Falsk tid, tidsbjælke i admin | Ja | **Nej** (appen nægter at starte med `FAKE_NOW`) |
+| Falsk tid, Tid og jobs i adminvisning | Ja | **Nej** (appen nægter at starte med `FAKE_NOW`) |
 | Mail | Kun til `MAIL_ALLOW`; resten droppes og logges | Til alle |
 | Dev-login | Bag admin-login: `AUTH_MODE=cookie` + `DEV_LOGIN_BEHIND_ADMIN=true` (se nedenfor) | Findes ikke; nægtes ved opstart |
 

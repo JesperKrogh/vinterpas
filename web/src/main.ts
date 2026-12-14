@@ -11,7 +11,6 @@ import { captureInstallPrompt } from './offline/pwa'
 import { startSync } from './offline/sync'
 import { clearMe, getMe, loadMe } from './state'
 import { trackScreens } from './screens/lastScreen'
-import { mountTimebar } from './screens/timebar'
 
 const REFRESH_AFTER_MS = 5 * 60 * 1000
 
@@ -44,7 +43,6 @@ async function boot(): Promise<void> {
   })
 
   trackScreens()
-  mountTimebar()
   startRouter(root)
   startSync() // sends sessions that were saved offline (offline/sync.ts)
   registerServiceWorker()

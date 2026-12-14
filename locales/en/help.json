@@ -9,7 +9,7 @@
   "adult": {
     "goal": {
       "title": "The routine",
-      "text": "The goal is 2 sessions a week of 5 to 10 minutes. A session is session A, session B, a micro session or a bonus game. All sessions count the same."
+      "text": "The goal is 2 sessions a week. A session normally takes 9 minutes, a micro session only 3 and a long session 13½. A session is session A, session B, a micro session or a bonus game. All sessions count the same."
     },
     "log": {
       "title": "Log a session",
@@ -43,7 +43,7 @@
   "kids": {
     "goal": {
       "title": "What do I do?",
-      "text": "Do two short sessions every week. It only takes 5 to 10 minutes. You can train on your own or with your family. Both count."
+      "text": "Do two short sessions every week. It normally takes 9 minutes, and a micro session only 3. You can train on your own or with your family. Both count."
     },
     "log": {
       "title": "How to log a session",

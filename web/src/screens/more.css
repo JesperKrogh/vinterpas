@@ -78,11 +78,8 @@
 .fb-ctx__list dd { margin: 0; font-weight: 600; word-break: break-word; }
 
 /* ── Tidsmaskine (admin, local/test) ─────────────────────────────────────── */
-.timebar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: 4px var(--gutter); background: var(--navy-3); color: #fff; font-size: var(--fs-xs); font-weight: 700; }
-.timebar[hidden] { display: none; }
+.timebar__time { font-weight: 700; }
 .timebar__fake { margin-left: var(--sp-2); padding: 1px 8px; border-radius: var(--r-pill); background: var(--sun); color: var(--navy); }
-.timebar__btn { min-height: 32px; padding: 0 var(--sp-3); border-radius: var(--r-pill); background: rgb(255 255 255 / 0.14); color: #fff; font-weight: 800; position: relative; }
-.timebar__btn::after { content: ''; position: absolute; inset: -8px -4px; }
 
 /* ── Admin ───────────────────────────────────────────────────────────────── */
 .adm-menu__sub { display: block; font-weight: 500; }

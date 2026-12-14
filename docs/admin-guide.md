@@ -2,7 +2,7 @@
 
 Version 0.1.0 (pilot) · 13. december 2026
 
-Log ind med din KØS-konto (admin-rolle). Åbn **Mere > Admin**. Skærmbillederne er fra testdata.
+Log ind med din KØS-konto (admin-rolle). Du er som standard i brugervisning og ser appen som en almindelig bruger. Åbn **Mere > Skift til admin** (nederst i menuen; i sidebjælken på tablet og computer) for at komme til adminvisningen: en violet ramme med ADMIN-stribe og punkterne Pilotstatus, Ture, Invitationer og Tid og jobs. **Tilbage til appen** (stribe eller menu) skifter tilbage. Åbner du en `/admin`-adresse direkte, skifter appen selv til adminvisning. Skærmbillederne er fra testdata.
 
 <img src="img/admin-menu.png" width="240" alt="Admin-menu">
 
@@ -48,7 +48,7 @@ Et dagligt job (kl. 04) sletter automatisk:
 Jobbet er sikkert at køre igen. Forældre kan også selv slette deres familie under Indstillinger.
 
 ## 7. Falsk tid på test
-Kun på lokal/test (ikke produktion). Log ind som admin og brug tidslinjen øverst ("Falsk tid"), **Skift**:
+Kun på lokal/test (ikke produktion). Skift til admin og åbn **Tid og jobs** (den falske tid gælder også, når du er tilbage i brugervisning):
 - **Sæt tid** til en dato og et klokkeslæt, eller **Lad tiden løbe videre derfra**.
 - **Brug rigtig tid** nulstiller.
 - Knapperne **Kør ugelukning nu**, **Send påmindelser nu** og **Opdatér søkortet nu** kører jobbene med det samme.

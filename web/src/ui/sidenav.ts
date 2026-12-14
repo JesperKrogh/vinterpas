@@ -11,7 +11,8 @@ import { t } from '../i18n'
 import { getMe } from '../state'
 import { LOGO } from './art'
 import { menuItems, openMenu } from './menu'
-import { TABS, type TabKey } from './tabbar'
+import { adminTabs, TABS, onPath, type TabKey } from './tabbar'
+import { isAdminMode } from '../adminMode'
 
 /** The item whose path the current URL is in, e.g. /admin/tur → /admin. */
 function currentPath(): string {
@@ -25,8 +26,10 @@ function isCurrent(path: string): boolean {
 
 export function sidenav(active: TabKey | null): HTMLElement {
   const me = getMe()
-  const primary = TABS.map(tab =>
-    h('a', { class: 'snav__item', href: tab.path, 'aria-current': tab.key === active ? 'page' : undefined },
+  const admin = isAdminMode()
+  if (admin) active = onPath('/dev') ? 'more' : null
+  const primary = (admin ? adminTabs().map(a => ({ ...a, key: a.path })) : TABS).map(tab =>
+    h('a', { class: 'snav__item', href: tab.path, 'aria-current': admin ? (onPath(tab.path) ? 'page' : undefined) : (tab.key === active ? 'page' : undefined) },
       h('span', { class: 'snav__icon', 'aria-hidden': 'true' }, icon(tab.icon)),
       h('span', { class: 'snav__label' }, t(tab.label))))
   const more = h('button', {
@@ -49,12 +52,12 @@ export function sidenav(active: TabKey | null): HTMLElement {
       h('span', { class: 'snav__icon', 'aria-hidden': 'true' }, icon(item.icon)),
       h('span', { class: 'snav__label' }, t(item.label)))))
 
-  return h('nav', { class: 'snav on-dark', 'aria-label': t('common.nav.label') },
-    h('a', { class: 'snav__brand', href: '/', 'aria-label': t('common.nav.home') },
+  return h('nav', { class: ['snav', 'on-dark', admin ? 'snav--admin' : ''], 'aria-label': t('common.nav.label') },
+    h('a', { class: 'snav__brand', href: admin ? '/admin' : '/', 'aria-label': t('common.nav.home') },
       h('span', { class: 'snav__logo', 'aria-hidden': 'true' }, raw(LOGO)),
       h('span', { class: 'snav__name' }, t('common.app_name'))),
     h('ul', { class: 'snav__list' }, primary.map(a => h('li', null, a)), h('li', { class: 'snav__more-li' }, more)),
-    h('p', { class: 'snav__heading', 'aria-hidden': 'true' }, t('common.nav.more')),
+    h('p', { class: 'snav__heading', 'aria-hidden': 'true' }, t(admin ? 'common.nav.admin_tools' : 'common.nav.more')),
     secondary,
     foot)
 }

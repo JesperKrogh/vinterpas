@@ -5,6 +5,7 @@ Alle brugervendte ændringer pr. version. Formatet følger [Keep a Changelog](ht
 ## [Ikke udgivet]
 
 ### Tilføjet
+- **Adminvisning:** Som admin ser du nu appen præcis som en almindelig bruger. Nederst i menuen står "Skift til admin", som viser en violet adminramme med Pilotstatus, Ture, Invitationer og Tid og jobs (tidsmaskinen flyttede hertil fra bjælken øverst). "Tilbage til appen" skifter tilbage.
 - **Appen på tablet og computer:** På en iPad eller computer har appen nu en menu i venstre side i stedet for fanerne i bunden, og skærmene bruger pladsen: Hjem, søkortet, Træn, øvelserne, mærkerne og familien vises i flere kolonner, Log pas åbner som et vindue midt på skærmen, og Træn nu viser animationen og uret side om side. På telefonen er alt som før.
 - **Prøveperiode før Ven Rundt:** Før den første tur starter kan I allerede bruge **Træn nu** og **Log pas**. Forsiden viser "Prøveperiode", dagens forslag, ugens dage og **Træningsdage**. Prøvepas tæller i Træningsdage, men ikke i ugen, streak, mærker eller på søkortet. Når turen starter, siger forsiden "Ven Rundt er startet – nu tæller det!".
 

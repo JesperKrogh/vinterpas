@@ -70,7 +70,7 @@ web/
       onboarding.ts invite.ts family.ts settings.ts pairChild.ts (/barn) install.ts     [web-core]
       chart.ts badges.ts exercises.ts exercise.ts help.ts feedback.ts bugReport.ts      [web-more]
       admin.ts adminPilot.ts adminTour.ts adminInvites.ts                               [web-more]
-      timebar.ts (fake-time bar for admin in local/test)                                [web-more]
+      adminTime.ts (admin mode: fake time + jobs, local/test; ADR-023)                      [web-more]
 locales/
   da/<area>.json  en/<area>.json   one file per area (common, home, log, onboarding, family, child,
                                    chart, badges, exercises, help, feedback, admin, push, email, errors)

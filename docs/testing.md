@@ -42,10 +42,10 @@ Al "nu"-logik går gennem `vinterpas.clock` (ADR-007). I tests:
 
 - pytest: `make_app(fake_now="2026-12-18T17:00:00+01:00")` (fixture i `conftest.py`) eller `clock`-funktionerne direkte; enhedstests af regler tager `today`/`now` som argumenter.
 - E2E: `setClock(...)` i `web/e2e/helpers.ts` kalder `PUT /api/admin/clock` som admin-alice.
-- Manuelt lokalt: `FAKE_NOW` i `.env`, eller tidsbjælken som admin (README). Sikkerhedsvinduer (sessioner, koder, rate limits) bruger altid rigtig tid, så falsk tid kan ikke forlænge et login.
+- Manuelt lokalt: `FAKE_NOW` i `.env`, eller adminvisning > Tid og jobs (README). Sikkerhedsvinduer (sessioner, koder, rate limits) bruger altid rigtig tid, så falsk tid kan ikke forlænge et login.
 
 Nyttige tidspunkter at spole til: `2026-12-18T17:00:00+01:00` (pilotuge 1, seeddata er "levende"), `2026-12-21T09:00:00+01:00` (mandag, uge 2 starter: ugelukning af uge 1), `2026-12-24T18:00:00+01:00` (jul),
-`2027-01-06T12:00:00+01:00` (havneophold), `2027-01-10T08:00:00+01:00` (Sjælland Rundt starter), uge 7 i Sjælland Rundt (genstart). Kør derefter "Kør ugelukning nu" i tidsbjælken.
+`2027-01-06T12:00:00+01:00` (havneophold), `2027-01-10T08:00:00+01:00` (Sjælland Rundt starter), uge 7 i Sjælland Rundt (genstart). Kør derefter "Kør ugelukning nu" under Tid og jobs.
 
 ## Seed: familier og personer
 
@@ -92,7 +92,7 @@ Ikke dækket automatisk: faktiske push-leverancer til Apple/FCM, kamera/QR-scann
 ## Manuel testrunde på testmiljøet (spec 15, tirsdag 15.12)
 
 Mindst én iPhone og én Android mod `https://vinterpas.test.kossejlsport.dk`. Log ind med rigtige testbrugere på hovedsitets testmiljø (se [operations.md](operations.md): dev-login bruges ikke på test).
-Brug admin-tidsbjælken til tidsspring.
+Brug adminvisning > Tid og jobs til tidsspring (en admin er ellers i brugervisning, ADR-023; `web/e2e/admin-mode.spec.ts` tester skiftet).
 
 - [ ] Invitationsmail → magic link → onboarding på under 3 minutter.
 - [ ] Læg på hjemmeskærm (iOS-guide vises, kun uden for standalone).

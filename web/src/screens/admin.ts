@@ -3,15 +3,18 @@
 import './more.css'
 import { h, icon } from '../dom'
 import { t } from '../i18n'
+import { getMe, isLocalOrTest } from '../state'
 import type { IconName } from '../ui/icons'
 
-const ITEMS: { path: string; icon: IconName; key: string }[] = [
+const ALL: { path: string; icon: IconName; key: string }[] = [
   { path: '/admin/pilot', icon: 'users', key: 'pilot' },
   { path: '/admin/tur', icon: 'map', key: 'tour' },
   { path: '/admin/invitationer', icon: 'messageCircle', key: 'invites' },
+  { path: '/admin/tid', icon: 'clock', key: 'time' },
 ]
 
 export function render(root: HTMLElement): void {
+  const ITEMS = ALL.filter(i => i.path !== '/admin/tid' || isLocalOrTest(getMe()))
   root.append(h('div', { class: 'page stack stack--lg' },
     h('p', { class: 'lead' }, t('admin.menu.lead')),
     h('nav', { class: 'list', 'aria-label': t('common.nav.admin') }, ITEMS.map(i =>

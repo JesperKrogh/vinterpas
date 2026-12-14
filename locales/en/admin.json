@@ -6,7 +6,7 @@
     "expired": "Expired"
   },
   "menu": {
-    "lead": "Run the pilot and the tours from here.",
+    "lead": "Here you run the pilot and the tours. You are in admin mode; \"Back to the app\" shows the app as an ordinary user sees it.",
     "pilot": {
       "title": "Pilot status",
       "text": "Activation, devices, push, bugs and feedback"
@@ -18,6 +18,10 @@
     "invites": {
       "title": "Invitations",
       "text": "Paste or upload e-mail addresses and send"
+    },
+    "time": {
+      "title": "Time and jobs",
+      "text": "Change the fake time and run week close and reminders now"
     }
   },
   "timebar": {
@@ -147,5 +151,15 @@
     "texts_text": "A small text per week, such as the knot of the week. Fill in both languages.",
     "text_da": "Text (Danish)",
     "text_en": "Text (English)"
+  },
+  "mode": {
+    "label": "Admin mode",
+    "badge": "ADMIN",
+    "text": "You are in admin mode"
+  },
+  "time": {
+    "lead": "Time machine and the weekly jobs, local and test only.",
+    "affects_user_mode": "The fake time also applies when you are back in the app: all data and screens use it.",
+    "prod_only": "Time and jobs only exist in local and test."
   }
 }

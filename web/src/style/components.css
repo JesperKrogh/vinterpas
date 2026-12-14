@@ -670,3 +670,44 @@
 
 /* ── Wave divider (decorative) ───────────────────────────────────────────── */
 .wave-divider { display: block; width: 100%; height: 24px; color: var(--bg); }
+
+/* ── Admin mode (ADR-023) ────────────────────────────────────────────────── */
+/* A violet frame instead of navy, plus an ADMIN strip: never mistaken for the user's app. */
+:root { --admin: #4c1d95; --admin-2: #6d28d9; --admin-soft: #ede9fe; }
+.adminbar {
+  display: flex; align-items: center; gap: var(--sp-3);
+  min-height: 36px; padding: 4px max(var(--gutter), var(--safe-left));
+  background: var(--admin); color: #fff; font-size: var(--fs-xs); font-weight: 700;
+}
+.adminbar__badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 2px 10px; border-radius: var(--r-pill);
+  background: #fff; color: var(--admin); letter-spacing: 0.1em; font-weight: 800;
+}
+.adminbar__icon { display: inline-grid; }
+.adminbar__icon svg { width: 14px; height: 14px; }
+.adminbar__text { flex: 1; min-width: 0; }
+.adminbar__back {
+  position: relative; min-height: 32px; padding: 0 var(--sp-3);
+  border-radius: var(--r-pill); background: rgb(255 255 255 / 0.16); color: #fff; font-weight: 800; white-space: nowrap;
+}
+.adminbar__back::after { content: ''; position: absolute; inset: -8px -4px; }
+.adminbar__back:hover { background: rgb(255 255 255 / 0.26); }
+.app--admin .topbar { background: var(--admin); }
+.app--admin .snav { background: var(--admin); }
+.app--admin .tab[aria-current='page'] { color: var(--admin); }
+.app--admin .tab[aria-current='page'] .tab__icon { background: var(--admin-soft); color: var(--admin-2); }
+.app--admin .snav__item[aria-current='page'] .snav__icon { background: #fff; color: var(--admin); }
+@media (max-width: 599px) {
+  .adminbar__text { display: none; }
+  .adminbar { justify-content: space-between; }
+}
+@media (min-width: 600px) {
+  .app--admin.app--nav {
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas: "env env" "adm adm" "nav top" "nav main";
+    background: linear-gradient(90deg, var(--admin) var(--nav-w), transparent var(--nav-w)), var(--grad-sea);
+    background-color: var(--bg);
+  }
+  .app--admin.app--nav > .adminbar { grid-area: adm; }
+}

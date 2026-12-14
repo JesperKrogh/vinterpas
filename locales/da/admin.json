@@ -6,7 +6,7 @@
     "expired": "Udløbet"
   },
   "menu": {
-    "lead": "Her styrer du piloten og turene.",
+    "lead": "Her styrer du piloten og turene. Du er i adminvisning; \"Tilbage til appen\" viser appen, som en almindelig bruger ser den.",
     "pilot": {
       "title": "Pilotstatus",
       "text": "Aktivering, enheder, push, fejl og feedback"
@@ -18,6 +18,10 @@
     "invites": {
       "title": "Invitationer",
       "text": "Indsæt eller upload e-mailadresser og send"
+    },
+    "time": {
+      "title": "Tid og jobs",
+      "text": "Skift den falske tid og kør ugelukning og påmindelser nu"
     }
   },
   "timebar": {
@@ -147,5 +151,15 @@
     "texts_text": "En lille tekst pr. uge, fx ugens knob. Udfyld begge sprog.",
     "text_da": "Tekst (dansk)",
     "text_en": "Tekst (engelsk)"
+  },
+  "mode": {
+    "label": "Adminvisning",
+    "badge": "ADMIN",
+    "text": "Du er i adminvisning"
+  },
+  "time": {
+    "lead": "Tidsmaskine og kørsel af ugejobs, kun i lokal og test.",
+    "affects_user_mode": "Den falske tid gælder også, når du er tilbage i appen: alle data og skærme regner med den.",
+    "prod_only": "Tid og jobs findes kun i lokal og test."
   }
 }

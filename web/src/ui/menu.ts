@@ -6,6 +6,8 @@ import { h, icon } from '../dom'
 import { onLocaleChange, t } from '../i18n'
 import { logout } from '../api'
 import { getMe, isLocalOrTest } from '../state'
+import { isAdminMode, setAdminMode } from '../adminMode'
+import { navigate } from '../router'
 import type { IconName } from './icons'
 import { langSwitch } from './langswitch'
 import { openSheet } from './sheet'
@@ -16,9 +18,35 @@ function isStandalone(): boolean {
   return window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone === true
 }
 
+/** Leave admin mode and go to the app as an ordinary user. */
+export function leaveAdminMode(): void {
+  setAdminMode(false)
+  navigate('/')
+}
+
+/** Enter admin mode (admins only; the menu only offers it to them). */
+export function enterAdminMode(): void {
+  setAdminMode(true)
+  navigate('/admin')
+}
+
+/** The items under "Mere" in admin mode: the rest of the admin frame, never user items. */
+function adminMenuItems(): Item[] {
+  const me = getMe()
+  const items: Item[] = []
+  if (isLocalOrTest(me)) {
+    items.push({ path: '/dev/login', icon: 'key', label: 'common.nav.dev_login' })
+    items.push({ path: '/dev/ui', icon: 'palette', label: 'common.nav.dev_ui' })
+  }
+  items.push({ icon: 'chevronLeft', label: 'common.nav.back_to_app', onClick: leaveAdminMode })
+  items.push({ icon: 'logOut', label: 'common.action.logout', onClick: () => { void logout() } })
+  return items
+}
+
 export function menuItems(): Item[] {
   const me = getMe()
   const p = me.principal
+  if (p.is_admin && isAdminMode()) return adminMenuItems()
   const adultish = p.kind === 'guardian' || p.kind === 'youth'
   const items: Item[] = []
   if (p.kind === 'guardian' && me.family) items.push({ path: '/familie', icon: 'users', label: 'common.nav.family' })
@@ -27,12 +55,14 @@ export function menuItems(): Item[] {
   if (!isStandalone() && p.kind !== 'anon') items.push({ path: '/installer', icon: 'smartphone', label: 'common.nav.install' })
   if (adultish && me.tour?.features?.feedback) items.push({ path: '/feedback', icon: 'messageCircle', label: 'common.nav.feedback' })
   if (adultish) items.push({ path: '/fejl', icon: 'bug', label: 'common.nav.bug' })
-  if (p.is_admin) items.push({ path: '/admin', icon: 'shield', label: 'common.nav.admin' })
-  if (isLocalOrTest(me)) {
+  // Dev tools are an admin-mode thing; only a non-admin on a local open dev-login still gets the shortcut.
+  if (isLocalOrTest(me) && !p.is_admin) {
     items.push({ path: '/dev/login', icon: 'key', label: 'common.nav.dev_login' })
     items.push({ path: '/dev/ui', icon: 'palette', label: 'common.nav.dev_ui' })
   }
   if (p.kind !== 'anon' && p.kind !== 'child') items.push({ icon: 'logOut', label: 'common.action.logout', onClick: () => { void logout() } })
+  // The one trace of admin mode in user mode: last item of the menu.
+  if (p.is_admin) items.push({ icon: 'shield', label: 'common.nav.switch_to_admin', onClick: enterAdminMode })
   return items
 }
 
