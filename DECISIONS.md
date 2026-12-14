@@ -99,7 +99,7 @@ Spec 4.8 og afsnit 8 nævner PDF-kort og forhåndscache af øvelser. `content/pa
 **Alternativer:** `AUTH_MODE=dev` på test (alle kan blive admin, afvist). Basic auth i Caddy (endnu en hemmelighed at dele, og skjuler ikke `/dev` for indloggede ikke-admins).
 
 ## ADR-016 – Sent synkroniserede offline-pas (14.12.2026)
-**Beslutning:** Appen sender `logged_on` (appens "i dag", da pas blev gemt) med hvert pas. Serveren måler R1 (højst 7 dage tilbage, ikke i fremtiden, backfill) og T1 (havneophold) fra `logged_on`, hvis den ligger højst 14 dage tilbage og ikke i fremtiden; ellers fra i dag. Ugelukningen genberegner en afsluttet tur i 15 dage (før 8).
+**Beslutning:** Appen sender `logged_on` (appens "i dag", da pas blev gemt) med hvert pas. Serveren måler R1 (højst 7 dage tilbage, ikke i fremtiden, backfill) og T1 (havneophold) fra `logged_on`, hvis den ligger højst 14 dage tilbage og ikke i fremtiden; ellers fra i dag. Ugelukningen genberegner en afsluttet tur i 15 dage (før 8). Backfill-vinduet (`backfill_until`) måles altid fra serverens dag, så `logged_on` kun kan redde ægte offline-pas, ikke åbne for backfill.
 **Begrundelse:** En familie, der er offline i juleferien, skal ikke miste pas, de loggede til tiden. 14 dage dækker en ferie uden at åbne for pas logget måneder tilbage.
 **Alternativer:** Afvis efter 7 dage (det gamle, mister ægte pas). Stol på klientens tidsstempel uden loft (åbner for vilkårlig tilbagedatering). Vi stoler på klienten i 14 dage, fordi appen kun måler, *om* man trænede, og ingen vinder noget.
 

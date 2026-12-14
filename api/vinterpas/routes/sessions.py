@@ -208,7 +208,7 @@ def log_session():
             raise ApiError(409, "harbour_stay")  # T1: logging is off between tours, also for back-dated days
         earliest = (
             tour["start_date"]
-            if tour["backfill_until"] and ref <= tour["backfill_until"]
+            if tour["backfill_until"] and today <= tour["backfill_until"]  # server's today: logged_on can't widen it
             else ref - timedelta(days=MAX_DAYS_BACK)
         )
         if day < earliest:
