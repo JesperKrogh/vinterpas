@@ -18,7 +18,9 @@
     "failed": "Couldn’t log in. Is the test data loaded (make seed)?",
     "current": "You are logged in as {name}",
     "disabled_title": "Dev login is turned off",
-    "disabled_text": "AUTH_MODE isn’t \"dev\", so you log in through the main site."
+    "disabled_text": "AUTH_MODE isn’t \"dev\", so you log in through the main site.",
+    "admin_title": "Dev login needs an admin",
+    "admin_text": "On the test site only an admin can switch to a test persona. Log in with an admin account from the main site first."
   },
   "kind": {
     "guardian": "Parent",

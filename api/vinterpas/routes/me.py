@@ -76,6 +76,7 @@ def me():
             "env": {
                 "app_env": s.app_env,
                 "auth_mode": s.auth_mode,
+                "dev_login": s.dev_login_mode,
                 "fake_now": clock.fake_now_iso(),
                 "now": clock.now().isoformat(),
                 "today": today,

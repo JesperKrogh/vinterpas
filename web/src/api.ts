@@ -46,6 +46,8 @@ export interface Tour {
 export interface Env {
   app_env: 'local' | 'test' | 'prod' | string
   auth_mode: 'dev' | 'cookie' | string
+  /** open: anyone (AUTH_MODE=dev); admin: test site, admins only; off: no /dev routes. */
+  dev_login?: 'open' | 'admin' | 'off'
   fake_now: string | null
   now: string
   today: string

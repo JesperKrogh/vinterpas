@@ -1,6 +1,6 @@
 # Test
 
-> Version 1 · 13.12.2026 · Spec afsnit 12 (acceptkriterier) og 15 (lokal test og testmiljø).
+> Version 2 · 14.12.2026 · Spec afsnit 12 (acceptkriterier) og 15 (lokal test og testmiljø).
 
 ## Strategi
 
@@ -106,3 +106,20 @@ Brug admin-tidsbjælken til tidsspring.
 **Go/no-go onsdag 16.12 kl. 12:00:** Alle punkter er grønne undtagen push på iOS. Fejler kun iOS-push, går piloten i luften med mandagsmailen, og push slås til senest 21.12 (ADR-010).
 
 Ved testen: skriv enhed, OS-version og browser ved hver fejl, og brug appens fejlknap (den gemmer app-version, browser, OS, standalone og sidste skærm).
+
+## CI (GitHub Actions)
+
+Workflow: `.github/workflows/ci.yml`, ved push og pull request til `main`. Alt kører med de samme Docker- og make-kommandoer som lokalt (`cp .env.example .env` først; standardværdierne virker uændret).
+
+| Job | Hvad |
+|---|---|
+| `docs` | `make docs-check`: markdownlint (`.markdownlint.jsonc`, støjende stilregler er slået fra med vilje) og tjek af døde lokale links (lychee, `--offline`, inkl. overskriftsankre). På pull requests: `::warning::` hvis `api/migrations/` er ændret uden `docs/data-model.md` |
+| `test` | Bygger compose-imaget, `up -d --wait`, `make migrate seed`, `make check` (ruff, tsc, i18n, `openapi-check`, `rule-ids`), `make test-unit` og `make test-e2e`. Ved fejl: logs og Playwright-resultater som artefakt |
+
+Kontrollerne fra spec 16.3, der kan køres lokalt:
+
+- `make openapi-check`: `openapi.yaml` og Flask-rutetabellen har præcis de samme metode+sti-par (Flask-parametre som `<uuid:id>` normaliseres til `{id}`; `static` ignoreres). Kræver at stakken kører. Nye ruter skal altså tilføjes i `openapi.yaml` (og `docs/api.md`) i samme ændring.
+- `make rule-ids`: hvert regel-id (T1-T4, R1-R6 inkl. R2a, S0-S7), der er en overskrift i `docs/scoring.md`, skal stå i mindst én test under `api/tests` (testnavn, docstring eller kommentar, fx `test_R2a_...`).
+- `make docs-check`: som jobbet `docs`.
+
+PR-skabelonen (`.github/pull_request_template.md`) har afkrydsningen "Dokumentation opdateret (eller ikke relevant, fordi …)".

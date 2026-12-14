@@ -8,6 +8,8 @@ so a user with a live main-site session comes straight back without typing anyth
 Dev mode (local/test only): ``/dev/login-as`` logs in as a seed persona with a real session or, for
 a child, a real paired device, so the production code path is what gets tested (spec 15). The
 blueprint is only registered when dev login is enabled; in production the route does not exist.
+On the test site with real login (``DEV_LOGIN_BEHIND_ADMIN=true``) every /dev route first requires a
+session with a fresh admin role (spec 15: "Ja, bag admin-login").
 """
 
 from __future__ import annotations
@@ -92,6 +94,15 @@ def logout():
 
 
 # ── Dev login ────────────────────────────────────────────────────────────────
+
+
+@dev_bp.before_request
+def _dev_guard():
+    s = current_app.config["SETTINGS"]
+    if s.dev_login_mode == "admin":
+        _limit_login()
+        if not auth.current().is_admin:
+            raise ApiError(403, "admin_required")
 
 
 @dev_bp.get("/dev/login-as")

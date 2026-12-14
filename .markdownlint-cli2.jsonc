@@ -1,0 +1,5 @@
+{
+  "config": { "extends": ".markdownlint.jsonc" },
+  "globs": ["*.md", "docs/**/*.md"],
+  "ignores": ["node_modules/**", "docs/research/**", "KØS*", "CLAUDE.md"]
+}

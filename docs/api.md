@@ -1,6 +1,6 @@
 # API reference
 
-> Version 1 · 2026-12-13 · Written from the route modules in `api/vinterpas/routes/` and `auth.py`. There is no `openapi.yaml` yet (spec 16.1 asks for one); when the code and this file disagree, the code wins and this file is the bug.
+> Version 1 · 2026-12-13 · Written from the route modules in `api/vinterpas/routes/` and `auth.py`. The machine-readable twin is [`openapi.yaml`](../openapi.yaml) (OpenAPI 3.1, `x-roles` per operation, `x-dev-only` on the dev routes); `make openapi-check` and CI fail when its routes differ from the Flask routes, so change both files with every route. When the code and this file disagree, the code wins and this file is the bug.
 
 Base URL: the same origin as the web app (`PUBLIC_BASE_URL`). nginx (and Vite locally) proxies `/api/*`, `/auth/*` and `/dev/login-as` to the Flask app on port 5001. The API serves JSON except where noted.
 
@@ -90,7 +90,7 @@ All cookies are `HttpOnly`, `SameSite=Lax` and `Secure` (except on plain-http lo
 
 | Method and path | Roles | Description |
 |---|---|---|
-| `POST /api/sessions` | member | Log a session, idempotent on `id`. Body: `id` (client UUID), `performed_on`, `kind` (`A`,`B`,`long`,`micro`,`bonus`), `long_base?` (`A`/`B`, only with `long`), `fun?` (1-3), `participant_ids` (1-20 ids from the family). Rules: not in the future; at most 7 days back (or back to the tour start while `today <= backfill_until`); inside a tour (T1); a child or youth must be among `participant_ids` (R2b); family must be `active`; an invite-only tour needs enrolment. `201 {session, celebration:{goal_reached, new_badges}}`; a repeated `id` answers `200` with the stored session and `duplicate: true`; another family's `id` is `409 id_conflict` |
+| `POST /api/sessions` | member | Log a session, idempotent on `id`. Body: `id` (client UUID), `performed_on`, `kind` (`A`,`B`,`long`,`micro`,`bonus`), `long_base?` (`A`/`B`, only with `long`), `fun?` (1-3), `participant_ids` (1-20 ids from the family), `logged_on?` (the app's today when it was saved offline; ADR-016). Rules are measured from `logged_on` if it is at most 14 days ago, else from today: not in the future; at most 7 days back (or back to the tour start while `today <= backfill_until`); inside a tour (T1); a child or youth must be among `participant_ids` (R2b); family must be `active`; an invite-only tour needs enrolment. `201 {session, celebration:{goal_reached, new_badges}}`; a repeated `id` answers `200` with the stored session and `duplicate: true`; another family's `id` is `409 id_conflict` |
 | `GET /api/sessions?week_seq=N` | member | The sessions of one measuring week (default: the current), newest first. A guardian sees the whole family, a child or youth only the sessions they were in. Each carries `can_undo` |
 | `DELETE /api/sessions/<sid>` | member | Undo (soft delete). A guardian within 7 days, the person who logged it within 24 hours (ADR-009). Undoing twice is fine. A closed week is recalculated at the next week close |
 

@@ -80,5 +80,6 @@
   "tour_key_taken": "There is already a tour with that key.",
   "tour_overlap": "The tour overlaps another tour.",
   "weeks_closed": "The weeks have already been closed, so the dates cannot be changed.",
-  "invalid_week": "Please check the week number."
+  "invalid_week": "Please check the week number.",
+  "admin_required": "You need to be logged in as an admin."
 }

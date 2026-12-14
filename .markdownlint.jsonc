@@ -1,0 +1,20 @@
+// Minimal markdownlint config (CI job "docs"). Style rules that the existing, hand-written docs
+// break everywhere are switched off on purpose; structural rules stay on.
+{
+  "default": true,
+  "MD012": false,  // multiple blank lines
+  "MD013": false,  // line length: paragraphs are one line each
+  "MD024": false,  // duplicate headings (same sub-headings under different sections)
+  "MD025": false,  // several top-level headings
+  "MD033": false,  // inline HTML
+  "MD022": false,  // blank lines around headings
+  "MD031": false,  // blank lines around fences
+  "MD032": false,  // blank lines around lists
+  "MD034": false,  // bare URLs
+  "MD036": false,  // bold text used as a heading
+  "MD041": false,  // first line need not be a heading (version blockquote)
+  "MD040": false,  // fence language
+  "MD056": false,  // table column count (build-contract has unescaped pipes in code cells)
+  "MD058": false,  // blank lines around tables
+  "MD060": false   // table column style
+}

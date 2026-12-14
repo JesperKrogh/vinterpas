@@ -80,5 +80,6 @@
   "tour_key_taken": "Der er allerede en tur med den nøgle.",
   "tour_overlap": "Turen overlapper en anden tur.",
   "weeks_closed": "Ugerne er allerede afsluttet, så datoerne kan ikke ændres.",
-  "invalid_week": "Tjek ugenummeret."
+  "invalid_week": "Tjek ugenummeret.",
+  "admin_required": "Det kræver, at du er logget ind som admin."
 }

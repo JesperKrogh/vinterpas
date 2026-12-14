@@ -1,0 +1,1565 @@
+openapi: 3.1.0
+info:
+  title: KØS Vinterpas API
+  version: "1.0"
+  description: |
+    Machine-readable twin of docs/api.md. Every route the Flask app registers is listed here;
+    `make openapi-check` fails when the two disagree (routes and methods, not schemas).
+    Schemas are kept at key-field level on purpose; the code is the source of truth for details.
+    Extensions: `x-roles` (who may call it: public, any, guardian, child, youth, admin; "any" =
+    any logged-in kind), `x-needs-family` (409 needs_onboarding without a family),
+    `x-dev-only` (registered only when AUTH_MODE=dev and APP_ENV is local or test).
+servers:
+  - url: /
+    description: Same origin as the web app (PUBLIC_BASE_URL)
+security:
+  - sessionCookie: []
+  - deviceCookie: []
+paths:
+  /api/health:
+    get:
+      operationId: getApiHealth
+      summary: "Health check used by Docker; 503 when the database does not answer"
+      x-roles: [public]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, db, version]
+                properties:
+                    ok: {type: boolean}
+                    db: {type: boolean}
+                    version: {type: string}
+        default: {$ref: '#/components/responses/Error'}
+  /auth/login:
+    get:
+      operationId: getAuthLogin
+      summary: "Start login: redirect to the main site (cookie mode) or /dev/login (dev mode)"
+      x-roles: [public]
+      parameters:
+        - {name: next, in: query, schema: {type: string}}
+        - {name: pwa, in: query, schema: {type: string}}
+      responses:
+        '302': {description: Redirect}
+        default: {$ref: '#/components/responses/Error'}
+  /auth/callback:
+    get:
+      operationId: getAuthCallback
+      summary: "Return point from the main site; creates vp_session and redirects"
+      x-roles: [public]
+      parameters:
+        - {name: next, in: query, schema: {type: string}}
+      responses:
+        '302': {description: Redirect}
+        default: {$ref: '#/components/responses/Error'}
+  /auth/logout:
+    post:
+      operationId: postAuthLogout
+      summary: "Delete the session, clear vp_session and vp_device"
+      x-roles: [any]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, redirect]
+                properties:
+                    ok: {type: boolean}
+                    redirect: {type: string}
+        default: {$ref: '#/components/responses/Error'}
+  /api/me:
+    get:
+      operationId: getApiMe
+      summary: "Bootstrap: principal, locale, env, mode, tour, family"
+      x-roles: [public]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [principal, locale, env, mode, tour, harbour_stay, needs_onboarding, family, login_url, version]
+                properties:
+                    principal: {type: object}
+                    locale: {type: string}
+                    env: {type: object}
+                    mode: {type: string}
+                    tour: {type: object}
+                    harbour_stay: {type: object}
+                    needs_onboarding: {type: boolean}
+                    family: {type: object}
+                    login_url: {type: string}
+                    version: {type: string}
+        default: {$ref: '#/components/responses/Error'}
+  /api/locale:
+    post:
+      operationId: postApiLocale
+      summary: "Set the language (cookie, and the family for a logged-in adult)"
+      x-roles: [public]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [locale]
+              properties:
+                  locale: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, locale]
+                properties:
+                    ok: {type: boolean}
+                    locale: {type: string}
+        default: {$ref: '#/components/responses/Error'}
+  /api/content:
+    get:
+      operationId: getApiContent
+      summary: "The exercises (content/pas.json); ETag, cacheable"
+      x-roles: [public]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+        default: {$ref: '#/components/responses/Error'}
+  /api/invite/{token}:
+    parameters:
+      - {name: token, in: path, required: true, schema: {type: string}}
+    get:
+      operationId: getApiInviteToken
+      summary: "Is an invitation link still valid? (rate limited)"
+      x-roles: [public]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [valid, email_hint, coparent]
+                properties:
+                    valid: {type: boolean}
+                    email_hint: {type: string}
+                    coparent: {type: boolean}
+        default: {$ref: '#/components/responses/Error'}
+  /api/email/unsubscribe:
+    get:
+      operationId: getApiEmailUnsubscribe
+      summary: "One-click unsubscribe from the Monday e-mail; returns an HTML page"
+      x-roles: [public]
+      parameters:
+        - {name: t, in: query, schema: {type: string}}
+      responses:
+        '200': {description: A small HTML page, content: {text/html: {schema: {type: string}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        default: {$ref: '#/components/responses/Error'}
+  /dev/login-as:
+    get:
+      operationId: getDevLoginAs
+      summary: "List the dev personas"
+      x-roles: [public]
+      x-dev-only: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [personas]
+                properties:
+                    personas: {type: array, items: {type: object}}
+        default: {$ref: '#/components/responses/Error'}
+    post:
+      operationId: postDevLoginAs
+      summary: "Log in as a seed persona without SSO (child personas get a real paired device)"
+      x-roles: [public]
+      x-dev-only: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [persona]
+              properties:
+                  persona: {type: string}
+                  next: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, kind, redirect]
+                properties:
+                    ok: {type: boolean}
+                    kind: {type: string}
+                    redirect: {type: string}
+        default: {$ref: '#/components/responses/Error'}
+  /api/onboarding:
+    get:
+      operationId: getApiOnboarding
+      summary: "Privacy-text version, matching invitation and the tour to join"
+      x-roles: [guardian]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [privacy_version, invitation, tour]
+                properties:
+                    privacy_version: {type: string}
+                    invitation: {type: object}
+                    tour: {type: object}
+        default: {$ref: '#/components/responses/Error'}
+    post:
+      operationId: postApiOnboarding
+      summary: "Create the family (or join one via a co-parent invitation)"
+      x-roles: [guardian]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [privacy_version]
+              properties:
+                  privacy_version: {type: string}
+                  display_name: {type: string}
+                  pledge: {type: boolean}
+                  anchor1_dow: {type: integer}
+                  anchor1_text: {type: string}
+                  anchor2_dow: {type: integer}
+                  anchor2_text: {type: string}
+                  avatar_key: {type: string}
+                  invite_token: {type: string}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [family, participant]
+                properties:
+                    family: {type: object}
+                    participant: {type: object}
+        default: {$ref: '#/components/responses/Error'}
+  /api/onboarding/invite:
+    post:
+      operationId: postApiOnboardingInvite
+      summary: "Preview what an invitation link leads to, before anything is saved"
+      x-roles: [guardian]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [invite_token]
+              properties:
+                  invite_token: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [coparent, family_name, inviter]
+                properties:
+                    coparent: {type: boolean}
+                    family_name: {type: string}
+                    inviter: {type: string}
+        default: {$ref: '#/components/responses/Error'}
+  /api/child/pair:
+    post:
+      operationId: postApiChildPair
+      summary: "Exchange a pairing QR token or 6-digit code for a vp_device cookie"
+      x-roles: [public, child]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                  token: {type: string}
+                  code: {type: string}
+                  label: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [participant]
+                properties:
+                    participant: {type: object}
+        default: {$ref: '#/components/responses/Error'}
+  /api/home:
+    get:
+      operationId: getApiHome
+      summary: "Home payload built for the viewer (own week, buoys, streak, joker, crew)"
+      x-roles: [guardian, child, youth]
+      x-needs-family: true
+      parameters:
+        - {name: locale, in: query, schema: {type: string}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+        default: {$ref: '#/components/responses/Error'}
+  /api/chart:
+    get:
+      operationId: getApiChart
+      summary: "The sea chart: route, ports, club distance, stage, crew standings"
+      x-roles: [any]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [route, ports, crews]
+                properties:
+                    route: {type: object}
+                    ports: {type: array, items: {type: object}}
+                    crews: {type: array, items: {type: object}}
+        default: {$ref: '#/components/responses/Error'}
+  /api/badges:
+    get:
+      operationId: getApiBadges
+      summary: "Earned badges and the number still locked"
+      x-roles: [guardian, child, youth]
+      x-needs-family: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [badges, locked]
+                properties:
+                    badges: {type: array, items: {type: object}}
+                    locked: {type: integer}
+        default: {$ref: '#/components/responses/Error'}
+  /api/badges/seen:
+    post:
+      operationId: postApiBadgesSeen
+      summary: "Mark the viewer's unseen badges as seen"
+      x-roles: [guardian, child, youth]
+      x-needs-family: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                  keys: {type: array, items: {type: string}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, marked]
+                properties:
+                    ok: {type: boolean}
+                    marked: {type: integer}
+        default: {$ref: '#/components/responses/Error'}
+  /api/sessions:
+    post:
+      operationId: postApiSessions
+      summary: "Log a session; idempotent upsert on the client UUID"
+      x-roles: [guardian, child, youth]
+      x-needs-family: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, performed_on, kind, participant_ids]
+              properties:
+                  id: {type: string}
+                  performed_on: {type: string}
+                  kind: {type: string}
+                  long_base: {type: string}
+                  fun: {type: integer}
+                  participant_ids: {type: array, items: {type: string}}
+                  logged_on: {type: string, format: date, description: "App today when saved offline (ADR-016)"}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [session, celebration, duplicate]
+                properties:
+                    session: {type: object}
+                    celebration: {type: object}
+                    duplicate: {type: boolean}
+        '200': {description: Repeated id; returns the stored session with duplicate true}
+        default: {$ref: '#/components/responses/Error'}
+    get:
+      operationId: getApiSessions
+      summary: "Sessions of one measuring week, newest first"
+      x-roles: [guardian, child, youth]
+      x-needs-family: true
+      parameters:
+        - {name: week_seq, in: query, schema: {type: integer}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sessions]
+                properties:
+                    sessions: {type: array, items: {type: object}}
+        default: {$ref: '#/components/responses/Error'}
+  /api/sessions/{sid}:
+    parameters:
+      - {name: sid, in: path, required: true, schema: {type: string, format: uuid}}
+    delete:
+      operationId: deleteApiSessionsSid
+      summary: "Undo (soft delete) a session"
+      x-roles: [guardian, child, youth]
+      x-needs-family: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                    ok: {type: boolean}
+        default: {$ref: '#/components/responses/Error'}
+  /api/feedback/fun:
+    post:
+      operationId: postApiFeedbackFun
+      summary: "Replace the one-tap 'how was it' answer on a session"
+      x-roles: [guardian, child, youth]
+      x-needs-family: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [session_id, fun]
+              properties:
+                  session_id: {type: string}
+                  fun: {type: integer}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                    ok: {type: boolean}
+        default: {$ref: '#/components/responses/Error'}
+  /api/feedback/prompts:
+    get:
+      operationId: getApiFeedbackPrompts
+      summary: "Which pilot feedback prompts are due now"
+      x-roles: [guardian, youth]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [weekly_due, final_due, choices, questions]
+                properties:
+                    weekly_due: {type: boolean}
+                    final_due: {type: boolean}
+                    choices: {type: array, items: {type: string}}
+                    questions: {type: array, items: {type: object}}
+        default: {$ref: '#/components/responses/Error'}
+  /api/feedback:
+    post:
+      operationId: postApiFeedback
+      summary: "Send weekly, bug or final pilot feedback"
+      x-roles: [guardian, youth]
+      x-needs-family: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind]
+              properties:
+                  kind: {type: string}
+                  choice: {type: string}
+                  scores: {type: object}
+                  free_text: {type: string}
+                  tech_context: {type: object}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, id, kind]
+                properties:
+                    ok: {type: boolean}
+                    id: {type: string}
+                    kind: {type: string}
+        default: {$ref: '#/components/responses/Error'}
+  /api/push/key:
+    get:
+      operationId: getApiPushKey
+      summary: "VAPID public key and whether push is enabled"
+      x-roles: [guardian, child, youth]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enabled, public_key]
+                properties:
+                    enabled: {type: boolean}
+                    public_key: {type: string}
+        default: {$ref: '#/components/responses/Error'}
+  /api/push/subscription:
+    post:
+      operationId: postApiPushSubscription
+      summary: "Store or move a push subscription"
+      x-roles: [guardian, child, youth]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [subscription]
+              properties:
+                  subscription: {type: object}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                    ok: {type: boolean}
+        default: {$ref: '#/components/responses/Error'}
+    delete:
+      operationId: deleteApiPushSubscription
+      summary: "Remove one (or all) of the caller's push subscriptions"
+      x-roles: [guardian, child, youth]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                  endpoint: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, removed]
+                properties:
+                    ok: {type: boolean}
+                    removed: {type: integer}
+        default: {$ref: '#/components/responses/Error'}
+  /api/family:
+    get:
+      operationId: getApiFamily
+      summary: "The family: settings, guardians, participants with devices"
+      x-roles: [guardian]
+      x-needs-family: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [family, guardians, participants]
+                properties:
+                    family: {type: object}
+                    guardians: {type: array, items: {type: object}}
+                    participants: {type: array, items: {type: object}}
+        default: {$ref: '#/components/responses/Error'}
+    patch:
+      operationId: patchApiFamily
+      summary: "Edit family settings (name, locale, anchors, reminders)"
+      x-roles: [guardian]
+      x-needs-family: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                  display_name: {type: string}
+                  locale: {type: string}
+                  anchor1_dow: {type: integer}
+                  anchor1_text: {type: string}
+                  anchor2_dow: {type: integer}
+                  anchor2_text: {type: string}
+                  reminders_enabled: {type: boolean}
+                  weekly_email_enabled: {type: boolean}
+                  reminder_time_weekday: {type: string}
+                  reminder_time_weekend: {type: string}
+                  pledge: {type: boolean}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [family]
+                properties:
+                    family: {type: object}
+        default: {$ref: '#/components/responses/Error'}
+    delete:
+      operationId: deleteApiFamily
+      summary: "Hard delete the family with cascade; needs the family name as confirmation"
+      x-roles: [guardian]
+      x-needs-family: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirm_name]
+              properties:
+                  confirm_name: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                    ok: {type: boolean}
+        default: {$ref: '#/components/responses/Error'}
+  /api/family/status:
+    post:
+      operationId: postApiFamilyStatus
+      summary: "Set the family active, paused or left"
+      x-roles: [guardian]
+      x-needs-family: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                  status: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [family]
+                properties:
+                    family: {type: object}
+        default: {$ref: '#/components/responses/Error'}
+  /api/family/participants:
+    post:
+      operationId: postApiFamilyParticipants
+      summary: "Add a sailor (child account with consent), adult or guest"
+      x-roles: [guardian]
+      x-needs-family: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, nickname, avatar_key]
+              properties:
+                  kind: {type: string}
+                  nickname: {type: string}
+                  avatar_key: {type: string}
+                  consent: {type: boolean}
+                  birth_year: {type: integer}
+                  birth_month: {type: integer}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [participant]
+                properties:
+                    participant: {type: object}
+        default: {$ref: '#/components/responses/Error'}
+  /api/family/participants/{pid}:
+    parameters:
+      - {name: pid, in: path, required: true, schema: {type: string, format: uuid}}
+    patch:
+      operationId: patchApiFamilyParticipantsPid
+      summary: "Edit a participant"
+      x-roles: [guardian]
+      x-needs-family: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                  nickname: {type: string}
+                  avatar_key: {type: string}
+                  birth_year: {type: integer}
+                  birth_month: {type: integer}
+                  crew_id: {type: string}
+                  status: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [participant]
+                properties:
+                    participant: {type: object}
+        default: {$ref: '#/components/responses/Error'}
+    delete:
+      operationId: deleteApiFamilyParticipantsPid
+      summary: "Remove a participant (row kept as status left, devices revoked)"
+      x-roles: [guardian]
+      x-needs-family: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                    ok: {type: boolean}
+        default: {$ref: '#/components/responses/Error'}
+  /api/family/guardians/{gid}:
+    parameters:
+      - {name: gid, in: path, required: true, schema: {type: string, format: uuid}}
+    delete:
+      operationId: deleteApiFamilyGuardiansGid
+      summary: "Remove a secondary guardian, or leave as one"
+      x-roles: [guardian]
+      x-needs-family: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                    ok: {type: boolean}
+        default: {$ref: '#/components/responses/Error'}
+  /api/family/coparent-invite:
+    post:
+      operationId: postApiFamilyCoparentInvite
+      summary: "E-mail an invitation to the other parent (5 per day)"
+      x-roles: [guardian]
+      x-needs-family: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                  email: {type: string}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, mail_sent]
+                properties:
+                    ok: {type: boolean}
+                    mail_sent: {type: boolean}
+        default: {$ref: '#/components/responses/Error'}
+  /api/family/participants/{pid}/pairing-code:
+    parameters:
+      - {name: pid, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      operationId: postApiFamilyParticipantsPidPairingCode
+      summary: "Create a 6-digit code and QR for pairing a child's device (10 minutes)"
+      x-roles: [guardian]
+      x-needs-family: true
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code, qr_svg, url, expires_at]
+                properties:
+                    code: {type: string}
+                    qr_svg: {type: string}
+                    url: {type: string}
+                    expires_at: {type: string}
+        default: {$ref: '#/components/responses/Error'}
+  /api/devices/{did}:
+    parameters:
+      - {name: did, in: path, required: true, schema: {type: string, format: uuid}}
+    patch:
+      operationId: patchApiDevicesDid
+      summary: "Allow or forbid push on a child's device, or rename it"
+      x-roles: [guardian]
+      x-needs-family: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                  push_allowed: {type: boolean}
+                  label: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [device]
+                properties:
+                    device: {type: object}
+        default: {$ref: '#/components/responses/Error'}
+    delete:
+      operationId: deleteApiDevicesDid
+      summary: "Revoke a child's device (next request answers 401 device_revoked)"
+      x-roles: [guardian]
+      x-needs-family: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                    ok: {type: boolean}
+        default: {$ref: '#/components/responses/Error'}
+  /api/family/export:
+    get:
+      operationId: getApiFamilyExport
+      summary: "Download everything held about the family (JSON or CSV attachment)"
+      x-roles: [guardian]
+      x-needs-family: true
+      parameters:
+        - {name: format, in: query, schema: {type: string}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json: {schema: {type: object}}
+            text/csv: {schema: {type: string}}
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/tours:
+    get:
+      operationId: getApiAdminTours
+      summary: "All tours with counts"
+      x-roles: [admin]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tours]
+                properties:
+                    tours: {type: array, items: {type: object}}
+        default: {$ref: '#/components/responses/Error'}
+    post:
+      operationId: postApiAdminTours
+      summary: "Create a tour and generate its measuring weeks (T2)"
+      x-roles: [admin]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [key, name_da, name_en, start_date, end_date, joker_policy, route_total_nm]
+              properties:
+                  key: {type: string}
+                  name_da: {type: string}
+                  name_en: {type: string}
+                  start_date: {type: string}
+                  end_date: {type: string}
+                  joker_policy: {type: string}
+                  route_total_nm: {type: number}
+                  is_pilot: {type: boolean}
+                  invite_only: {type: boolean}
+                  features: {type: object}
+                  crew_competition_from_week: {type: integer}
+                  restart_week_seqs: {type: array, items: {type: integer}}
+                  participation_target: {type: number}
+                  min_crew_sailors: {type: integer}
+                  backfill_until: {type: string}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tour, weeks]
+                properties:
+                    tour: {type: object}
+                    weeks: {type: array, items: {type: object}}
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/tours/{tid}:
+    parameters:
+      - {name: tid, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      operationId: getApiAdminToursTid
+      summary: "One tour with weeks, ports, crews and week texts"
+      x-roles: [admin]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tour, weeks, ports, crews]
+                properties:
+                    tour: {type: object}
+                    weeks: {type: array, items: {type: object}}
+                    ports: {type: array, items: {type: object}}
+                    crews: {type: array, items: {type: object}}
+        default: {$ref: '#/components/responses/Error'}
+    patch:
+      operationId: patchApiAdminToursTid
+      summary: "Edit a tour (dates regenerate weeks until a week is closed)"
+      x-roles: [admin]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                  name_da: {type: string}
+                  name_en: {type: string}
+                  start_date: {type: string}
+                  end_date: {type: string}
+                  joker_policy: {type: string}
+                  route_total_nm: {type: number}
+                  is_pilot: {type: boolean}
+                  invite_only: {type: boolean}
+                  features: {type: object}
+                  crew_competition_from_week: {type: integer}
+                  restart_week_seqs: {type: array, items: {type: integer}}
+                  participation_target: {type: number}
+                  min_crew_sailors: {type: integer}
+                  backfill_until: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tour]
+                properties:
+                    tour: {type: object}
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/tours/{tid}/weeks/regenerate:
+    parameters:
+      - {name: tid, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      operationId: postApiAdminToursTidWeeksRegenerate
+      summary: "Rebuild tour_week from the dates"
+      x-roles: [admin]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [weeks]
+                properties:
+                    weeks: {type: array, items: {type: object}}
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/tours/{tid}/week-texts:
+    parameters:
+      - {name: tid, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      operationId: getApiAdminToursTidWeekTexts
+      summary: "Knot of the week texts per week"
+      x-roles: [admin]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [texts]
+                properties:
+                    texts: {type: array, items: {type: object}}
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/tours/{tid}/week-texts/{seq}:
+    parameters:
+      - {name: tid, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: seq, in: path, required: true, schema: {type: integer}}
+    put:
+      operationId: putApiAdminToursTidWeekTextsSeq
+      summary: "Set the text of one week (two empty texts remove it)"
+      x-roles: [admin]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text_da, text_en]
+              properties:
+                  text_da: {type: string}
+                  text_en: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                    ok: {type: boolean}
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/tours/{tid}/ports:
+    parameters:
+      - {name: tid, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      operationId: getApiAdminToursTidPorts
+      summary: "Route ports"
+      x-roles: [admin]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ports]
+                properties:
+                    ports: {type: array, items: {type: object}}
+        default: {$ref: '#/components/responses/Error'}
+    post:
+      operationId: postApiAdminToursTidPorts
+      summary: "Add a port"
+      x-roles: [admin]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [seq, name_da, name_en, cumulative_nm, x, y]
+              properties:
+                  seq: {type: integer}
+                  name_da: {type: string}
+                  name_en: {type: string}
+                  cumulative_nm: {type: number}
+                  x: {type: number}
+                  y: {type: number}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ports]
+                properties:
+                    ports: {type: array, items: {type: object}}
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/tours/{tid}/ports/{pid}:
+    parameters:
+      - {name: tid, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: pid, in: path, required: true, schema: {type: string, format: uuid}}
+    patch:
+      operationId: patchApiAdminToursTidPortsPid
+      summary: "Edit a port"
+      x-roles: [admin]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                  seq: {type: integer}
+                  name_da: {type: string}
+                  name_en: {type: string}
+                  cumulative_nm: {type: number}
+                  x: {type: number}
+                  y: {type: number}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ports]
+                properties:
+                    ports: {type: array, items: {type: object}}
+        default: {$ref: '#/components/responses/Error'}
+    delete:
+      operationId: deleteApiAdminToursTidPortsPid
+      summary: "Delete a port"
+      x-roles: [admin]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ports]
+                properties:
+                    ports: {type: array, items: {type: object}}
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/tours/{tid}/crews:
+    parameters:
+      - {name: tid, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      operationId: getApiAdminToursTidCrews
+      summary: "Crews with counts; members=1 adds enrolled families"
+      x-roles: [admin]
+      parameters:
+        - {name: members, in: query, schema: {type: integer}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [crews]
+                properties:
+                    crews: {type: array, items: {type: object}}
+        default: {$ref: '#/components/responses/Error'}
+    post:
+      operationId: postApiAdminToursTidCrews
+      summary: "Create a crew"
+      x-roles: [admin]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [key, name_da, name_en, color]
+              properties:
+                  key: {type: string}
+                  name_da: {type: string}
+                  name_en: {type: string}
+                  color: {type: string}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [crews]
+                properties:
+                    crews: {type: array, items: {type: object}}
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/tours/{tid}/crews/{cid}:
+    parameters:
+      - {name: tid, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: cid, in: path, required: true, schema: {type: string, format: uuid}}
+    patch:
+      operationId: patchApiAdminToursTidCrewsCid
+      summary: "Edit a crew"
+      x-roles: [admin]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                  key: {type: string}
+                  name_da: {type: string}
+                  name_en: {type: string}
+                  color: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [crews]
+                properties:
+                    crews: {type: array, items: {type: object}}
+        default: {$ref: '#/components/responses/Error'}
+    delete:
+      operationId: deleteApiAdminToursTidCrewsCid
+      summary: "Delete a crew (families and sailors are left without one)"
+      x-roles: [admin]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [crews]
+                properties:
+                    crews: {type: array, items: {type: object}}
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/tours/{tid}/crews/assign:
+    parameters:
+      - {name: tid, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      operationId: postApiAdminToursTidCrewsAssign
+      summary: "Spread enrolled families over the crews with equal sailor counts"
+      x-roles: [admin]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                  reassign: {type: boolean}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [crews]
+                properties:
+                    crews: {type: array, items: {type: object}}
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/families/{fid}/crew:
+    parameters:
+      - {name: fid, in: path, required: true, schema: {type: string, format: uuid}}
+    put:
+      operationId: putApiAdminFamiliesFidCrew
+      summary: "Move a whole family to another crew (or none)"
+      x-roles: [admin]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [crew_id]
+              properties:
+                  crew_id: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                    ok: {type: boolean}
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/participants/{pid}/crew:
+    parameters:
+      - {name: pid, in: path, required: true, schema: {type: string, format: uuid}}
+    put:
+      operationId: putApiAdminParticipantsPidCrew
+      summary: "Put one sailor in another crew than the family's"
+      x-roles: [admin]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [crew_id]
+              properties:
+                  crew_id: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                    ok: {type: boolean}
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/invitations/import:
+    post:
+      operationId: postApiAdminInvitationsImport
+      summary: "Import e-mail addresses (JSON or text/csv) and send invitations"
+      x-roles: [admin]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [csv]
+              properties:
+                  csv: {type: string}
+                  tour_id: {type: string}
+                  send: {type: boolean}
+                  locale: {type: string}
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [imported, skipped, invalid]
+                properties:
+                    imported: {type: integer}
+                    skipped: {type: integer}
+                    invalid: {type: integer}
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/invitations:
+    get:
+      operationId: getApiAdminInvitations
+      summary: "Pilot invitations with counts"
+      x-roles: [admin]
+      parameters:
+        - {name: status, in: query, schema: {type: string}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [invitations, counts]
+                properties:
+                    invitations: {type: array, items: {type: object}}
+                    counts: {type: object}
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/invitations/{iid}/send:
+    parameters:
+      - {name: iid, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      operationId: postApiAdminInvitationsIidSend
+      summary: "Send or re-send an unused invitation (new link)"
+      x-roles: [admin]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                    ok: {type: boolean}
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/invitations/{iid}:
+    parameters:
+      - {name: iid, in: path, required: true, schema: {type: string, format: uuid}}
+    delete:
+      operationId: deleteApiAdminInvitationsIid
+      summary: "Withdraw an unused invitation"
+      x-roles: [admin]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                    ok: {type: boolean}
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/pilot:
+    get:
+      operationId: getApiAdminPilot
+      summary: "Pilot status: aggregate counts, latest answers, fun distribution"
+      x-roles: [admin]
+      parameters:
+        - {name: tour_id, in: query, schema: {type: string}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/feedback.csv:
+    get:
+      operationId: getApiAdminFeedbackCsv
+      summary: "Feedback rows as CSV (UTF-8 with BOM)"
+      x-roles: [admin]
+      parameters:
+        - {name: tour_id, in: query, schema: {type: string}}
+      responses:
+        '200': {description: CSV, content: {text/csv: {schema: {type: string}}}}
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/clock:
+    get:
+      operationId: getApiAdminClock
+      summary: "The app's time and whether it is faked"
+      x-roles: [admin]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [allowed, fake, fake_now, now, today, wall_now]
+                properties:
+                    allowed: {type: boolean}
+                    fake: {type: boolean}
+                    fake_now: {type: string}
+                    now: {type: string}
+                    today: {type: string}
+                    wall_now: {type: string}
+        default: {$ref: '#/components/responses/Error'}
+    put:
+      operationId: putApiAdminClock
+      summary: "Set or clear the fake time (403 unless APP_ENV is local or test)"
+      x-roles: [admin]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [at]
+              properties:
+                  at: {type: string}
+                  running: {type: boolean}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [allowed, fake, fake_now, now, today, wall_now]
+                properties:
+                    allowed: {type: boolean}
+                    fake: {type: boolean}
+                    fake_now: {type: string}
+                    now: {type: string}
+                    today: {type: string}
+                    wall_now: {type: string}
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/jobs/close-week:
+    post:
+      operationId: postApiAdminJobsCloseWeek
+      summary: "Close a measuring week now (idempotent)"
+      x-roles: [admin]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                  tour_id: {type: string}
+                  week_seq: {type: integer}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/jobs/send-reminders:
+    post:
+      operationId: postApiAdminJobsSendReminders
+      summary: "Send the reminders due at the app's current time"
+      x-roles: [admin]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+        default: {$ref: '#/components/responses/Error'}
+  /api/admin/jobs/update-chart:
+    post:
+      operationId: postApiAdminJobsUpdateChart
+      summary: "Move the club boat now"
+      x-roles: [admin]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                  tour_id: {type: string}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+        default: {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    sessionCookie: {type: apiKey, in: cookie, name: vp_session}
+    deviceCookie: {type: apiKey, in: cookie, name: vp_device}
+  responses:
+    Error:
+      description: "Error: {error, message} where message is an i18n key (401, 403, 404, 409, 413, 429, 503 ...)"
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error, message]
+            properties:
+              error: {type: string}
+              message: {type: string}

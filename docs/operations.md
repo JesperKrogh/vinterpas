@@ -15,14 +15,13 @@
 | Login | `www.test.kossejlsport.dk`, cookie `kos_auth_test` | `www.kossejlsport.dk`, cookie `kos_auth` |
 | Falsk tid, tidsbjælke i admin | Ja | **Nej** (appen nægter at starte med `FAKE_NOW`) |
 | Mail | Kun til `MAIL_ALLOW`; resten droppes og logges | Til alle |
-| Dev-login (`AUTH_MODE=dev`) | Teknisk muligt, **men aldrig på en offentlig adresse** (se nedenfor) | Nægtes ved opstart |
+| Dev-login | Bag admin-login: `AUTH_MODE=cookie` + `DEV_LOGIN_BEHIND_ADMIN=true` (se nedenfor) | Findes ikke; nægtes ved opstart |
 
 Services pr. projekt: `db` (PostgreSQL 18), `migrate` (engangs), `api` (gunicorn, 2 workers × 8 tråde), `worker`, `web` (nginx). Kun `web` er på Caddys netværk; intet udgives på værtens porte.
 
-**Dev-login på test.** Koden har kun den ene kontakt: `dev_login_enabled = AUTH_MODE=dev og APP_ENV i (local, test)`. Der er ingen ekstra admin-port foran `/dev/login-as`.
-Sættes `AUTH_MODE=dev` på en offentlig testadresse, kan hvem som helst logge ind som admin. Brug derfor `AUTH_MODE=cookie` på test (som `deploy/README.md`), og
-læg en testbruger på hovedsitets testmiljø. Seed-personerne har opdigtede bruger-id'er, som ikke findes på hovedsitet; `seed` giver kun mening på test til ture, besætninger og havne.
-Løsningen "dev-login bag admin-login" fra spec 15 er ikke bygget.
+**Dev-login på test (ADR-015).** Brug `AUTH_MODE=cookie` og `DEV_LOGIN_BEHIND_ADMIN=true` på `vinterpas.test`. Så logger man ind som normalt via `www.test.kossejlsport.dk`, og en bruger med rollen `vinterpas:admin` kan bagefter åbne **Mere → Dev-login** og skifte til en seed-person. Alle `/dev`-routes svarer `403` til alle andre. Efter skiftet er man seed-personen; tilbage til admin: log ud og log ind igen.
+Sæt **aldrig** `AUTH_MODE=dev` på en offentlig adresse: så kan hvem som helst logge ind som admin. `DEV_LOGIN_BEHIND_ADMIN` virker kun med `APP_ENV=test`, og `APP_ENV=prod` nægter at starte med den.
+Seed-personerne har opdigtede bruger-id'er, som ikke findes på hovedsitet, så de kan kun bruges via dev-login.
 
 ## Forudsætninger i hovedsitet (ADR-003, gøres af Jesper, ingen kodeændring)
 

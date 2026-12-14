@@ -83,6 +83,7 @@ Test: `test_T4_christmas_week_without_sessions_keeps_streak`, `test_T4_ven_rundt
 - Flere pas samme dag tæller hver for sig, men loftet i R2 gælder.
 - Et pas hører til den måleuge, som `performed_on` ligger i (`scoring.week_for_day`).
 - Reglerne for, hvilke datoer man må logge (højst 7 dage tilbage, backfill), håndhæves i `POST /api/sessions` (core-api).
+- **Sen synkronisering (ADR-016).** Et pas, der har ligget i offline-køen, måles fra den dag, det blev gemt i appen (`logged_on`), ikke fra synkroniseringsdagen. Eksempel: gemt offline mandag 4.1. for lørdag 2.1., sendt lørdag 9.1. (havneophold) → godtages og tæller i "Uge 53 + 1". `logged_on` godtages kun, hvis den ligger højst 14 dage tilbage og ikke i fremtiden; ellers måles fra i dag. Den daglige ugelukning genberegner en afsluttet tur i 15 dage, så sene pas kommer med.
 
 Test: `test_R1_long_session_counts_as_exactly_one`, `test_R1_every_kind_counts_once_and_same_day_counts_separately`, `test_R1_year_change_week_53_counts_as_one_week`.
 

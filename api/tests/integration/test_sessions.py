@@ -183,6 +183,30 @@ def test_backfill_until_allows_back_to_the_tour_start(make_app, seeded):
     assert post(late, "/api/sessions", session_body([seed.P_IDA], day="2027-01-19")).status_code == 201
 
 
+def test_r1_offline_session_is_judged_against_the_day_it_was_logged(make_app, seeded):
+    # ADR-016: logged offline on 4.1. for 2.1., synced in the harbour stay on 9.1. -> kept.
+    parent = new_client(make_app, "parent-anna", fake_now="2027-01-09T12:00:00+01:00")
+    body = {**session_body([seed.P_IDA], day="2027-01-02"), "logged_on": "2027-01-04"}
+    assert post(parent, "/api/sessions", body).status_code == 201
+    # Without logged_on the same session would be refused (harbour stay, T1).
+    r = post(parent, "/api/sessions", session_body([seed.P_IDA], day="2027-01-02"))
+    assert r.status_code == 409 and r.get_json()["error"] == "harbour_stay"
+    # 7 days back from the logged day still applies (R1).
+    r = post(parent, "/api/sessions", {**session_body([seed.P_IDA], day="2026-12-27"), "logged_on": "2027-01-04"})
+    assert r.status_code == 400 and r.get_json()["error"] == "too_old"
+    # Not after the logged day.
+    r = post(parent, "/api/sessions", {**session_body([seed.P_IDA], day="2027-01-05"), "logged_on": "2027-01-04"})
+    assert r.status_code == 400 and r.get_json()["error"] == "future_date"
+
+
+@pytest.mark.parametrize("logged_on", ["2027-02-01", "2026-12-20", "nonsense", 20270104])
+def test_r1_untrusted_logged_on_falls_back_to_today(make_app, seeded, logged_on):
+    # Future, more than 14 days ago, or malformed: judged against today (9.1. = harbour stay).
+    parent = new_client(make_app, "parent-anna", fake_now="2027-01-09T12:00:00+01:00")
+    r = post(parent, "/api/sessions", {**session_body([seed.P_IDA], day="2027-01-02"), "logged_on": logged_on})
+    assert r.status_code == 409 and r.get_json()["error"] == "harbour_stay"
+
+
 def test_no_logging_in_harbour_stay_or_outside_tours(make_app, seeded):
     harbour = new_client(make_app, "parent-anna", fake_now="2027-01-07T12:00:00+01:00")
     r = post(harbour, "/api/sessions", session_body([seed.P_IDA], day="2027-01-07"))

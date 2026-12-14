@@ -28,6 +28,9 @@ bp = Blueprint("sessions", __name__)
 
 KINDS = ("A", "B", "long", "micro", "bonus")
 MAX_DAYS_BACK = 7  # R1
+# ADR-016: a session queued offline is judged against the day it was logged (``logged_on``), as long
+# as that day is at most this many days ago. Beyond that it is too stale to trust.
+MAX_SYNC_DELAY_DAYS = 14
 GUARDIAN_UNDO = timedelta(days=7)  # ADR-009
 LOGGER_UNDO = timedelta(hours=24)
 MAX_PARTICIPANTS_PER_SESSION = 20
@@ -141,6 +144,24 @@ def _new_badges(c: Any, sid: str) -> list[dict[str, Any]]:
         return []
 
 
+def _reference_day(raw: object, today: date) -> date:
+    """The day R1's 7-day window and T1 are measured from (ADR-016).
+
+    Normally today. A session that waited in the offline queue carries ``logged_on``, the app's
+    today when it was saved; that day counts, so a phone that was offline over the holidays doesn't
+    lose its sessions. Only a day within ``MAX_SYNC_DELAY_DAYS`` and not in the future is accepted;
+    anything else (missing, malformed, too old) falls back to today."""
+    if not isinstance(raw, str):
+        return today
+    try:
+        d = date.fromisoformat(raw)
+    except ValueError:
+        return today
+    if d > today or d < today - timedelta(days=MAX_SYNC_DELAY_DAYS):
+        return today
+    return d
+
+
 @bp.post("/api/sessions")
 @auth.require(LOGGERS, family=True)
 def log_session():
@@ -168,7 +189,8 @@ def log_session():
         raise ApiError(400, "invalid_participants")
     ids = sorted({u.parse_uuid(x, "invalid_participants") for x in raw_ids})
     today = clock.today()
-    if day > today:
+    ref = _reference_day(body.get("logged_on"), today)
+    if day > ref:
         raise ApiError(400, "future_date")
     if not p.participant_id:
         raise ApiError(409, "no_participant")
@@ -182,12 +204,12 @@ def log_session():
         tour = tours.tour_for_day(c, day)
         if tour is None:
             raise ApiError(409, "no_tour_on_date")  # T1: harbour stay and dates between tours
-        if tours.active_tour(c, today) is None:
+        if tours.active_tour(c, ref) is None:
             raise ApiError(409, "harbour_stay")  # T1: logging is off between tours, also for back-dated days
         earliest = (
             tour["start_date"]
-            if tour["backfill_until"] and today <= tour["backfill_until"]
-            else today - timedelta(days=MAX_DAYS_BACK)
+            if tour["backfill_until"] and ref <= tour["backfill_until"]
+            else ref - timedelta(days=MAX_DAYS_BACK)
         )
         if day < earliest:
             raise ApiError(400, "too_old")

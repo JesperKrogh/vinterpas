@@ -37,7 +37,10 @@ viser `healthy` på alle services (typisk 1-2 minutter). Mail går til Mailpit p
 | `make reset` | **Tømmer databasen**, migrerer og seeder igen |
 | `make logs` | Følg loggen for alle services |
 | `make shell` / `make psql` | Shell i api-containeren / psql i databasen |
-| `make check` | `ruff`, TypeScript-typecheck (app + service worker) og i18n-nøgletjek |
+| `make check` | `ruff`, TypeScript-typecheck (app + service worker), i18n-nøgletjek, `openapi-check` og `rule-ids` |
+| `make openapi-check` | `openapi.yaml` indeholder præcis de ruter, Flask-appen registrerer |
+| `make rule-ids` | Hvert regel-id i `docs/scoring.md` nævnes i mindst én test |
+| `make docs-check` | markdownlint og tjek af døde (lokale) links i `*.md` og `docs/` |
 | `make test-unit` | pytest (enhed + integration) mod en frisk `vinterpas_test`-database |
 | `make test-e2e` | Playwright mod den kørende stak. Kræver `make migrate seed`. **Sætter og rydder appens ur** |
 | `make test` | begge ovenstående |

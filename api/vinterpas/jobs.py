@@ -24,8 +24,9 @@ log = logging.getLogger(__name__)
 INVITATION_RETENTION_DAYS = 30
 NOTIFICATION_LOG_MONTHS = 6
 INACTIVE_FAMILY_MONTHS = 12
-# How long after a tour ends the daily close keeps re-closing its last week (late undo, late job).
-CLOSE_GRACE_DAYS = 8
+# How long after a tour ends the daily close keeps re-closing its last week (late undo, late job,
+# and offline sessions synced up to 14 days late: sessions.MAX_SYNC_DELAY_DAYS, ADR-016).
+CLOSE_GRACE_DAYS = 15
 
 
 def _tour(conn: Any, tour_id: str) -> dict[str, Any]:

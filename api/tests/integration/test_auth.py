@@ -244,3 +244,50 @@ def test_rate_limit(app, seeded):
         assert e.value.status == 429
         auth.clear_attempts(key)
         auth.check_rate_limit(key, 5, 900)
+
+
+@pytest.fixture
+def admin_dev_app(cookie_app, make_app):
+    """The test site: real main-site login plus dev login behind admin (spec 15)."""
+    app = make_app(
+        app_env="test",
+        auth_mode="cookie",
+        dev_login_behind_admin=True,
+        auth_issuer=ISS,
+        auth_jwks_url=ISS + "/.well-known/jwks.json",
+        auth_login_url=LOGIN,
+        auth_cookie_name="kos_auth_test",
+    )
+    app.extensions["vinterpas.verifier"] = cookie_app.extensions["vinterpas.verifier"]
+    return app
+
+
+def test_spec_15_test_site_dev_login_requires_admin(admin_dev_app):
+    anon = admin_dev_app.test_client()
+    assert anon.get("/dev/login-as").status_code == 403
+    assert post(anon, "/dev/login-as", {"persona": "parent-anna"}).status_code == 403
+    assert anon.get("/api/me").get_json()["env"]["dev_login"] == "admin"
+
+    parent = admin_dev_app.test_client()
+    parent.set_cookie("kos_auth_test", token())
+    parent.get("/auth/login")
+    assert post(parent, "/dev/login-as", {"persona": "admin-alice"}).status_code == 403
+
+    admin = admin_dev_app.test_client()
+    admin.set_cookie("kos_auth_test", token(sub=seed.U_ALICE, name="Alice", roles=["vinterpas:admin"]))
+    admin.get("/auth/login")
+    assert admin.get("/dev/login-as").status_code == 200
+    r = post(admin, "/dev/login-as", {"persona": "parent-anna"})
+    assert r.status_code == 200
+    admin.delete_cookie("kos_auth_test")
+    assert admin.get("/api/me").get_json()["principal"]["first_name"] == "Anna"
+
+
+def test_dev_login_behind_admin_is_ignored_outside_test_and_refused_in_prod():
+    from vinterpas.config import ConfigError, Settings
+
+    assert Settings(app_env="local", auth_mode="cookie", dev_login_behind_admin=True).dev_login_mode == "off"
+    assert Settings(app_env="local", auth_mode="dev").dev_login_mode == "open"
+    with pytest.raises(ConfigError, match="DEV_LOGIN_BEHIND_ADMIN"):
+        Settings(app_env="prod", auth_mode="cookie", dev_login_behind_admin=True,
+                 public_base_url="https://vinterpas.kossejlsport.dk").validate()

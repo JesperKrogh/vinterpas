@@ -14,6 +14,8 @@ export interface SessionPayload {
   long_base?: 'A' | 'B'
   participant_ids: string[]
   fun?: 1 | 2 | 3
+  /** The app's "today" when Gem was tapped. A session synced days later is judged against this day (ADR-016). */
+  logged_on?: string
 }
 
 export interface OutboxItem {

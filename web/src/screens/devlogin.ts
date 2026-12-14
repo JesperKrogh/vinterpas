@@ -1,4 +1,4 @@
-// /dev/login (local/test with AUTH_MODE=dev): one tap logs in as a seed
+// /dev/login (local/test with AUTH_MODE=dev, or the test site behind an admin login): one tap logs in as a seed
 // persona (contract §7). Also shows the environment and the (fake) time,
 // so a tester always knows what they are looking at.
 
@@ -142,9 +142,16 @@ export async function render(root: HTMLElement): Promise<void> {
         button({ label: t('common.action.logout'), variant: 'secondary', icon: 'logOut', size: 'sm', onClick: () => void logout() }))))
   }
 
-  if (me.env.auth_mode !== 'dev') {
+  const mode = me.env.dev_login ?? (me.env.auth_mode === 'dev' ? 'open' : 'off')
+  if (mode === 'off') {
     wrap.append(emptyState({ art: 'anchored', title: t('dev.login.disabled_title'), text: t('dev.login.disabled_text'),
       action: button({ label: t('landing.login'), href: '/auth/login?next=/', icon: 'logIn' }) }))
+    return
+  }
+  if (mode === 'admin' && !me.principal.is_admin) {
+    // Test site with real login: only an admin may switch to a test persona (spec 15).
+    wrap.append(emptyState({ art: 'anchored', title: t('dev.login.admin_title'), text: t('dev.login.admin_text'),
+      action: me.principal.kind === 'anon' ? button({ label: t('landing.login'), href: '/auth/login?next=/dev/login', icon: 'logIn' }) : undefined }))
     return
   }
 

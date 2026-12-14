@@ -18,7 +18,9 @@
     "failed": "Det lykkedes ikke at logge ind. Er testdata indlæst (make seed)?",
     "current": "Du er logget ind som {name}",
     "disabled_title": "Dev-login er slået fra",
-    "disabled_text": "AUTH_MODE er ikke \"dev\", så du logger ind via hovedsitet."
+    "disabled_text": "AUTH_MODE er ikke \"dev\", så du logger ind via hovedsitet.",
+    "admin_title": "Dev-login kræver admin",
+    "admin_text": "På testmiljøet kan kun en admin skifte til en testperson. Log ind med en admin-konto fra hovedsitet først."
   },
   "kind": {
     "guardian": "Forælder",

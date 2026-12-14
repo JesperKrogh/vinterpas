@@ -7,6 +7,7 @@
 // the foreground and from the service worker's Background Sync.
 
 import { ApiError, post } from '../api'
+import { today } from '../clock'
 import { t } from '../i18n'
 import { toast } from '../ui/toast'
 import { drain, enqueue, list, patch, remove, type OutboxItem, type SendResult, type SessionPayload } from './queue'
@@ -63,7 +64,8 @@ async function registerBackgroundSync(): Promise<void> {
  * Throws an ApiError when the server refuses the session itself (e.g. a date too far back);
  * then nothing stays queued.
  */
-export async function saveSession(payload: SessionPayload): Promise<SaveOutcome> {
+export async function saveSession(input: SessionPayload): Promise<SaveOutcome> {
+  const payload: SessionPayload = { ...input, logged_on: input.logged_on ?? today() }
   await enqueue(payload)
   announce()
   if (navigator.onLine !== false) {

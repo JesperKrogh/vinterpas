@@ -2,6 +2,14 @@
 
 Alle brugervendte ændringer pr. version. Formatet følger [Keep a Changelog](https://keepachangelog.com/da/1.1.0/).
 
+## [Ikke udgivet]
+
+### Ændret
+- Et pas, der blev gemt uden net, tæller nu også, selvom telefonen først kommer online mere end 7 dage senere (op til 14 dage).
+
+### Tilføjet
+- Testmiljøet: en admin kan logge ind som en testperson via Dev-login.
+
 ## [0.1.0] – 2026-12-13 (pilot)
 
 ### Ændret

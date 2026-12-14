@@ -58,6 +58,8 @@ def _database_url(env: dict[str, str]) -> str:
 class Settings:
     app_env: str = "local"
     auth_mode: str = "dev"
+    # Test site only (spec 15): dev login next to the real main-site login, but only for a logged-in admin.
+    dev_login_behind_admin: bool = False
     fake_now: str = ""
     public_base_url: str = "http://localhost:8080"
     # local/test only: more origins accepted by the CSRF check (e.g. the e2e container). Ignored in prod.
@@ -112,6 +114,7 @@ class Settings:
         return cls(
             app_env=e.get("APP_ENV", d.app_env).strip() or d.app_env,
             auth_mode=e.get("AUTH_MODE", d.auth_mode).strip() or d.auth_mode,
+            dev_login_behind_admin=e.get("DEV_LOGIN_BEHIND_ADMIN", "").strip().lower() in ("1", "true", "yes"),
             fake_now=e.get("FAKE_NOW", "").strip(),
             public_base_url=(e.get("PUBLIC_BASE_URL", d.public_base_url).strip() or d.public_base_url).rstrip("/"),
             extra_origins=tuple(o.strip().rstrip("/") for o in e.get("EXTRA_ORIGINS", "").split(",") if o.strip()),
@@ -163,7 +166,17 @@ class Settings:
 
     @property
     def dev_login_enabled(self) -> bool:
-        return self.auth_mode == "dev" and self.app_env in ("local", "test")
+        """Whether the /dev routes exist: AUTH_MODE=dev locally/on test, or behind admin on test."""
+        return self.dev_login_mode != "off"
+
+    @property
+    def dev_login_mode(self) -> str:
+        """``open`` (AUTH_MODE=dev, local/test), ``admin`` (test with real login: admins only) or ``off``."""
+        if self.auth_mode == "dev" and self.app_env in ("local", "test"):
+            return "open"
+        if self.dev_login_behind_admin and self.app_env == "test" and self.auth_mode == "cookie":
+            return "admin"
+        return "off"
 
     @property
     def public_origin(self) -> str:
@@ -194,6 +207,8 @@ class Settings:
                 errors.append("FAKE_NOW must not be set in production")
             if self.auth_mode == "dev":
                 errors.append("AUTH_MODE=dev is not allowed in production")
+            if self.dev_login_behind_admin:
+                errors.append("DEV_LOGIN_BEHIND_ADMIN is not allowed in production")
             if not self.public_base_url.startswith("https://"):
                 errors.append("PUBLIC_BASE_URL must be https:// in production")
         if self.auth_mode == "cookie":

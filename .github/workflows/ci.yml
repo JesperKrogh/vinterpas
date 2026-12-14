@@ -1,0 +1,64 @@
+# CI (spec 16.3). Everything runs through the same Docker + make commands as on a laptop.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs:
+    name: Docs (markdownlint, links, data-model warning)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Markdown lint and dead links
+        run: make docs-check
+      - name: Warn when migrations changed without docs/data-model.md
+        if: github.event_name == 'pull_request'
+        run: |
+          changed="$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")"
+          if echo "$changed" | grep -q '^api/migrations/' && ! echo "$changed" | grep -qx 'docs/data-model.md'; then
+            echo "::warning title=Dokumentation::api/migrations/ er ændret, men docs/data-model.md er ikke (spec 16.3)."
+          fi
+
+  test:
+    name: Check and tests (compose stack)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Environment (the defaults in .env.example work unchanged)
+        run: cp .env.example .env
+      - name: Build the images
+        run: docker compose build
+      - name: Start the stack and wait until it is healthy
+        run: docker compose up -d --wait --wait-timeout 600
+      - name: Migrate and seed
+        run: make migrate seed
+      - name: make check (ruff, tsc, i18n, openapi.yaml vs routes, rule ids vs tests)
+        run: make check
+      - name: make test-unit
+        run: make test-unit
+      - name: make test-e2e
+        run: make test-e2e
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail=200
+      - name: Upload Playwright results on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: web/e2e/results
+          if-no-files-found: ignore

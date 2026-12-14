@@ -92,3 +92,14 @@ Valgt under bygningen af `scoring`. Detaljer og tests er i `docs/scoring.md`.
 
 ## ADR-014 – Øvelseskort (PDF) og offline-forhåndscache er ikke klar til pilotstart (13.12.2026)
 Spec 4.8 og afsnit 8 nævner PDF-kort og forhåndscache af øvelser. `content/pas.json` har ingen PDF-links endnu, og PDF'erne er ikke leveret. Til piloten vises øvelserne i appen (tekst og video-link, når de findes); servicearbejderen cacher `/api/content` og PDF'er efter første brug. Når PDF'erne er klar, tilføjes `pdf_url` (da/en) i `content/pas.json`, en knap på `/pas/a` og `/pas/b`, og indholdet lægges i precache.
+
+## ADR-015 – Dev-login bag admin-login på testmiljøet (14.12.2026)
+**Beslutning:** Testmiljøet kører `AUTH_MODE=cookie` (rigtigt login via `www.test.kossejlsport.dk`) med `DEV_LOGIN_BEHIND_ADMIN=true`. Så findes `/dev/login-as`, men alle `/dev`-routes kræver en session med en frisk `vinterpas:admin`-rolle og svarer ellers `403 admin_required`. `/api/me` viser `env.dev_login` (`open`/`admin`/`off`), så skærmen kan forklare det. Flaget gælder kun `APP_ENV=test`, og produktion nægter at starte med det.
+**Begrundelse:** Spec 15: "Dev-login: Ja, bag admin-login". Testerne skal kunne se appen som barn, ung og træner uden rigtige konti, uden at alle på internettet kan.
+**Alternativer:** `AUTH_MODE=dev` på test (alle kan blive admin, afvist). Basic auth i Caddy (endnu en hemmelighed at dele, og skjuler ikke `/dev` for indloggede ikke-admins).
+
+## ADR-016 – Sent synkroniserede offline-pas (14.12.2026)
+**Beslutning:** Appen sender `logged_on` (appens "i dag", da pas blev gemt) med hvert pas. Serveren måler R1 (højst 7 dage tilbage, ikke i fremtiden, backfill) og T1 (havneophold) fra `logged_on`, hvis den ligger højst 14 dage tilbage og ikke i fremtiden; ellers fra i dag. Ugelukningen genberegner en afsluttet tur i 15 dage (før 8).
+**Begrundelse:** En familie, der er offline i juleferien, skal ikke miste pas, de loggede til tiden. 14 dage dækker en ferie uden at åbne for pas logget måneder tilbage.
+**Alternativer:** Afvis efter 7 dage (det gamle, mister ægte pas). Stol på klientens tidsstempel uden loft (åbner for vilkårlig tilbagedatering). Vi stoler på klienten i 14 dage, fordi appen kun måler, *om* man trænede, og ingen vinder noget.
+

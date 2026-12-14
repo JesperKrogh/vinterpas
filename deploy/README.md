@@ -26,6 +26,7 @@ The `migrate` service applies new migrations before `api` and `worker` start.
 DEPLOY_ENV=prod                       # or test
 APP_ENV=prod                          # test: APP_ENV=test (FAKE_NOW and the admin time bar allowed)
 AUTH_MODE=cookie
+# DEV_LOGIN_BEHIND_ADMIN=true          # test only: admins may switch to seed personas (ADR-015)
 PUBLIC_BASE_URL=https://vinterpas.kossejlsport.dk
 POSTGRES_PASSWORD=<openssl rand -hex 24>
 DATA_DIR=/srv/vinterpas/prod/data
