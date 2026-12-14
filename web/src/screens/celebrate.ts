@@ -33,10 +33,14 @@ export async function celebrateSaved(o: CelebrateSavedOptions): Promise<void> {
   const big = reached.length > 0
   if (big) syncAppBadge(home.sailors.map(s => reached.includes(s.participant_id) ? { ...s, sessions: s.goal } : s))
 
-  const title = big
+  // A 3rd or later session this week for someone already home: calm, no points talk.
+  const extra = !big && home.sailors.some(x => payload.participant_ids.includes(x.participant_id) && x.status === 'active' && x.sessions >= x.goal)
+  const extraYou = extra && isChild
+
+  const title = extra ? t(extraYou ? 'log.celebrate.extra_child' : 'log.celebrate.extra') : big
     ? (isChild && reached.includes(viewerId) ? t('log.celebrate.week_done_you') : t('log.celebrate.week_done'))
     : t('log.celebrate.saved')
-  const text = big && !(isChild && reached.includes(viewerId))
+  const text = extra ? t(extraYou ? 'log.celebrate.extra_child_text' : 'log.celebrate.extra_text') : big && !(isChild && reached.includes(viewerId))
     ? t('log.celebrate.week_done_names', { names: listNames(names) })
     : big ? t('log.celebrate.week_done_you_text') : (isChild ? t('log.celebrate.saved_child') : t('log.celebrate.saved_text'))
 

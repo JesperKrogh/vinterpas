@@ -21,3 +21,4 @@ web/dist/
 *.pyc
 web/e2e/results/
 .vite/
+web/e2e/shots-en/

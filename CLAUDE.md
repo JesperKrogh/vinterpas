@@ -88,6 +88,8 @@ Appen skal kunne fem ting:
 - minde forælderen om passene,
 - give klubben tal for fastholdelse.
 
+> **Note (ADR-018, 14.12.2026):** Appen er også en træningsguide. Hjem er "I dag" med dagens forslag og **Træn nu** (guidet pas med timer). Tiden vises som **min 3, normalt 10, max 15 min** (mikropas / A-B 2 runder / langt pas), og "Træningsdage" (dage med mindst ét pas, kan kun stige) giver en grund til at kigge ind hver dag. Ugemålet er stadig 2 pas, og scoringen (afsnit 6-7) er uændret.
+
 Træningsindholdet ligger fast og indsættes som statisk indhold: titler, PDF-links og video-URL'er for pas A og B.
 
 ## 1a. Forløb: Ven Rundt (pilot) og Sjælland Rundt
@@ -288,7 +290,7 @@ Gælder alle skærme: mobile first, store trykflader på mindst 48 px og høj ko
 
    Til sidst vises: "I sejler med i besætning **Wayfarer**".
 2. **Installationsguide** vises kun på iOS, når appen ikke kører standalone. Den består af tre tegnede trin og knappen "Det har jeg gjort". På Android bruges `beforeinstallprompt`, hvis den findes.
-3. **Hjem ("Denne uge")** for forælderen. Øverst en række med én lille bøje-indikator pr. sejler i familien (0/2, 1/2, 2/2) og familiens antal fællesuger. Derunder, fra top til bund:
+3. **Hjem ("Denne uge")** for forælderen. *Opdateret ved ADR-018:* Øverst står et **"I dag"-kort** for den valgte sejler: dagens pas (A, ellers B; mikropas eller hviledag, når ugen er hjemme), tidschips 3 / 6 / 10 / 15 min, knappen **Træn nu** og linket "Har I trænet? Log det" (Log pas-arket). Derunder ugens dage som prikker, mindre bøjer og tre tal: **Træningsdage**, **Uger i træk** (med længste og måleuger i alt som undertekst) og **Joker**. Den oprindelige beskrivelse: Øverst en række med én lille bøje-indikator pr. sejler i familien (0/2, 1/2, 2/2) og familiens antal fællesuger. Derunder, fra top til bund:
    - To store bøjer, der fyldes ("1 af 2 pas").
    - Den store knap **Log pas**.
    - Tre små kort: "Streak: 5 uger", "Sæsonuger: 7", "Joker: klar i december ✓".

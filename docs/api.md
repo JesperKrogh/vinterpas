@@ -81,7 +81,7 @@ All cookies are `HttpOnly`, `SameSite=Lax` and `Secure` (except on plain-http lo
 
 | Method and path | Roles | Description |
 |---|---|---|
-| `GET /api/home?locale=da\|en` | member | Home payload built for the viewer: own week, buoys, streak, joker, total measured weeks, siblings as dots, joint weeks, week text, crew. A child gets only their own detail |
+| `GET /api/home?locale=da\|en` | member | Home payload built for the viewer: own week, buoys, streak, joker, total measured weeks, per sailor `days_trained` (dates in the current measuring week with a session; `week.first_day`/`last_day` bound it) and `active_days_total` (distinct training days across all tours, undone sessions excluded), siblings as dots, joint weeks, week text, crew. A child gets only their own detail |
 | `GET /api/chart` | any | The sea chart: route, ports, club distance, stage, crew standings (a crew below `min_crew_sailors` has `null` score). A family's own contribution is filled in only for that family |
 | `GET /api/badges` | member | Earned badges (no criteria shown) and the number still locked |
 | `POST /api/badges/seen` | member | `{keys?: string[]}` marks the viewer's unseen badges seen. `{ok, marked}` |

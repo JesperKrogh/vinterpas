@@ -40,17 +40,18 @@
     "aria": "Ugens pas for {name}"
   },
   "log": {
-    "button": "Log pas",
-    "title": "Log pas"
+    "title": "Har I trænet? Log passet",
+    "title_child": "Har du trænet? Log passet"
   },
   "stat": {
-    "streak": "Måleuger i træk",
+    "streak": "Uger i træk",
     "weeks_unit": "{n|uge|uger}",
-    "longest": "Længste {n}",
-    "weeks": "Måleuger",
-    "weeks_hint": "måleuger i alt",
     "joker": "Joker",
-    "first_week": "Din første måleuge venter."
+    "days": "Træningsdage",
+    "days_hint": "dage i alt",
+    "days_first": "Første dag venter",
+    "streak_hint": "længste {longest} · {weeks} måleuger i alt",
+    "streak_new": "Ny streak starter nu"
   },
   "family": {
     "title": "Familien i denne uge",
@@ -111,5 +112,41 @@
     "title": "Læg appen på hjemmeskærmen",
     "text": "Så kan den sende påmindelser og åbner som en rigtig app. Det tager et halvt minut.",
     "cta": "Vis mig hvordan"
+  },
+  "today": {
+    "eyebrow": "I dag",
+    "eyebrow_for": "I dag · {name}",
+    "title": "Dagens pas: {pas}",
+    "title_extra": "Ekstra sejlads: {pas}",
+    "title_done": "Trænet i dag ✓",
+    "title_week_home": "Ugen er hjemme!",
+    "nudge_0": "Start ugen med et pas – et mikropas på 3 minutter tæller også.",
+    "nudge_0_child": "Start ugen med et pas – et mikropas på 3 minutter tæller også.",
+    "nudge_1": "Ét pas mere – så er ugen hjemme.",
+    "nudge_1_child": "Ét pas mere – så er din uge hjemme!",
+    "nudge_2": "Lyst til ekstra sejlads? Hviledag er også godt sømandskab.",
+    "nudge_2_child": "Lyst til lidt ekstra sejlads? Hviledag er også fint.",
+    "nudge_done": "Kom igen i morgen, eller hold hviledag. Lyst til lidt ekstra?",
+    "nudge_done_child": "Kom igen i morgen, eller hold hviledag. Lyst til lidt ekstra?",
+    "time_line": "{goal} pas om ugen · min {min}, normalt {normal}, max {max} min",
+    "minutes_aria": "Vælg tid",
+    "chip_min": "Mikro",
+    "chip_short": "Kort",
+    "chip_normal": "Normal",
+    "chip_max": "Langt",
+    "chip_unit": "{n} min",
+    "go": "Træn nu",
+    "go_extra": "Træn lidt ekstra",
+    "log_link": "Har I trænet? Log det",
+    "log_link_child": "Har du trænet? Log det",
+    "sub_micro": "Mikropas · 3 stationer fra {pas}",
+    "sub_long": "Langt pas · 3 runder {pas}"
+  },
+  "days": {
+    "title": "Ugens dage",
+    "aria": "Dage med træning i ugen",
+    "trained": "trænet",
+    "today": "i dag",
+    "not_trained": "ikke trænet"
   }
 }

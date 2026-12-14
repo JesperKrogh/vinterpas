@@ -25,6 +25,7 @@ make test-unit ARGS="tests/unit"  # kun enhedstests (kræver ingen database)
 make test-e2e                     # Playwright (stakken skal køre og være seedet)
 make test-e2e ARGS="e2e/offline.spec.ts"
 make test                         # pytest + Playwright
+make docs-screenshots             # docs/img/*.png fra seed-data (390×844, dansk); seeder før og efter
 ```
 
 Direkte uden `make`: `docker compose exec -T api pytest -k privacy` og `docker compose exec -T api ruff check .`.

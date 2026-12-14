@@ -30,6 +30,7 @@ export function render(root: HTMLElement, params: Params): void {
     const f = c.format
     view.replaceChildren(
       h('div', { class: 'stack stack--sm' },
+        h('h1', { class: 'page__title' }, t('exercises.title')),
         h('p', { class: 'lead' }, t('exercises.intro')),
         h('p', { class: 'caption' }, t('exercises.format'))),
       h('div', { class: 'stack' }, (['A', 'B'] as const).map(k => card({

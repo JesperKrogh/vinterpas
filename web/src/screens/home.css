@@ -87,3 +87,58 @@ button.sailor-chip:active { transform: scale(0.98); }
 .week-session__text > strong { display: flex; align-items: center; gap: var(--sp-2); }
 .week-session__joint { font-size: var(--fs-xs); }
 .week-session__undo { flex: none; }
+
+/* "I dag": today's suggestion, time chips and the big "Træn nu" */
+.today {
+  display: flex; flex-direction: column; gap: var(--sp-3);
+  padding: var(--sp-5) var(--sp-4) var(--sp-3);
+  border-radius: var(--r-xl);
+  background: linear-gradient(180deg, #fff7d1 0%, var(--sea-50) 100%);
+  box-shadow: inset 0 0 0 1px #f3dc83, var(--shadow-1);
+}
+.today.is-done { background: linear-gradient(180deg, var(--kelp-soft) 0%, var(--sea-50) 100%); box-shadow: inset 0 0 0 1px var(--sea-200), var(--shadow-1); }
+.today__eyebrow { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+.today__eyebrow svg { width: 18px; height: 18px; color: var(--sun-deep); }
+.today.is-done .today__eyebrow svg { color: var(--kelp); }
+.today__title { font-size: var(--fs-xl); line-height: 1.2; color: var(--navy); overflow-wrap: anywhere; }
+.today__sub { color: var(--navy); font-weight: 600; font-size: var(--fs-sm); margin-top: -4px; }
+.today__nudge { color: var(--text-muted); font-size: var(--fs-sm); }
+
+.time-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-2); }
+.time-chip {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  min-height: 56px; padding: var(--sp-1) 2px;
+  border-radius: var(--r-md); background: var(--surface); box-shadow: inset 0 0 0 2px var(--line);
+  color: var(--navy); transition: box-shadow var(--dur-1), background var(--dur-1), transform var(--dur-1);
+}
+.time-chip:active { transform: scale(0.97); }
+.time-chip strong { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-base); white-space: nowrap; }
+.time-chip small { font-size: var(--fs-xs); color: var(--text-muted); font-weight: 600; }
+.time-chip[aria-checked='true'] { background: var(--blue-soft); box-shadow: inset 0 0 0 3px var(--blue); }
+
+.today .btn--sun { min-height: 72px; font-size: var(--fs-lg); box-shadow: var(--shadow-sun); }
+.today .btn--sun svg { width: 26px; height: 26px; }
+.today__time-line { display: flex; align-items: flex-start; justify-content: center; gap: var(--sp-2); font-size: var(--fs-xs); color: var(--text-muted); text-align: center; }
+.today__time-line svg { width: 14px; height: 14px; flex: none; }
+.today .btn--ghost { color: var(--blue); font-weight: 700; }
+
+/* The measuring week's days */
+.week-days { display: flex; flex-direction: column; gap: var(--sp-2); }
+.week-days__title { font-size: var(--fs-sm); color: var(--text-muted); font-weight: 700; }
+.week-days__row { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.week-day { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); padding: var(--sp-1) 0; border-radius: var(--r-md); }
+.week-day__name { font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+.week-day__dot {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--surface); box-shadow: inset 0 0 0 2px var(--line); color: #fff;
+}
+.week-day__dot svg { width: 16px; height: 16px; stroke-width: 3.4; }
+.week-day.is-future .week-day__dot { background: transparent; box-shadow: inset 0 0 0 2px var(--surface-2); }
+.week-day.is-on .week-day__dot { background: var(--blue); box-shadow: none; }
+.week-day.is-today { background: var(--sun-soft); box-shadow: inset 0 0 0 2px var(--sun-deep); }
+.week-day.is-today .week-day__name { color: var(--navy); }
+@media (max-width: 380px) { .week-day__dot { width: 24px; height: 24px; } }
+
+/* The two buoys are secondary now */
+.home__buoys { padding: var(--sp-4) var(--sp-4) var(--sp-3); }
+.home__buoys .buoy-pair__caption { font-size: var(--fs-base); }

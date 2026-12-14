@@ -16,6 +16,8 @@ import { toast } from '../ui/toast'
 import { confirmSheet } from './confirm'
 import { SYNCED_EVENT, pendingCount } from '../offline/sync'
 import { openLogSheet } from './logSheet'
+import { loadContent, type PasContent } from './pasContent'
+import { addDays, today as appToday } from '../clock'
 import { celebrateSaved } from './celebrate'
 import { syncAppBadge } from '../appBadge'
 import { isIos, isStandalone } from '../offline/pwa'
@@ -36,6 +38,10 @@ export interface HomeSailor {
   longest_streak: number
   weeks_total: number
   tours_total: number
+  /** Days of the current measuring week (YYYY-MM-DD) where the sailor took part in a session. */
+  days_trained: string[]
+  /** Distinct training days over all tours; never falls except when a session is undone. */
+  active_days_total: number
   /** null outside a tour (harbour stay, before/after): the joker only exists within a tour. */
   joker: { available: boolean; used_this_week: boolean; policy: string; month: number | null; label_key: string } | null
   streak_note_key: string | null
@@ -122,7 +128,8 @@ export function mountHome(root: HTMLElement, variant: Variant): () => void {
   let selected: string | null = null
   let alive = true
   let seq = 0
-  let data: { home: HomeData; stale: boolean; pending: number; sessions: WeekSession[] | null } | null = null
+  const pick: Pick = { sailorId: null, minutes: null }
+  let data: { home: HomeData; stale: boolean; pending: number; sessions: WeekSession[] | null; content: PasContent | null } | null = null
 
   const view = h('div', { class: 'home stack stack--lg' })
   root.append(view)
@@ -130,11 +137,11 @@ export function mountHome(root: HTMLElement, variant: Variant): () => void {
 
   function paint(): void {
     if (!data) return
-    const { home, stale, pending, sessions } = data
+    const { home, stale, pending, sessions, content } = data
     if (!selected || !home.sailors.some(s => s.participant_id === selected)) {
       selected = (home.sailors.find(s => s.is_viewer) ?? home.sailors[0])?.participant_id ?? null
     }
-    view.replaceChildren(...build(home, { variant, stale, pending, sessions, selected, select: id => { selected = id; paint() }, afterSave: refresh }))
+    view.replaceChildren(...build(home, { variant, stale, pending, sessions, content, selected, select: id => { selected = id; paint() }, afterSave: refresh, pick }))
   }
 
   async function refresh(): Promise<void> {
@@ -145,7 +152,9 @@ export function mountHome(root: HTMLElement, variant: Variant): () => void {
       const sessions = stale ? null : await loadWeekSessions(home)
       if (!alive || mine !== seq) return
       if (!stale) syncAppBadge(home.sailors)
-      data = { home, stale, pending, sessions }
+      const content = await loadContent().catch(() => null)
+      if (!alive || mine !== seq) return
+      data = { home, stale, pending, sessions, content }
       paint()
     } catch (err) {
       if (!alive || mine !== seq) return
@@ -165,11 +174,16 @@ export function mountHome(root: HTMLElement, variant: Variant): () => void {
   }
 }
 
+/** The time chip chosen on the Today card; survives repaints, resets when another sailor is selected. */
+interface Pick { sailorId: string | null; minutes: number | null }
+
 interface BuildOpts {
   variant: Variant
   stale: boolean
   pending: number
   sessions: WeekSession[] | null
+  content: PasContent | null
+  pick: Pick
   selected: string | null
   select: (id: string) => void
   afterSave: () => Promise<void>
@@ -183,11 +197,13 @@ function build(home: HomeData, o: BuildOpts): HTMLElement[] {
 
   out.push(statusNotices(home, o))
   out.push(inTour ? weekHeader(home, sailor, child) : harbourCard(home))
-  if (inTour && !child) out.push(sailorRow(home, sailor, o.select))
 
   if (sailor) {
+    // Today card and the week's days first, so they are above the fold on a phone.
+    if (inTour) out.push(todayCard(home, sailor, o))
+    if (inTour) out.push(weekDays(home, sailor))
+    if (inTour && !child) out.push(sailorRow(home, sailor, o.select))
     if (inTour) out.push(bigBuoys(home, sailor, child))
-    if (inTour) out.push(logButton(home, o))
     out.push(statRow(sailor))
     const note = streakNote(sailor)
     if (note) out.push(h('p', { class: 'home__streak-note small muted center' }, note))
@@ -280,6 +296,11 @@ function harbourCard(home: HomeData): HTMLElement {
 /** One small avatar + buoy per sailor (spec 4.3), plus the family's joint weeks. Tap a sailor to see their big buoys. */
 function sailorRow(home: HomeData, current: HomeSailor | null, select: (id: string) => void): HTMLElement {
   const many = home.sailors.length > 1
+  const joint = h('div', { class: ['joint', home.family.joint_this_week ? 'joint--now' : ''], title: t('home.joint.hint') },
+    icon('users'),
+    h('span', null, t('home.joint.label', { n: home.family.joint_weeks_total })))
+  // One sailor: the eyebrow and buoys already say who it is, so only the joint-weeks chip is left.
+  if (!many) return h('div', { class: 'sailor-row sailor-row--single' }, joint)
   const chips = home.sailors.map(s => {
     const active = s.participant_id === current?.participant_id
     return h(many ? 'button' : 'div', {
@@ -291,9 +312,7 @@ function sailorRow(home: HomeData, current: HomeSailor | null, select: (id: stri
   })
   return h('div', { class: 'sailor-row' },
     h('div', { class: 'sailor-row__list' }, chips),
-    h('div', { class: ['joint', home.family.joint_this_week ? 'joint--now' : ''], title: t('home.joint.hint') },
-      icon('users'),
-      h('span', null, t('home.joint.label', { n: home.family.joint_weeks_total }))))
+    joint)
 }
 
 function bigBuoys(home: HomeData, s: HomeSailor, child: boolean): HTMLElement {
@@ -308,50 +327,164 @@ function bigBuoys(home: HomeData, s: HomeSailor, child: boolean): HTMLElement {
     h('p', { class: 'home__buoys-caption' }, caption))
 }
 
-/** Which pas is suggested first: A to begin the week, then B (spec 4.4). */
-function suggestedKind(home: HomeData): 'A' | 'B' {
-  const most = Math.max(0, ...home.sailors.map(s => s.sessions))
-  return most % 2 === 0 ? 'A' : 'B'
+type Kind = 'A' | 'B' | 'long' | 'micro' | 'bonus'
+
+/** What this sailor did in the week so far, from the week's session list (empty when unknown). */
+function kindsDone(sailorId: string, sessions: WeekSession[] | null): Kind[] {
+  return (sessions ?? []).filter(s => s.participants.some(p => p.id === sailorId)).map(s => s.kind)
 }
 
-function logButton(home: HomeData, o: BuildOpts): HTMLElement {
-  const btn = button({
-    label: t('home.log.button'), variant: 'sun', size: 'lg', block: true, icon: 'plus',
+/** The A/B pas this sailor has not taken yet this week: A first, then the other of what they did (B as fallback). */
+function nextAB(done: Kind[]): 'A' | 'B' {
+  const ab = done.filter((k): k is 'A' | 'B' => k === 'A' || k === 'B')
+  const last = ab[ab.length - 1]
+  return last === 'A' ? 'B' : last === 'B' ? 'A' : done.length ? 'B' : 'A'
+}
+
+/** The pas the Today card suggests: A / the other one while the week is not home, then a calm micro pas. */
+function suggestion(s: HomeSailor, done: Kind[], trainedToday: boolean): { kind: Kind; extra: boolean; ab: 'A' | 'B' } {
+  const ab = nextAB(done)
+  if (trainedToday || s.sessions >= s.goal) return { kind: 'micro', extra: true, ab }
+  return { kind: ab, extra: false, ab }
+}
+
+interface Chip { minutes: number; label: string; kind: Kind }
+
+/** 3 / 6 / 10 / 15 minutes. The numbers come from content/pas.json; the defaults match it. */
+function timeChips(c: PasContent | null, ab: 'A' | 'B'): Chip[] {
+  const types = (c?.types ?? {}) as Record<string, { minutes?: number | { short?: number; normal?: number } }>
+  const ABm = (types[ab]?.minutes ?? {}) as { short?: number; normal?: number }
+  const num = (v: unknown, d: number) => (typeof v === 'number' ? v : d)
+  return [
+    { minutes: num(types.micro?.minutes, 3), label: t('home.today.chip_min'), kind: 'micro' },
+    { minutes: num(ABm.short, 6), label: t('home.today.chip_short'), kind: ab },
+    { minutes: num(ABm.normal, 10), label: t('home.today.chip_normal'), kind: ab },
+    { minutes: num(types.long?.minutes, 15), label: t('home.today.chip_max'), kind: 'long' },
+  ]
+}
+
+function timeLine(c: PasContent | null, goal: number): string {
+  const ts = (c as (PasContent & { time_summary?: { min: number; normal: number; max: number } }) | null)?.time_summary ?? { min: 3, normal: 10, max: 15 }
+  return t('home.today.time_line', { goal, min: ts.min, normal: ts.normal, max: ts.max })
+}
+
+/** The "I dag" card: today's suggestion for the selected sailor, a time to pick and the big "Træn nu" button. */
+function todayCard(home: HomeData, s: HomeSailor, o: BuildOpts): HTMLElement {
+  const child = o.variant === 'child'
+  const sfx = child ? '_child' : ''
+  const todayIso = appToday()
+  const trainedToday = s.days_trained.includes(todayIso)
+  const done = kindsDone(s.participant_id, o.sessions)
+  const sug = suggestion(s, done, trainedToday)
+  const chips = timeChips(o.content, sug.ab)
+  const defaultChip = sug.extra ? chips[0] : chips[2]
+  if (o.pick.sailorId !== s.participant_id) { o.pick.sailorId = s.participant_id; o.pick.minutes = null }
+  let chip = chips.find(c => c.minutes === o.pick.minutes) ?? defaultChip
+
+  const many = !child && home.sailors.length > 1
+  const weekHome = s.sessions >= s.goal
+  const quiet = trainedToday || weekHome
+  const kindTitle = (k: Kind) => t(`log.kind.${k}.title`)
+  /** What the chosen time actually gives: the A/B pas, or a mikro/langt pas built on the suggested A/B. */
+  const detail = (c: Chip) => c.kind === 'micro' ? t('home.today.sub_micro', { pas: kindTitle(sug.ab) })
+    : c.kind === 'long' ? t('home.today.sub_long', { pas: kindTitle(sug.ab) })
+    : c.kind === 'A' || c.kind === 'B' ? t(`log.kind.${c.kind}.sub`) : ''
+  const titleText = () => trainedToday ? t('home.today.title_done')
+    : weekHome ? t('home.today.title_week_home')
+    : t('home.today.title', { pas: kindTitle(chip.kind === 'micro' || chip.kind === 'long' ? chip.kind : sug.kind) })
+  const subText = () => quiet ? t('home.today.title_extra', { pas: `${kindTitle(chip.kind)} (${chip.minutes} min)` }) : detail(chip)
+  const nudge = trainedToday ? t(`home.today.nudge_done${sfx}`)
+    : s.sessions >= s.goal ? t(`home.today.nudge_2${sfx}`)
+    : s.sessions === 1 ? t(`home.today.nudge_1${sfx}`)
+    : t(`home.today.nudge_0${sfx}`)
+
+  // Already trained today or the week is home: no big yellow push, a quiet button.
+  const go = button({ label: t(quiet ? 'home.today.go_extra' : 'home.today.go'), variant: quiet ? 'secondary' : 'sun', size: 'lg', block: true, icon: 'play', href: '/traen' })
+  go.dataset.testid = 'train-now'
+  const href = () => {
+    const base = `/traen/${chip.kind.toLowerCase()}`
+    const q = new URLSearchParams()
+    if (chip.kind === 'A' || chip.kind === 'B') q.set('min', String(chip.minutes))
+    q.set('p', s.participant_id)
+    // A mikro/langt pas is built on the suggested A/B, so Pas B isn't silently turned into Pas A.
+    if (chip.kind === 'micro' || chip.kind === 'long') q.set('base', sug.ab)
+    return `${base}?${q}`
+  }
+  go.setAttribute('href', href())
+
+  const titleEl = h('h2', { class: 'today__title', id: 'today-title' }, titleText())
+  const subEl = h('p', { class: 'today__sub' }, subText())
+  const chipEls = chips.map(c => h('button', {
+    class: 'time-chip', type: 'button', role: 'radio', 'aria-checked': String(c === chip), dataset: { minutes: String(c.minutes) },
+    onClick: () => {
+      chip = c; o.pick.minutes = c.minutes
+      chipEls.forEach((el, i) => el.setAttribute('aria-checked', String(chips[i] === c)))
+      go.setAttribute('href', href())
+      titleEl.textContent = titleText()
+      subEl.textContent = subText()
+    },
+  }, h('strong', null, t('home.today.chip_unit', { n: c.minutes })), h('small', null, c.label)))
+
+  const logBtn = button({
+    label: t(`home.today.log_link${sfx}`), variant: 'ghost', block: true,
     onClick: () => {
       openLogSheet({
-        home,
-        suggested: suggestedKind(home),
+        home, content: o.content,
+        suggested: sug.ab,
         onSaved: (outcome, payload) => {
           void celebrateSaved({ home, outcome, payload }).then(() => o.afterSave())
         },
       })
     },
   })
-  btn.dataset.testid = 'log-pas'
-  return h('div', { class: 'home__log' }, btn)
+  logBtn.dataset.testid = 'log-pas'
+
+  return h('section', { class: ['today', trainedToday ? 'is-done' : ''], 'aria-labelledby': 'today-title' },
+    h('p', { class: 'today__eyebrow' }, trainedToday ? icon('check') : icon('sparkles'), many ? t('home.today.eyebrow_for', { name: s.nickname }) : t('home.today.eyebrow')),
+    titleEl,
+    subEl,
+    h('p', { class: 'today__nudge' }, nudge),
+    h('div', { class: 'time-chips', role: 'radiogroup', 'aria-label': t('home.today.minutes_aria') }, chipEls),
+    go,
+    h('p', { class: 'today__time-line' }, icon('clock'), timeLine(o.content, s.goal)),
+    logBtn)
+}
+
+/** Monday-first row of the measuring week's days (9-10 days in a merged week): a filled dot = trained. No red, no gaps called "missed". */
+function weekDays(home: HomeData, s: HomeSailor): HTMLElement {
+  const w = home.week!
+  const todayIso = appToday()
+  const fmt = new Intl.DateTimeFormat(intlLocale(), { timeZone: 'UTC', weekday: 'narrow' })
+  const long = new Intl.DateTimeFormat(intlLocale(), { timeZone: 'UTC', weekday: 'long' })
+  const days: string[] = []
+  for (let d = w.first_day; d <= w.last_day && days.length < 14; d = addDays(d, 1)) days.push(d)
+  const trained = new Set(s.days_trained)
+  return h('section', { class: 'week-days', 'aria-label': t('home.days.aria') },
+    h('h2', { class: 'week-days__title' }, t('home.days.title')),
+    h('ol', { class: 'week-days__row' }, days.map(d => {
+      const dt = new Date(`${d}T00:00:00Z`)
+      const on = trained.has(d)
+      const isToday = d === todayIso
+      return h('li', { class: ['week-day', on ? 'is-on' : '', isToday ? 'is-today' : '', d > todayIso ? 'is-future' : ''], 'aria-current': isToday ? 'date' : undefined },
+        h('span', { class: 'week-day__name', 'aria-hidden': 'true' }, fmt.format(dt)),
+        h('span', { class: 'week-day__dot', 'aria-hidden': 'true' }, on ? icon('check') : null),
+        h('span', { class: 'sr-only' }, `${long.format(dt)}: ${on ? t('home.days.trained') : isToday ? t('home.days.today') : t('home.days.not_trained')}`))
+    })))
 }
 
 function statRow(s: HomeSailor): HTMLElement {
   const j = s.joker
   const jokerHint = j?.policy === 'per_month' && j.month ? t('home.joker.month', { month: monthName(j.month) }) : t('home.joker.tour')
-  // At the very start two big zeros read as failure: show a neutral line instead of the streak/weeks tiles.
-  const fresh = s.streak === 0 && s.weeks_total === 0
-  if (fresh) {
-    return h('div', { class: [j ? 'grid-2' : 'stack', 'home__stats'] },
-      notice(t('home.stat.first_week'), { icon: 'flame' }),
-      j ? statCard({
-        icon: 'lifeBuoy', label: t('home.stat.joker'),
-        value: j.available ? t('home.joker.card_ready') : t('home.joker.card_used'),
-        hint: j.available ? jokerHint : undefined,
-      }) : null)
-  }
   return h('div', { class: [j ? 'grid-3' : 'grid-2', 'home__stats'] },
+    statCard({
+      icon: 'calendar', label: t('home.stat.days'), value: s.active_days_total, tone: 'sun',
+      hint: s.active_days_total === 0 ? t('home.stat.days_first') : t('home.stat.days_hint'),
+    }),
     statCard({
       icon: 'flame', label: t('home.stat.streak'),
       value: s.streak, unit: t('home.stat.weeks_unit', { n: s.streak }),
-      hint: s.longest_streak > s.streak ? t('home.stat.longest', { n: s.longest_streak }) : undefined,
+      hint: s.streak === 0 ? t('home.stat.streak_new') : t('home.stat.streak_hint', { longest: s.longest_streak, weeks: s.weeks_total }),
     }),
-    statCard({ icon: 'award', label: t('home.stat.weeks'), value: s.weeks_total, hint: t('home.stat.weeks_hint'), tone: 'sun' }),
     j ? statCard({
       icon: 'lifeBuoy', label: t('home.stat.joker'),
       value: j.available ? t('home.joker.card_ready') : t('home.joker.card_used'),

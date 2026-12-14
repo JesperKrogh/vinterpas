@@ -11,7 +11,7 @@ export type TabKey = 'home' | 'chart' | 'exercises' | 'badges' | 'more'
 const TABS: { key: TabKey; path: string; icon: IconName; label: string }[] = [
   { key: 'home', path: '/', icon: 'home', label: 'common.nav.home' },
   { key: 'chart', path: '/sokort', icon: 'map', label: 'common.nav.chart' },
-  { key: 'exercises', path: '/pas', icon: 'dumbbell', label: 'common.nav.exercises' },
+  { key: 'exercises', path: '/traen', icon: 'dumbbell', label: 'common.nav.exercises' },
   { key: 'badges', path: '/maerker', icon: 'award', label: 'common.nav.badges' },
 ]
 

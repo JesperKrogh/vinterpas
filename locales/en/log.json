@@ -12,11 +12,11 @@
     },
     "long": {
       "title": "Long session",
-      "sub": "about 15 min"
+      "sub": "3 rounds or 2 + game"
     },
     "micro": {
       "title": "Micro",
-      "sub": "3 × 1 min"
+      "sub": "3 stations"
     },
     "bonus": {
       "title": "Bonus",
@@ -60,6 +60,14 @@
     "fun_title": "How was it?",
     "fun_text": "One tap helps us make the sessions more fun.",
     "fun_thanks": "Thanks!",
-    "fun_skip": "Skip"
+    "fun_skip": "Skip",
+    "extra": "Extra sailing!",
+    "extra_text": "It counts as a training day. Well sailed!",
+    "extra_child": "Extra sailing!",
+    "extra_child_text": "You trained an extra day. Well sailed!"
+  },
+  "time": {
+    "range": "{a}–{b} min",
+    "single": "{n} min"
   }
 }

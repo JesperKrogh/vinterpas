@@ -395,10 +395,18 @@
   },
   "types": {
     "A": {
-      "counts_as": 1
+      "counts_as": 1,
+      "minutes": {
+        "short": 6,
+        "normal": 10
+      }
     },
     "B": {
-      "counts_as": 1
+      "counts_as": 1,
+      "minutes": {
+        "short": 6,
+        "normal": 10
+      }
     },
     "long": {
       "counts_as": 1,
@@ -419,7 +427,30 @@
       "minutes": 3
     },
     "bonus": {
-      "counts_as": 1
+      "counts_as": 1,
+      "minutes": {
+        "min": 5,
+        "max": 15
+      },
+      "ideas": {
+        "da": [
+          "Knobløb: bind et råbåndsknob, og lær det til en voksen",
+          "Port/styrbord: en råber \"port\" eller \"styrbord\", alle hopper til den side",
+          "Trillebør-stafet gennem stuen",
+          "Familieudgave af pas A eller B: de voksne er med på alle stationer"
+        ],
+        "en": [
+          "Knot race: tie a reef knot, then teach it to a grown-up",
+          "Port/starboard: someone calls \"port\" or \"starboard\" and everyone jumps to that side",
+          "Wheelbarrow relay across the living room",
+          "Family version of session A or B: the grown-ups join every station"
+        ]
+      }
     }
+  },
+  "time_summary": {
+    "min": 3,
+    "normal": 10,
+    "max": 15
   }
 }

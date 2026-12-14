@@ -314,7 +314,7 @@ paths:
   /api/home:
     get:
       operationId: getApiHome
-      summary: "Home payload built for the viewer (own week, buoys, streak, joker, crew)"
+      summary: "Home payload built for the viewer (own week, buoys, streak, joker, crew). Each sailor has days_trained (ISO dates in the current measuring week, week.first_day..last_day, with >=1 session) and active_days_total (distinct training days over all tours)"
       x-roles: [guardian, child, youth]
       x-needs-family: true
       parameters:

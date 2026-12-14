@@ -1,0 +1,88 @@
+{
+  "title": "Træn nu",
+  "picker": {
+    "lead": "Vælg et pas. Appen guider jer igennem med en timer.",
+    "summary": "2 pas om ugen · min {min}, normalt {normal}, max {max} min",
+    "choose_length": "Vælg tid for {pas}",
+    "all_exercises": "Se alle øvelser"
+  },
+  "kind": {
+    "A": { "title": "Pas A", "sub": "Hæng ud og hold kursen" },
+    "B": { "title": "Pas B", "sub": "Slag og bomning" },
+    "long": { "title": "Langt pas", "sub": "3 runder – for jer, der har lyst og tid" },
+    "micro": { "title": "Mikropas", "sub": "3 stationer à 1 minut – det tæller" },
+    "bonus": { "title": "Bonus", "sub": "Leg eller familieudgave, uden timer" }
+  },
+  "minutes": "{n} min",
+  "minutes_or": "{a} eller {b} min",
+  "minutes_range": "{min}-{max} min",
+  "length": {
+    "label": "Hvor lang tid?",
+    "short": "{n} min · 1 runde",
+    "normal": "{n} min · 2 runder"
+  },
+  "harbour": {
+    "title": "Havneophold",
+    "text": "Der er ingen tur i gang lige nu. {tour} starter {date}.",
+    "text_none": "Der er ingen tur i gang lige nu.",
+    "exercises": "Kig på øvelserne"
+  },
+  "intro": {
+    "rounds": "{n|# runde|# runder} af {stations} stationer · {work} s arbejde, {rest} s pause",
+    "warm_cool": "Med opvarmning og udstrækning på {n} minut hver.",
+    "micro": "{n} stationer à 1 minut. Byt en øvelse, hvis I hellere vil noget andet.",
+    "base": "Bygger på",
+    "long_counts": "Det lange pas tæller som ét pas – ligesom A og B.",
+    "ready": "Find lidt plads på gulvet. Telefonen kan ligge ved siden af jer.",
+    "start": "Start · {n} min",
+    "close": "Tilbage"
+  },
+  "step": {
+    "warmup": "Opvarmning",
+    "cooldown": "Udstrækning",
+    "rest": "Pause",
+    "next": "Næste: {name}",
+    "station": "Station {n} af {total}",
+    "why": "Hvorfor i jollen:",
+    "seconds_left": "{n} sekunder i denne del",
+    "paused": "På pause",
+    "video_label": "Animation af {name}"
+  },
+  "action": {
+    "pause": "Pause",
+    "resume": "Fortsæt",
+    "skip": "Spring over",
+    "stop": "Stop",
+    "swap": "Byt øvelse",
+    "swap_aria": "Byt {name} ud med en anden øvelse"
+  },
+  "stop": {
+    "title": "Stoppe her?",
+    "text": "Alt tæller – også et kort pas.",
+    "continue": "Fortsæt træningen",
+    "log": "Log alligevel",
+    "quit": "Afslut uden at logge"
+  },
+  "bonus": {
+    "lead": "Ingen timer i dag. Vælg en leg eller en familieudgave, og log passet bagefter.",
+    "ideas": "Idéer",
+    "done": "Log passet"
+  },
+  "done": {
+    "title": "Færdig!",
+    "title_early": "Godt gået!",
+    "counts": "Det tæller som ét pas.",
+    "who": "Hvem var med?",
+    "who_child": "Du var med",
+    "anyone": "Var nogen med?",
+    "you": "{name} (dig)",
+    "none": "Vælg mindst én, der var med.",
+    "fun": "Hvordan var det? (valgfrit)",
+    "save": "Gem pas",
+    "skip": "Gem ikke",
+    "not_in_tour": "Der er ingen tur i gang, så passet kan ikke gemmes lige nu. Godt trænet alligevel!",
+    "anon_text": "Log ind for at gemme passet og se jeres uge.",
+    "login": "Log ind",
+    "home": "Til forsiden"
+  }
+}

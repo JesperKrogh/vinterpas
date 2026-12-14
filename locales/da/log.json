@@ -12,11 +12,11 @@
     },
     "long": {
       "title": "Langt pas",
-      "sub": "ca. 15 min"
+      "sub": "3 runder eller 2 + leg"
     },
     "micro": {
       "title": "Mikropas",
-      "sub": "3 × 1 min"
+      "sub": "3 stationer"
     },
     "bonus": {
       "title": "Bonus",
@@ -60,6 +60,14 @@
     "fun_title": "Hvordan var det?",
     "fun_text": "Ét tryk, så hjælper du os med at gøre pas sjovere.",
     "fun_thanks": "Tak!",
-    "fun_skip": "Spring over"
+    "fun_skip": "Spring over",
+    "extra": "Ekstra sejlads!",
+    "extra_text": "Det tæller som træningsdag. Godt sejlet!",
+    "extra_child": "Ekstra sejlads!",
+    "extra_child_text": "Du har trænet en ekstra dag. Godt sejlet!"
+  },
+  "time": {
+    "range": "{a}–{b} min",
+    "single": "{n} min"
   }
 }

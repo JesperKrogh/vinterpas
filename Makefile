@@ -10,7 +10,7 @@ export HOST_UID ?= $(shell id -u)
 export HOST_GID ?= $(shell id -g)
 
 .DEFAULT_GOAL := help
-.PHONY: help up down build migrate seed reset logs test test-unit test-e2e preview check lint typecheck fmt i18n openapi-check rule-ids docs-check ci install-hooks shell psql ps
+.PHONY: help up down build migrate seed reset logs test test-unit test-e2e preview docs-screenshots check lint typecheck fmt i18n openapi-check rule-ids docs-check ci install-hooks shell psql ps
 
 help: ## List the targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
@@ -47,6 +47,11 @@ test-unit: ## pytest: unit + integration tests against a fresh vinterpas_test da
 
 test-e2e: ## Playwright end-to-end tests (web/e2e) in the Playwright container; needs `make migrate seed`
 	$(COMPOSE) --profile e2e run --rm e2e $(if $(ARGS),npx playwright test $(ARGS),)
+
+docs-screenshots: ## Regenerate docs/img/*.png (390x844, da) from the seed data; reseeds afterwards (spec 16.2)
+	$(MAKE) seed
+	$(COMPOSE) --profile e2e run --rm -e SCREENSHOTS=1 $(if $(SHOTS_EN_DIR),-e SHOTS_EN_DIR=/web/e2e/shots-en,) e2e npx playwright test screenshots.spec.ts
+	$(MAKE) seed
 
 preview: ## Production build (nginx + service worker) on http://localhost:8090 for offline/push tests; stop with `docker compose --profile preview stop preview`
 	$(COMPOSE) --profile preview up -d --build preview

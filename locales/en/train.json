@@ -1,0 +1,88 @@
+{
+  "title": "Train now",
+  "picker": {
+    "lead": "Pick a session. The app guides you through it with a timer.",
+    "summary": "2 sessions a week · min {min}, usually {normal}, max {max} min",
+    "choose_length": "Choose the time for {pas}",
+    "all_exercises": "See all exercises"
+  },
+  "kind": {
+    "A": { "title": "Session A", "sub": "Hike out and hold your course" },
+    "B": { "title": "Session B", "sub": "Tacks and gybes" },
+    "long": { "title": "Long session", "sub": "3 rounds – for when you have the time and want more" },
+    "micro": { "title": "Micro session", "sub": "3 stations of 1 minute – it counts" },
+    "bonus": { "title": "Bonus", "sub": "A game or the family version, no timer" }
+  },
+  "minutes": "{n} min",
+  "minutes_or": "{a} or {b} min",
+  "minutes_range": "{min}-{max} min",
+  "length": {
+    "label": "How long?",
+    "short": "{n} min · 1 round",
+    "normal": "{n} min · 2 rounds"
+  },
+  "harbour": {
+    "title": "In harbour",
+    "text": "No tour is running right now. {tour} starts on {date}.",
+    "text_none": "No tour is running right now.",
+    "exercises": "Look at the exercises"
+  },
+  "intro": {
+    "rounds": "{n|# round|# rounds} of {stations} stations · {work} s work, {rest} s rest",
+    "warm_cool": "With a {n}-minute warm-up and stretch.",
+    "micro": "{n} stations of 1 minute. Swap an exercise if you'd rather do something else.",
+    "base": "Based on",
+    "long_counts": "The long session counts as one session – just like A and B.",
+    "ready": "Find a bit of floor space. The phone can lie next to you.",
+    "start": "Start · {n} min",
+    "close": "Back"
+  },
+  "step": {
+    "warmup": "Warm-up",
+    "cooldown": "Stretch",
+    "rest": "Rest",
+    "next": "Next: {name}",
+    "station": "Station {n} of {total}",
+    "why": "Why it helps in the dinghy:",
+    "seconds_left": "{n} seconds in this part",
+    "paused": "Paused",
+    "video_label": "Animation of {name}"
+  },
+  "action": {
+    "pause": "Pause",
+    "resume": "Continue",
+    "skip": "Skip",
+    "stop": "Stop",
+    "swap": "Swap exercise",
+    "swap_aria": "Swap {name} for another exercise"
+  },
+  "stop": {
+    "title": "Stop here?",
+    "text": "Everything counts – a short session too.",
+    "continue": "Keep training",
+    "log": "Log it anyway",
+    "quit": "Finish without logging"
+  },
+  "bonus": {
+    "lead": "No timer today. Pick a game or a family version, and log the session afterwards.",
+    "ideas": "Ideas",
+    "done": "Log the session"
+  },
+  "done": {
+    "title": "Done!",
+    "title_early": "Well done!",
+    "counts": "It counts as one session.",
+    "who": "Who took part?",
+    "who_child": "You took part",
+    "anyone": "Was anyone with you?",
+    "you": "{name} (you)",
+    "none": "Choose at least one person who took part.",
+    "fun": "How was it? (optional)",
+    "save": "Save session",
+    "skip": "Don't save",
+    "not_in_tour": "No tour is running, so the session can't be saved right now. Well trained all the same!",
+    "anon_text": "Log in to save the session and see your week.",
+    "login": "Log in",
+    "home": "Go to Home"
+  }
+}

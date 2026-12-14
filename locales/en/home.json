@@ -40,17 +40,18 @@
     "aria": "This week's sessions for {name}"
   },
   "log": {
-    "button": "Log session",
-    "title": "Log session"
+    "title": "Have you trained? Log the session",
+    "title_child": "Have you trained? Log the session"
   },
   "stat": {
-    "streak": "Streak",
+    "streak": "Weeks in a row",
     "weeks_unit": "{n|week|weeks}",
-    "longest": "Longest {n}",
-    "weeks": "Measured weeks",
-    "weeks_hint": "in total",
     "joker": "Joker",
-    "first_week": "Your first measured week is waiting."
+    "days": "Training days",
+    "days_hint": "days in total",
+    "days_first": "The first day is waiting",
+    "streak_hint": "longest {longest} · {weeks} measured weeks in total",
+    "streak_new": "A new streak starts now"
   },
   "family": {
     "title": "The family this week",
@@ -111,5 +112,41 @@
     "title": "Add the app to your home screen",
     "text": "Then it can send reminders and opens like a real app. It takes half a minute.",
     "cta": "Show me how"
+  },
+  "today": {
+    "eyebrow": "Today",
+    "eyebrow_for": "Today · {name}",
+    "title": "Today's session: {pas}",
+    "title_extra": "Extra sailing: {pas}",
+    "title_done": "Trained today ✓",
+    "title_week_home": "The week is home!",
+    "nudge_0": "Start the week with a session – a 3-minute micro session counts too.",
+    "nudge_0_child": "Start the week with a session – a 3-minute micro session counts too.",
+    "nudge_1": "One more session and the week is home.",
+    "nudge_1_child": "One more session and your week is home!",
+    "nudge_2": "Fancy some extra sailing? A rest day is good seamanship too.",
+    "nudge_2_child": "Fancy a bit of extra sailing? A rest day is fine too.",
+    "nudge_done": "Come back tomorrow, or take a rest day. Fancy a little extra?",
+    "nudge_done_child": "Come back tomorrow, or take a rest day. Fancy a little extra?",
+    "time_line": "{goal} a week · {min} / {normal} / {max} min",
+    "minutes_aria": "Choose how long",
+    "chip_min": "Micro",
+    "chip_short": "Short",
+    "chip_normal": "Normal",
+    "chip_max": "Long",
+    "chip_unit": "{n} min",
+    "go": "Train now",
+    "go_extra": "Train a little extra",
+    "log_link": "Have you trained? Log it",
+    "log_link_child": "Have you trained? Log it",
+    "sub_micro": "Micro session · 3 stations from {pas}",
+    "sub_long": "Long session · 3 rounds of {pas}"
+  },
+  "days": {
+    "title": "Days this week",
+    "aria": "Days trained this week",
+    "trained": "trained",
+    "today": "today",
+    "not_trained": "not trained"
   }
 }

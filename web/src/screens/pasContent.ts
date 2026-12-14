@@ -15,7 +15,15 @@ export interface PasContent {
   warmup: Record<string, L10n>
   cooldown: Record<string, L10n>
   pas: Record<string, { title: L10n; exercises: Exercise[] }>
-  types: { long: { minutes: number; options: { da: string[]; en: string[] } }; micro: { minutes: number } } & Record<string, any>
+  types: {
+    A: { minutes: { short: number; normal: number } }
+    B: { minutes: { short: number; normal: number } }
+    long: { minutes: number; options: { da: string[]; en: string[] } }
+    micro: { minutes: number }
+    bonus: { minutes: { min: number; max: number }; ideas?: { da: string[]; en: string[] } }
+  } & Record<string, any>
+  /** "min 3, normalt 10, max 15 min" – shown wherever the time per pas is mentioned. */
+  time_summary: { min: number; normal: number; max: number }
 }
 
 let cache: Promise<PasContent> | null = null

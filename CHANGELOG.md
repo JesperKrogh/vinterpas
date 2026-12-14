@@ -5,10 +5,18 @@ Alle brugervendte ændringer pr. version. Formatet følger [Keep a Changelog](ht
 ## [Ikke udgivet]
 
 ### Ændret
+- Forsiden starter med **I dag**: dagens forslag til et pas, valg af tid (3 / 6 / 10 / 15 min) og knappen **Træn nu**. "Har I trænet? Log det" åbner Log pas som før.
+- Tiden står alle steder: 2 pas om ugen, min 3, normalt 10, max 15 minutter. Log pas viser tiden på hvert pas.
+- Fanen Øvelser hedder nu **Træn** og starter med "Start et pas".
+- Forsiden viser **Træningsdage** og **Uger i træk**; måleuger i alt og længste streak står under.
+- Et 3. pas eller flere i samme uge fejres som "Ekstra sejlads!" (ingen ekstra point).
 - Et pas, der blev gemt uden net, tæller nu også, selvom telefonen først kommer online mere end 7 dage senere (op til 14 dage).
 
 ### Tilføjet
+- **Træn nu:** et guidet pas med opvarmning, nedtælling på hver øvelse, pause og udstrækning. Bagefter vælger man, hvem der var med, og gemmer passet. Mikropas kan bytte øvelser, og bonus viser forslag til lege.
+- Ugens dage på forsiden: en prik for hver dag, sejleren har trænet.
 - Testmiljøet: en admin kan logge ind som en testperson via Dev-login.
+- Udvikling: `make docs-screenshots` laver skærmbillederne til guiderne fra testdata.
 
 ## [0.1.0] – 2026-12-13 (pilot)
 

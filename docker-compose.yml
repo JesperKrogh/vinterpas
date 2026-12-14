@@ -168,6 +168,7 @@ services:
       - ./locales:/locales:ro
       - ./content:/content:ro
       - ./assets:/assets:ro
+      - ./docs/img:/docs-img
     command: ["npx", "playwright", "test"]
     depends_on:
       web:

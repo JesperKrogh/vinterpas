@@ -1,8 +1,8 @@
 # Parent guide to KØS Vinterpas – Ven Rundt
 
-Version 0.1.0 (pilot) · 13 December 2026
+Version 0.1.0 (pilot) · 14 December 2026
 
-Two short sessions a week at home (6-10 minutes), and the club's boat sails a bit further each time you take part. Screenshots are from test data and show the Danish interface; switch language with DA/EN at the top of the app.
+Two short sessions a week at home (min 3, normally 10, max 15 minutes), and the club's boat sails a bit further each time you take part. Screenshots are from test data and show the Danish interface; switch language with DA/EN at the top of the app.
 
 ## 1. Get started
 1. Open the link in the invitation email. Use the email address the invitation was sent to.
@@ -27,10 +27,23 @@ Under Family you can also remove a device (it is signed out at once) and add adu
 
 <img src="img/parent-family.png" width="240" alt="Family page">  <img src="img/child-pair.png" width="240" alt="Child code entry page">
 
-## 4. Log a session
-Tap **Log session** on the home page. Choose the session (A, B, micro or bonus), tap anyone who was *not* there (everyone is selected by default), choose the day and tap **Save session**. Training alone or together counts the same. Offline, the session is saved and sent later. Made a mistake? Tap **Undo** on the session under "This week's sessions".
+## 4. Train now and log a session
+Home starts with **Today**: a suggested session for your sailor (if you have more than one, pick the sailor in the row above). Choose a length and tap **Train now**:
 
-<img src="img/parent-home.png" width="240" alt="Home with the week's buoys"> <img src="img/parent-log.png" width="240" alt="Log session">
+| Time | Session |
+|---|---|
+| 3 min (min) | Micro session: 3 exercises of 1 minute |
+| 6 min (short) | Session A or B, 1 round |
+| 10 min (normal) | Session A or B, 2 rounds |
+| 15 min (max) | Long session, 3 rounds |
+
+The app guides you through it: a warm-up, the exercises with 20 seconds of work and 20 seconds of rest and a drawing of each exercise, and a stretch at the end. The screen stays on, and you can pause, skip or stop. Afterwards, tap who took part and **Save session**. The **Train** tab has all sessions and exercises.
+
+The goal is still 2 sessions a week. You are welcome to train on more days; extra sessions count as training days but give no extra points. Rest days are fine too. The dots under **This week's days** show which days the sailor trained, and **Training days** counts them all.
+
+Trained without the app? Tap **Have you trained? Log it** on Home. Choose the session, tap anyone who was *not* there (everyone is selected by default), choose the day and tap **Save session**. Training alone or together counts the same. Offline, the session is saved and sent later. Made a mistake? Tap **Undo** on the session under "This week's sessions".
+
+<img src="img/parent-home.png" width="240" alt="Home with Today and Train now"> <img src="img/train-running.png" width="240" alt="Train now with a countdown"> <img src="img/parent-log.png" width="240" alt="Log session">
 
 ## 5. Reminders
 Reminders are off until you turn them on. Go to **More > Settings**: turn on **Send reminders**, pick anchor days and times, and tap the reminder switch for this device (needs the home screen on iPhone). At most one reminder per anchor day, and none if you have already trained. You can also get a Monday status email. You can invite a co-parent in the same place. The co-parent must use the link in the email: it first shows the family's name and who invited them, and they only join the family when they tap **Yes, join …**.

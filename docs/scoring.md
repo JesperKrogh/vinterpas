@@ -250,7 +250,7 @@ To tal falder aldrig:
 - **Måleuger i alt** (`weeks_total`): uger med `goal_met` på tværs af ture. Jokeruger tæller ikke med, fordi de ikke er trænede uger.
 - **Længste streak** (`longest_streak`): den højeste streak, sejleren har haft, på tværs af ture.
 
-Måleuger i alt er det primære tal i UI.
+Måleuger i alt er det primære tal i UI. *Ændret ved ADR-018:* Hjem viser nu "Træningsdage" og "Uger i træk" som de store tal og måleuger i alt som undertekst. Træningsdage (`active_days_total`) er kun visning, ikke en regel: de påvirker hverken point, streak, joker, besætning eller søkort.
 
 **Eksempel.** Pas pr. uge 2, 0, 0, 2, 2, 2, 0, 2 (`per_month`) giver streak 1, 2, 0, 1, 2, 3, 4, 5. Måleuger i alt er 5, og længste streak er 5.
 

@@ -387,6 +387,32 @@ def _history(conn: Any, sailor_ids: list[str], tour: dict[str, Any] | None) -> d
     return out
 
 
+def _training_days(
+    conn: Any, sailor_ids: list[str], week: scoring.Week | None
+) -> dict[str, tuple[list[str], int]]:
+    """Per sailor: the days of the current measuring week with a session, and distinct days overall.
+
+    One query for all sailors; undone sessions never count. The week bounds come from the tour week
+    (T2), so a merged week such as "Uge 53 + 1" covers both ISO weeks."""
+    out: dict[str, tuple[list[str], int]] = {sid: ([], 0) for sid in sailor_ids}
+    if not sailor_ids:
+        return out
+    first = week.first_day if week else None
+    last = week.last_day if week else None
+    for r in db.all(
+        conn,
+        "SELECT sp.participant_id, "
+        "  coalesce(array_agg(DISTINCT s.performed_on ORDER BY s.performed_on) "
+        "    FILTER (WHERE %s::date IS NOT NULL AND s.performed_on BETWEEN %s::date AND %s::date), '{}') AS days, "
+        "  count(DISTINCT s.performed_on) AS total "
+        "FROM session_participant sp JOIN session_log s ON s.id = sp.session_id AND s.deleted_at IS NULL "
+        "WHERE sp.participant_id = ANY(%s::uuid[]) GROUP BY sp.participant_id",
+        (first, first, last, sailor_ids),
+    ):
+        out[str(r["participant_id"])] = ([d.isoformat() for d in r["days"]], int(r["total"]))
+    return out
+
+
 def _visible_participants(conn: Any, principal: Any) -> list[dict[str, Any]]:
     """Members of the viewer's family the viewer may see (spec 2.5): everyone not 'left', minus a
     youth who trains independently (unless that youth is the viewer)."""
@@ -464,12 +490,15 @@ def home_payload(conn: Any, principal: Any, today: date, locale: str = "da") -> 
         sailor_rows = [m for m in sailor_rows if str(m["id"]) == principal.participant_id]
     sailor_ids = [str(m["id"]) for m in sailor_rows]
     history = _history(conn, sailor_ids, tour)
+    days = _training_days(conn, sailor_ids, cur_week)
 
     for m in sailor_rows:
         sid = str(m["id"])
         s = td.sailors.get(sid) if td else None
         series = sailor_series(td, s, upto_seq=upto, open_seq=open_seq, use_stored=True) if (td and s) else []
-        payload["sailors"].append(_sailor_json(td, m, series, history[sid], cur_week, mode, principal, open_seq))
+        entry = _sailor_json(td, m, series, history[sid], cur_week, mode, principal, open_seq)
+        entry["days_trained"], entry["active_days_total"] = days[sid]
+        payload["sailors"].append(entry)
         if series and cur_week is not None and cur_week.seq > 1:
             prev = next((r for r in series if r.seq == cur_week.seq - 1), None)
             if prev is not None and prev.joker_used:

@@ -21,9 +21,11 @@
 | **Fællespas** | `is_joint = true` | Mindst to fra familien er med. Tæller fuldt for hver sejler; giver ingen ekstra point |
 | **Fælles uge** | `family_week.joint_week` | Måleuge med mindst ét fællespas. Kun til familievisning og mærker |
 | **Langt pas** | `session_log.kind = 'long'` (+ `long_base` A/B) | Valgfrit pas på ca. 15 min; tæller som ét almindeligt pas |
+| **Træningsdag** | `active_days_total`, `days_trained` i `/api/home` (afledt af `session_log`) | En dato, hvor sejleren var med i mindst ét pas, der ikke er fortrudt. "Træningsdage" på Hjem tæller dem på tværs af ture og kan kun stige (undtagen ved fortrudt fejlregistrering). Kun visning, ingen point og ingen daglig streak (ADR-018) |
+| **Træn nu** | `/traen`, `/traen/:kind` (`web/src/screens/train.ts`) | Guidet pas med timer: opvarmning, stationer 20/20 s, udstrækning og "Hvem var med?". Gemmer et almindeligt pas. Tiderne kommer fra `content/pas.json` (min 3, normalt 10, max 15 min) |
 | **Point** | `sailor_week.points` | `min(pas i ugen, 2)` pr. sejler (R2) |
 | **Mål nået (2/2)** | `sailor_week.goal_met` | Mindst 2 pas i måleugen |
-| **Streak** | `sailor_week.streak_after` | Antal målte uger i træk (S2). I UI er "måleuger i alt" det primære tal og streak det sekundære |
+| **Streak** | `sailor_week.streak_after` | Antal målte uger i træk (S2). I UI hedder den "Uger i træk" og står ved siden af "Træningsdage"; måleuger i alt står som undertekst (ADR-018) |
 | **Måleuger i alt** | afledt af `sailor_week` | Uger med mål nået; jokeruger tæller ikke; falder aldrig; følger med på tværs af ture (ADR-013) |
 | **Joker** | `sailor_week.joker_used`, `tour.joker_policy` | Redder streaken efter en misset uge, automatisk. Ven Rundt: 1 pr. tur (`per_tour`). Sjælland Rundt: 1 pr. kalendermåned (`per_month`). Påvirker aldrig besætningsscoren |
 | **Pause-uge** | `sailor_week.pause_week` | Uge på pause: hverken bryder eller forlænger streaken (S2) |

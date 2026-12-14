@@ -13,6 +13,7 @@ import { button, withLoading } from '../ui/button'
 import { notice } from '../ui/card'
 import { openSheet } from '../ui/sheet'
 import type { HomeData } from './homeShared'
+import type { PasContent } from './pasContent'
 
 type Kind = SessionPayload['kind']
 
@@ -24,7 +25,22 @@ export interface LogSheetOptions {
   home: HomeData
   /** The pas that is selected when the sheet opens: A to begin the week, then B. */
   suggested: 'A' | 'B'
+  /** Pas times from content/pas.json; when missing, the buttons just leave the time out. */
+  content?: PasContent | null
   onSaved: (outcome: SaveOutcome, payload: SessionPayload) => void
+}
+
+/** "6–10 min", "3 min" ... from content/pas.json's `minutes` (a number or {short,normal} / {min,max}); null if unknown. */
+export function kindTime(c: PasContent | null | undefined, k: Kind): string | null {
+  const m = (c?.types as Record<string, { minutes?: unknown }> | undefined)?.[k]?.minutes
+  if (typeof m === 'number') return t('log.time.single', { n: m })
+  if (m && typeof m === 'object') {
+    const r = m as { short?: number; normal?: number; min?: number; max?: number }
+    const a = r.short ?? r.min
+    const b = r.normal ?? r.max
+    if (a !== undefined && b !== undefined) return t('log.time.range', { a, b })
+  }
+  return null
 }
 
 interface Person { id: string; nickname: string; avatar_key: string; active: boolean }
@@ -58,7 +74,9 @@ export function openLogSheet(o: LogSheetOptions): void {
       class: ['choice', quiet ? 'choice--quiet' : 'choice--big'], type: 'button', role: 'radio', 'aria-checked': String(k === kind),
       dataset: { kind: k },
       onClick: () => { kind = k; syncType() },
-    }, h('span', { class: 'choice__title' }, t(`log.kind.${k}.title`)), h('span', { class: 'choice__sub' }, t(`log.kind.${k}.sub`)))
+    }, h('span', { class: 'choice__title' }, t(`log.kind.${k}.title`)),
+      kindTime(o.content, k) ? h('span', { class: 'choice__time' }, icon('clock'), kindTime(o.content, k)) : null,
+      h('span', { class: 'choice__sub' }, t(`log.kind.${k}.sub`)))
     typeButtons.set(k, b)
     return b
   }
@@ -140,7 +158,7 @@ export function openLogSheet(o: LogSheetOptions): void {
   syncSave()
 
   const sheet = openSheet({
-    title: t('home.log.title'),
+    title: t(isChild ? 'home.log.title_child' : 'home.log.title'),
     initialFocus: '[data-testid="log-save"]',
     content: h('div', { class: 'log stack stack--lg' }, types, who, date, smileys, errorBox),
     footer: gem,
