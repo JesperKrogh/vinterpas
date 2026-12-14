@@ -1,27 +1,32 @@
 // The steps of a guided pas ("Træn nu", plan section 2). Pure and DOM-free, so the e2e suite
 // can import it directly and check that every pas adds up to the minutes the app promises
-// (A/B 6 or 10, langt pas 15, mikropas 3). Times come from content/pas.json (`format`).
+// (A/B 5.5 or 9, langt pas 13.5, mikropas 3). Times come from content/pas.json (`format`).
 
-import type { PasContent } from './pasContent'
+import type { L10n, PasContent } from './pasContent'
+import { phaseBlock } from './phase'
 
 export type TrainKind = 'A' | 'B' | 'long' | 'micro' | 'bonus'
-export type StepType = 'warmup' | 'work' | 'rest' | 'cooldown'
+export type StepType = 'warmup' | 'work' | 'switch' | 'cooldown'
 
 export interface Step {
   type: StepType
-  /** The station (exercise id) for work steps, and for rest steps the station that comes next. */
+  /** The station (exercise id) for work steps, and for switch steps the station that comes next. */
   exerciseId?: string
   seconds: number
   /** 1-based number of the work step among all work steps ("Station 3 af 12"). */
   station?: number
+  /** 1-based round (work and switch steps of rounds); mikropas has none. */
+  round?: number
+  /** Warm-up / stretch steps: their own name, text and animation. */
+  info?: { id: string; name: L10n; how: L10n; animation: string | null }
 }
 
+/** Warm-up and stretch are 60 s each in A/B (see content/pas.json); the long pas scales them x1.5. */
 export const WARMUP_S = 60
 export const COOLDOWN_S = 60
-/** Langt pas: 3 rounds are 12 min, so warm-up and stretch get 90 s each to make the promised 15. */
-export const LONG_WARMUP_S = 90
-export const LONG_COOLDOWN_S = 90
-export const MICRO_STATION_S = 60
+export const LONG_SCALE = 1.5
+/** Mikropas: 3 stations of 45 s work + 15 s switch = 3 min. */
+export const MICRO_STATION_S = 45
 export const MICRO_STATIONS = 3
 
 export interface BuildOptions {
@@ -31,38 +36,53 @@ export interface BuildOptions {
   micro?: string[]
 }
 
-/** Number of rounds for a pas type and a chosen length (A/B: 6 min = 1 round, else 2; long: 3). */
+/** Number of rounds for a pas type and a chosen length (A/B: 5½ min = 1 round, else 2; long: 3). */
 export function roundsFor(kind: TrainKind, minutes: number, c: Pick<PasContent, 'format'>): number {
   if (kind === 'long') return 3
-  if (kind === 'A' || kind === 'B') return minutes <= 6 ? c.format.rounds_learning : c.format.rounds_standard
+  if (kind === 'A' || kind === 'B') return minutes < 7 ? c.format.rounds_learning : c.format.rounds_standard
   return 0
+}
+
+/** Warm-up or stretch as steps: from the content's step list (long pas x1.5), else one text step. */
+function phaseSteps(type: 'warmup' | 'cooldown', c: Pick<PasContent, 'warmup' | 'cooldown'>, base: 'A' | 'B', scale: number): Step[] {
+  const block = phaseBlock((type === 'warmup' ? c.warmup : c.cooldown)?.[base])
+  if (!block) return [{ type, seconds: (type === 'warmup' ? WARMUP_S : COOLDOWN_S) * scale }]
+  return block.steps.map(st => ({
+    type, seconds: st.seconds * scale, info: { id: st.id, name: st.name, how: st.how, animation: st.animation },
+  }))
 }
 
 /**
  * The step list for one guided pas. Bonus has no timer, so it gets no steps.
- * A/B: 60 s warm-up, rounds × stations × (work + rest), 60 s stretch. Langt pas: 90 s + 3 rounds + 90 s.
- * Mikropas: 3 stations × 60 s, no warm-up or stretch.
+ * A/B: warm-up (60 s), then rounds x stations x (switch 15 s + work 20 s), then stretch (60 s):
+ * 5.5 min for 1 round, 9 min for 2. Langt pas: warm-up and stretch x1.5, 3 rounds = 13.5 min.
+ * Every work step is preceded by a switch step that names it ("Næste: ..."); the stretch follows the last
+ * station directly. Mikropas: 3 x (switch 15 s + work 45 s) = 3 min, no warm-up or stretch.
  */
-export function buildSteps(kind: TrainKind, minutes: number, c: Pick<PasContent, 'format' | 'pas'>, o: BuildOptions = {}): Step[] {
+export function buildSteps(kind: TrainKind, minutes: number, c: Pick<PasContent, 'format' | 'pas' | 'warmup' | 'cooldown'>, o: BuildOptions = {}): Step[] {
   if (kind === 'bonus') return []
   const base = kind === 'A' || kind === 'B' ? kind : (o.base ?? 'A')
   const exercises = c.pas[base]?.exercises ?? []
+  const switchS = c.format.switch_s
   if (kind === 'micro') {
     const ids = (o.micro?.length ? o.micro : exercises.map(e => e.id)).slice(0, MICRO_STATIONS)
-    return ids.map((id, i) => ({ type: 'work' as const, exerciseId: id, seconds: MICRO_STATION_S, station: i + 1 }))
+    return ids.flatMap((id, i): Step[] => [
+      { type: 'switch', exerciseId: id, seconds: switchS, station: i + 1 },
+      { type: 'work', exerciseId: id, seconds: MICRO_STATION_S, station: i + 1 },
+    ])
   }
   const rounds = roundsFor(kind, minutes, c)
-  const steps: Step[] = [{ type: 'warmup', seconds: kind === 'long' ? LONG_WARMUP_S : WARMUP_S }]
+  const scale = kind === 'long' ? LONG_SCALE : 1
+  const steps: Step[] = phaseSteps('warmup', c, base, scale)
   let station = 0
   for (let r = 0; r < rounds; r++) {
-    exercises.forEach((e, i) => {
-      steps.push({ type: 'work', exerciseId: e.id, seconds: c.format.work_s, station: ++station })
-      // The rest names what comes next: the next station, or (after the last one) the stretch.
-      const next = exercises[i + 1] ?? (r + 1 < rounds ? exercises[0] : undefined)
-      steps.push({ type: 'rest', exerciseId: next?.id, seconds: c.format.rest_s })
-    })
+    for (const e of exercises) {
+      station++
+      steps.push({ type: 'switch', exerciseId: e.id, seconds: switchS, station, round: r + 1 })
+      steps.push({ type: 'work', exerciseId: e.id, seconds: c.format.work_s, station, round: r + 1 })
+    }
   }
-  steps.push({ type: 'cooldown', seconds: kind === 'long' ? LONG_COOLDOWN_S : COOLDOWN_S })
+  steps.push(...phaseSteps('cooldown', c, base, scale))
   return steps
 }
 

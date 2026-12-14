@@ -88,7 +88,7 @@ Appen skal kunne fem ting:
 - minde forælderen om passene,
 - give klubben tal for fastholdelse.
 
-> **Note (ADR-018, 14.12.2026):** Appen er også en træningsguide. Hjem er "I dag" med dagens forslag og **Træn nu** (guidet pas med timer). Tiden vises som **min 3, normalt 10, max 15 min** (mikropas / A-B 2 runder / langt pas), og "Træningsdage" (dage med mindst ét pas, kan kun stige) giver en grund til at kigge ind hver dag. Ugemålet er stadig 2 pas, og scoringen (afsnit 6-7) er uændret.
+> **Note (ADR-018, 14.12.2026):** Appen er også en træningsguide. Hjem er "I dag" med dagens forslag og **Træn nu** (guidet pas med timer). Tiden vises som **min 3, normalt 9, max 13½ min** (mikropas / A-B 2 runder / langt pas; rettet ved ADR-019), og "Træningsdage" (dage med mindst ét pas, kan kun stige) giver en grund til at kigge ind hver dag. Ugemålet er stadig 2 pas, og scoringen (afsnit 6-7) er uændret.
 
 Træningsindholdet ligger fast og indsættes som statisk indhold: titler, PDF-links og video-URL'er for pas A og B.
 
@@ -141,13 +141,14 @@ Formålet med Ven Rundt er at finde fejl og friktion, før alle kommer med. Byg 
 
 | Type | Varighed | Indhold | Tæller som |
 |---|---|---|---|
-| **A** "Hæng ud og hold kursen" | ca. 6 min (1 runde) / 10 min (2 runder) | Opvarmning, 6 stationer 20/20, udstrækning | 1 pas |
-| **B** "Slag og bomning" | ca. 6 / 10 min | Opvarmning, 6 stationer 20/20, udstrækning | 1 pas |
-| **Langt pas** (valgfrit) | ca. 15 min | Enten **3 runder** af A eller B, eller **2 runder + 5 minutters sejlerleg** (knobløb, port/styrbord, trillebør-stafet) | **1 pas** – samme som A/B |
-| **Mikropas** | 3 × 1 min | 3 valgfrie stationer | 1 pas |
+| **A** "Hæng ud og hold kursen" | ca. 5½ min (1 runde) / 9 min (2 runder) | Opvarmning 60 s (3 trin med animation), 6 stationer × (15 s skift + 20 s arbejde), udstrækning 60 s (med animation). Fokus: styrke og udholdenhed til at hænge ud | 1 pas |
+| **B** "Slag og bomning" | ca. 5½ / 9 min | Som A, med egen opvarmning og udstrækning. Fokus: hurtige fødder og balance til slag og bomning | 1 pas |
+| **Langt pas** (valgfrit) | ca. 13½ min | Enten **3 runder** af A eller B (opvarmning og udstrækning 90 s), eller **2 runder + 5 minutters sejlerleg** (knobløb, port/styrbord, trillebør-stafet) | **1 pas** – samme som A/B |
+| **Mikropas** | 3 min: 3 × (15 s skift + 45 s) | 3 valgfrie stationer | 1 pas |
 | **Bonus** | valgfri | Leg eller familieudgave | 1 pas |
 
-- **Standard er 10 minutter.** Det lange pas er et tilbud til dem, der har lyst og tid. Det giver ingen ekstra point, så ingen føler sig presset til at træne længere, og fastholdelsen ikke kommer under pres.
+- *Opdateret ved ADR-019 (14.12.2026):* 20 s arbejde + 15 s skift i stedet for 20/20. Under skiftet er skærmen gul med "SKIFT" og viser næste øvelse. Hver øvelse, også opvarmning og udstrækning, har en animation i det rigtige tempo (`assets/animations/`, `make animations`). Tiderne ligger i `content/pas.json` (`format`, `types.*.minutes`, `time_summary`), og `trainSteps.ts` skal give præcis de samme summer.
+- **Standard er 9 minutter** (oprindeligt 10). Det lange pas er et tilbud til dem, der har lyst og tid. Det giver ingen ekstra point, så ingen føler sig presset til at træne længere, og fastholdelsen ikke kommer under pres.
 - Det lange pas giver dog mærket `lang_kurs` første gang og `langtur_3` efter 3 lange pas.
 - I Ven Rundt anbefales: uge 51 1 runde (lær øvelserne), uge 52 familieudgave eller mikropas, uge 53+1 2 runder. Det lange pas er synligt fra uge 53+1.
 - Pasindholdet (titler, stationer, tider, video-links) ligger som data i `content/pas.json` med da/en-tekster, så det kan ændres uden kodeændring.
@@ -290,7 +291,7 @@ Gælder alle skærme: mobile first, store trykflader på mindst 48 px og høj ko
 
    Til sidst vises: "I sejler med i besætning **Wayfarer**".
 2. **Installationsguide** vises kun på iOS, når appen ikke kører standalone. Den består af tre tegnede trin og knappen "Det har jeg gjort". På Android bruges `beforeinstallprompt`, hvis den findes.
-3. **Hjem ("Denne uge")** for forælderen. *Opdateret ved ADR-018:* Øverst står et **"I dag"-kort** for den valgte sejler: dagens pas (A, ellers B; mikropas eller hviledag, når ugen er hjemme), tidschips 3 / 6 / 10 / 15 min, knappen **Træn nu** og linket "Har I trænet? Log det" (Log pas-arket). Derunder ugens dage som prikker, mindre bøjer og tre tal: **Træningsdage**, **Uger i træk** (med længste og måleuger i alt som undertekst) og **Joker**. Den oprindelige beskrivelse: Øverst en række med én lille bøje-indikator pr. sejler i familien (0/2, 1/2, 2/2) og familiens antal fællesuger. Derunder, fra top til bund:
+3. **Hjem ("Denne uge")** for forælderen. *Opdateret ved ADR-018:* Øverst står et **"I dag"-kort** for den valgte sejler: dagens pas (A, ellers B; mikropas eller hviledag, når ugen er hjemme), tidschips 3 / 5½ / 9 / 13½ min (ADR-019), knappen **Træn nu** og linket "Har I trænet? Log det" (Log pas-arket). Derunder ugens dage som prikker, mindre bøjer og tre tal: **Træningsdage**, **Uger i træk** (med længste og måleuger i alt som undertekst) og **Joker**. Den oprindelige beskrivelse: Øverst en række med én lille bøje-indikator pr. sejler i familien (0/2, 1/2, 2/2) og familiens antal fællesuger. Derunder, fra top til bund:
    - To store bøjer, der fyldes ("1 af 2 pas").
    - Den store knap **Log pas**.
    - Tre små kort: "Streak: 5 uger", "Sæsonuger: 7", "Joker: klar i december ✓".
@@ -308,7 +309,7 @@ Gælder alle skærme: mobile first, store trykflader på mindst 48 px og høj ko
 5. **Søkort** viser den aktive turs rute (Ven Rundt eller Sjælland Rundt) som SVG med havne-milepæle og klubbens samlede distance. Familiens eget bidrag vises kun for familien ("I har givet 18 sm"). Andre familier vises ikke.
 6. **Besætninger** viser én bjælke pr. besætning for den aktuelle uge og et gennemsnit for etapen. Der vises ingen familienavne og ingen nummererede placeringer. Familiens egen besætning er fremhævet.
 7. **Mærker** viser familiens mærker. Mærker, man ikke har fået endnu, vises som "?" uden kriterier.
-8. **Øvelser** viser pas A og B med links til PDF'en med øvelseskort og til videoer. QR-koderne på papiret peger hertil (`/pas/a`, `/pas/b`).
+8. **Øvelser** viser pas A og B med links til PDF'en med øvelseskort og til videoer. QR-koderne på papiret peger hertil (`/pas/a`, `/pas/b`). *Note (ADR-019):* A og B viser hver en fokuslinje, og hvor man vælger mellem dem (langt pas, mikropas, Log pas "Bygger på"), vises to kort med fokus og øvelsernes navne. Pas-siden viser opvarmningens og udstrækningens trin med animation. **Træn nu** tæller ned i hvert trin; det er en timer til øvelsen, ikke en nedtælling til en deadline, så reglen ovenfor om "ingen nedtællinger" gælder stadig. Sprogvalget huskes på enheden (`vp_locale`-cookie), også efter login og reload.
 9. **Indstillinger**:
    - Sprog.
    - Påmindelser: til/fra, ankerdage og tidspunkt.

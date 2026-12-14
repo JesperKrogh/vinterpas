@@ -7,11 +7,26 @@
     "all_exercises": "See all exercises"
   },
   "kind": {
-    "A": { "title": "Session A", "sub": "Hike out and hold your course" },
-    "B": { "title": "Session B", "sub": "Tacks and gybes" },
-    "long": { "title": "Long session", "sub": "3 rounds – for when you have the time and want more" },
-    "micro": { "title": "Micro session", "sub": "3 stations of 1 minute – it counts" },
-    "bonus": { "title": "Bonus", "sub": "A game or the family version, no timer" }
+    "A": {
+      "title": "Session A",
+      "sub": "Hike out and hold your course"
+    },
+    "B": {
+      "title": "Session B",
+      "sub": "Tacks and gybes"
+    },
+    "long": {
+      "title": "Long session",
+      "sub": "3 rounds – for when you have the time and want more"
+    },
+    "micro": {
+      "title": "Micro session",
+      "sub": "3 stations of 45 seconds – it counts"
+    },
+    "bonus": {
+      "title": "Bonus",
+      "sub": "A game or the family version, no timer"
+    }
   },
   "minutes": "{n} min",
   "minutes_or": "{a} or {b} min",
@@ -28,9 +43,9 @@
     "exercises": "Look at the exercises"
   },
   "intro": {
-    "rounds": "{n|# round|# rounds} of {stations} stations · {work} s work, {rest} s rest",
+    "rounds": "{n|# round|# rounds} of {stations} stations · {work} s work, {switch} s switch",
     "warm_cool": "With a {n}-minute warm-up and stretch.",
-    "micro": "{n} stations of 1 minute. Swap an exercise if you'd rather do something else.",
+    "micro": "{n} stations of 45 seconds with a 15 s switch between. Swap an exercise if you'd rather do something else.",
     "base": "Based on",
     "long_counts": "The long session counts as one session – just like A and B.",
     "ready": "Find a bit of floor space. The phone can lie next to you.",
@@ -40,13 +55,15 @@
   "step": {
     "warmup": "Warm-up",
     "cooldown": "Stretch",
-    "rest": "Rest",
     "next": "Next: {name}",
     "station": "Station {n} of {total}",
     "why": "Why it helps in the dinghy:",
     "seconds_left": "{n} seconds in this part",
     "paused": "Paused",
-    "video_label": "Animation of {name}"
+    "video_label": "Animation of {name}",
+    "switch": "SWITCH",
+    "round": "Round {n} of {total}",
+    "switch_side": "Switch sides"
   },
   "action": {
     "pause": "Pause",

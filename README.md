@@ -48,6 +48,7 @@ viser `healthy` på alle services (typisk 1-2 minutter). Mail går til Mailpit p
 | `make test` | begge ovenstående |
 | `make docs-screenshots` | Skærmbilleder til guiderne (`docs/img/`) fra seed-data med Playwright. **Seeder databasen før og efter** |
 | `make fmt` | `ruff format` |
+| `make animations` | Genskaber øvelsesanimationerne (`assets/animations/*.mp4`) fra `design/animationer-kilde/` i Docker. Kun nogle: `make animations KEYS="planke bro"` |
 
 Alle `make`-mål kører i Docker; der skal ikke installeres Python eller Node på maskinen. Mere om tests: [docs/testing.md](docs/testing.md).
 

@@ -36,12 +36,11 @@ def tour_json(c: Any, tour: dict[str, Any], locale: str, today: Any) -> dict[str
 
 
 def request_locale(family_locale: str | None, principal: auth.Principal) -> str:
-    """Spec 9: the family's locale, then Accept-Language, else Danish. The ``vp_locale`` cookie
-    (set by the language switch) sits before Accept-Language; for a child it wins over the family,
-    because a child switching language must not change the parents' language."""
+    """The device's ``vp_locale`` cookie (the user's explicit choice) wins for every role, then the
+    family's locale, then Accept-Language, else Danish. Guardian/youth choices also update the
+    family locale (mail/push); a child's never does, so the parents' language is untouched."""
     cookie = request.cookies.get(auth.LOCALE_COOKIE)
-    order = (cookie, family_locale) if principal.is_child else (family_locale, cookie)
-    return i18n.negotiate(*order, accept_language=request.headers.get("Accept-Language"))
+    return i18n.negotiate(cookie, family_locale, accept_language=request.headers.get("Accept-Language"))
 
 
 @bp.get("/api/me")
@@ -69,6 +68,8 @@ def me():
                     }
                 }
         tour_payload = tour_json(c, tour, locale, today) if tour else None
+    if p.kind != "anon" and request.cookies.get(auth.LOCALE_COOKIE) not in i18n.LOCALES:
+        auth.set_locale_cookie(locale)  # remember the family's language on this device
     return jsonify(
         {
             "principal": p.to_json(),

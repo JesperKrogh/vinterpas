@@ -20,6 +20,7 @@ export type Locale = 'da' | 'en'
 export const LOCALES: Locale[] = ['da', 'en']
 export const DEFAULT_LOCALE: Locale = 'da'
 const STORAGE_KEY = 'vp_locale'
+const CHOSEN_KEY = 'vp_locale_chosen'
 const TZ = 'Europe/Copenhagen'
 
 type Dict = Record<string, string>
@@ -61,10 +62,10 @@ const dicts = buildDicts()
 let current: Locale = initialLocale()
 const listeners = new Set<(l: Locale) => void>()
 
-// Precedence: the family's saved language (applyLocale from /api/me at boot) beats this device's
-// choice (localStorage vp_locale, used before login and offline), which beats the default (da).
-// A click on DA|EN goes through setLocale(): it writes localStorage and saves to the family,
-// so an explicit choice made after login is the one that wins after the next reload.
+// Precedence: this device's choice (localStorage vp_locale, mirrored by the vp_locale cookie on
+// the server) beats the family's saved language (the fallback for a fresh device), which beats
+// the default (da). A click on DA|EN goes through setLocale(): it writes localStorage and the
+// cookie (and the family locale for guardians/youth), so it survives reloads and logins.
 function initialLocale(): Locale {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
@@ -140,7 +141,6 @@ export function applyLocale(locale: Locale): void {
   const changed = locale !== current
   current = locale
   document.documentElement.lang = locale
-  try { localStorage.setItem(STORAGE_KEY, locale) } catch { /* ignore */ }
   if (changed) for (const fn of listeners) fn(locale)
 }
 
@@ -152,6 +152,9 @@ export function applyLocale(locale: Locale): void {
  */
 export function setLocale(locale: Locale): void {
   applyLocale(locale)
+  // Only a click marks the language as chosen; an implicit one (Accept-Language) must never
+  // overwrite the family's saved language at login.
+  try { localStorage.setItem(STORAGE_KEY, locale); localStorage.setItem(CHOSEN_KEY, '1') } catch { /* ignore */ }
   saveLocale(locale).catch(() => { /* offline or API not up */ })
 }
 

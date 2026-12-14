@@ -1,0 +1,9 @@
+.base-chooser { display: grid; gap: var(--sp-2); }
+.base-card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); min-height: 64px; width: 100%; padding: var(--sp-3); text-align: left; border: 0; border-radius: var(--r-md); background: var(--surface, #fff); color: inherit; font: inherit; box-shadow: inset 0 0 0 2px var(--sea-200); cursor: pointer; position: relative; }
+.base-card[aria-checked='true'] { box-shadow: inset 0 0 0 3px var(--blue); background: var(--sea-50); }
+.base-card[aria-checked='true']::after { content: '✓'; position: absolute; top: 8px; right: 12px; font-weight: 800; color: var(--blue); }
+.base-card__title { font-weight: 800; font-size: var(--fs-md, 1rem); padding-right: 24px; }
+.base-card__focus { font-size: var(--fs-sm); line-height: 1.3; }
+.base-card__chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.base-card__chips .chip { font-size: var(--fs-xs); }
+.train-pick__focus { margin: var(--sp-2) 0 0; font-size: var(--fs-sm); line-height: 1.3; }

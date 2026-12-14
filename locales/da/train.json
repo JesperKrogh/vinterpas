@@ -7,11 +7,26 @@
     "all_exercises": "Se alle øvelser"
   },
   "kind": {
-    "A": { "title": "Pas A", "sub": "Hæng ud og hold kursen" },
-    "B": { "title": "Pas B", "sub": "Slag og bomning" },
-    "long": { "title": "Langt pas", "sub": "3 runder – for jer, der har lyst og tid" },
-    "micro": { "title": "Mikropas", "sub": "3 stationer à 1 minut – det tæller" },
-    "bonus": { "title": "Bonus", "sub": "Leg eller familieudgave, uden timer" }
+    "A": {
+      "title": "Pas A",
+      "sub": "Hæng ud og hold kursen"
+    },
+    "B": {
+      "title": "Pas B",
+      "sub": "Slag og bomning"
+    },
+    "long": {
+      "title": "Langt pas",
+      "sub": "3 runder – for jer, der har lyst og tid"
+    },
+    "micro": {
+      "title": "Mikropas",
+      "sub": "3 stationer à 45 sekunder – det tæller"
+    },
+    "bonus": {
+      "title": "Bonus",
+      "sub": "Leg eller familieudgave, uden timer"
+    }
   },
   "minutes": "{n} min",
   "minutes_or": "{a} eller {b} min",
@@ -28,9 +43,9 @@
     "exercises": "Kig på øvelserne"
   },
   "intro": {
-    "rounds": "{n|# runde|# runder} af {stations} stationer · {work} s arbejde, {rest} s pause",
+    "rounds": "{n|# runde|# runder} af {stations} stationer · {work} s arbejde, {switch} s skift",
     "warm_cool": "Med opvarmning og udstrækning på {n} minut hver.",
-    "micro": "{n} stationer à 1 minut. Byt en øvelse, hvis I hellere vil noget andet.",
+    "micro": "{n} stationer à 45 sekunder med 15 s skift imellem. Byt en øvelse, hvis I hellere vil noget andet.",
     "base": "Bygger på",
     "long_counts": "Det lange pas tæller som ét pas – ligesom A og B.",
     "ready": "Find lidt plads på gulvet. Telefonen kan ligge ved siden af jer.",
@@ -40,13 +55,15 @@
   "step": {
     "warmup": "Opvarmning",
     "cooldown": "Udstrækning",
-    "rest": "Pause",
     "next": "Næste: {name}",
     "station": "Station {n} af {total}",
     "why": "Hvorfor i jollen:",
     "seconds_left": "{n} sekunder i denne del",
     "paused": "På pause",
-    "video_label": "Animation af {name}"
+    "video_label": "Animation af {name}",
+    "switch": "SKIFT",
+    "round": "Runde {n} af {total}",
+    "switch_side": "Skift side"
   },
   "action": {
     "pause": "Pause",

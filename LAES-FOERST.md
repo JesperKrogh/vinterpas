@@ -13,7 +13,7 @@ Pakken indeholder alt, Claude Code skal bruge for at bygge **KØS Vinterpas** (v
 |---|---|---|
 | `CLAUDE.md` | Byggespecifikationen (version 9) | Claude Codes hovedinstruks |
 | `content/pas.json` | Startindhold: pas A/B, øvelser, Sådan gør du, lettere/sværere, **Træner** og **Hvorfor i jollen** (da/en), pastyper inkl. langt pas | Indlæses af appen (afsnit 1c-1d). Rettes af trænere uden kodeændring |
-| `assets/animations/*.mp4` | 12 animerede loops (960×720, 30 fps, 8 s, ingen tekst/lyd) | Vises på stationsskærmen: `autoplay muted loop playsinline` |
+| `assets/animations/*.mp4` | Animationer til stationer, opvarmning og udstrækning (960×720, 30 fps, 15-30 s, ingen tekst/lyd) | Vises i "Træn nu" og på øvelsessiderne |
 | `design/skitser.pdf` / `.html` | Øvelseskort, partnerkort, pastyper, søkort (Ven Rundt, Sjælland Rundt), køleskabsskema, app-wireframes | Visuel reference for UI og trykmateriale |
 | `design/animationer-oversigt.mp4` | Alle 12 animationer med titler | Gennemsyn |
 | `design/skitser-kilde/`, `design/animationer-kilde/` | Python-scripts, der genererer skitser og animationer | Ret figurer eller tekster og generér igen |
@@ -25,4 +25,4 @@ Pakken indeholder alt, Claude Code skal bruge for at bygge **KØS Vinterpas** (v
 - Brugeradministrationen på test.kossejlsport.dk må ikke nulstilles, så længe produktion bruger den (CLAUDE.md afsnit 0a).
 - Privatlivstekst og DPIA (`PRIVACY.md`) godkendes af bestyrelsen.
 
-Genskab skitser: `cd design/skitser-kilde && python3 build.py` (kræver Python). Genskab animationer: `pip install cairosvg && python3 design/animationer-kilde/anim.py assets/animations` (kræver ffmpeg).
+Genskab skitser: `cd design/skitser-kilde && python3 build.py` (kræver Python). Genskab animationer: `make animations` (kører i Docker).

@@ -3,7 +3,7 @@
 // The last good /api/me is cached on the device so the app still opens
 // offline (a parent in a cellar gym can log a pas; the queue syncs later).
 
-import { ApiError, fetchMe, type Me } from './api'
+import { ApiError, fetchMe, saveLocale, type Me } from './api'
 import { syncClock } from './clock'
 import { applyLocale, getLocale } from './i18n'
 
@@ -57,9 +57,15 @@ export async function loadMe(): Promise<Me> {
       if (fresh.principal.kind !== 'anon') localStorage.setItem(CACHE_KEY, JSON.stringify(fresh))
       else localStorage.removeItem(CACHE_KEY)
     } catch { /* storage full or private mode */ }
-    // The server's choice (family locale → Accept-Language → da) wins at boot,
-    // unless the visitor picked a language on this device while anonymous.
-    if (fresh.locale === 'da' || fresh.locale === 'en') applyLocale(fresh.locale)
+    // The device choice (vp_locale cookie, mirrored in localStorage) wins; the server already
+    // honours the cookie, so fresh.locale only differs when the cookie is gone. Then the
+    // explicit local choice is kept and re-saved, never flipped back to the family default.
+    const stored = localStorage.getItem('vp_locale')
+    const chosen = localStorage.getItem('vp_locale_chosen') === '1'
+    if (chosen && (stored === 'en' || stored === 'da')) {
+      applyLocale(stored)
+      if (stored !== fresh.locale) saveLocale(stored).catch(() => { /* retried next boot */ })
+    } else if (fresh.locale === 'da' || fresh.locale === 'en') applyLocale(fresh.locale)
   } catch (err) {
     offline = err instanceof ApiError && err.isNetwork
     let cached: Me | null = null

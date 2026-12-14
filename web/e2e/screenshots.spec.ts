@@ -43,10 +43,10 @@ async function homeAndTrain(page: Page, dir: string, all: boolean): Promise<void
     await shot(page, 'train-picker', dir)
   }
 
-  // A running station: past the 60 s warm-up, a few seconds into the first work step.
-  await page.goto('/traen/a?min=10')
+  // A running station: past the 60 s warm-up and the 15 s switch, a few seconds into the first work step.
+  await page.goto('/traen/a?min=9')
   await page.getByTestId('train-start').click()
-  await page.clock.runFor(64_000)
+  await page.clock.runFor(79_000)
   await expect(page.locator('.train-run[data-step="work"]')).toBeVisible()
   await shot(page, 'train-running', dir)
 

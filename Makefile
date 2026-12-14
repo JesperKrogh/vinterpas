@@ -10,7 +10,7 @@ export HOST_UID ?= $(shell id -u)
 export HOST_GID ?= $(shell id -g)
 
 .DEFAULT_GOAL := help
-.PHONY: help up down build migrate seed reset logs test test-unit test-e2e preview docs-screenshots check lint typecheck fmt i18n openapi-check rule-ids docs-check ci install-hooks shell psql ps
+.PHONY: help up down build migrate seed reset logs test test-unit test-e2e preview docs-screenshots check lint typecheck fmt i18n openapi-check rule-ids docs-check ci install-hooks animations shell psql ps
 
 help: ## List the targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
@@ -55,6 +55,11 @@ docs-screenshots: ## Regenerate docs/img/*.png (390x844, da) from the seed data;
 
 preview: ## Production build (nginx + service worker) on http://localhost:8090 for offline/push tests; stop with `docker compose --profile preview stop preview`
 	$(COMPOSE) --profile preview up -d --build preview
+
+ANIM_IMAGE := vinterpas-anim:1
+animations: ## Render the exercise animations (assets/animations/*.mp4) in Docker; KEYS="planke bro" for some only
+	docker build -q -t $(ANIM_IMAGE) design/animationer-kilde >/dev/null
+	docker run --rm -u $$(id -u):$$(id -g) -v "$(CURDIR)":/repo -w /repo $(ANIM_IMAGE) python3 -I design/animationer-kilde/anim.py assets/animations $(KEYS)
 
 install-hooks: ## Use .githooks/ (pre-push runs `make ci`; skip once with git push --no-verify)
 	git config core.hooksPath .githooks

@@ -2,6 +2,7 @@
 // today, everyone who was there) it is two taps from Home: "Log pas", then "Gem pas".
 // Saving goes through the offline outbox (offline/sync.ts), so it also works in a cellar gym.
 
+import { formatMinutes } from '../time'
 import './log.css'
 import { ApiError } from '../api'
 import { formatDate, t, tOr } from '../i18n'
@@ -9,6 +10,7 @@ import { addDays, today as appToday } from '../clock'
 import { h, icon } from '../dom'
 import { newId, saveSession, type SaveOutcome, type SessionPayload } from '../offline/sync'
 import { avatar, avatarToggle } from '../ui/avatar'
+import { baseChooser } from '../ui/baseChooser'
 import { button, withLoading } from '../ui/button'
 import { notice } from '../ui/card'
 import { openSheet } from '../ui/sheet'
@@ -30,15 +32,15 @@ export interface LogSheetOptions {
   onSaved: (outcome: SaveOutcome, payload: SessionPayload) => void
 }
 
-/** "6–10 min", "3 min" ... from content/pas.json's `minutes` (a number or {short,normal} / {min,max}); null if unknown. */
+/** "5½–9 min", "3 min" ... from content/pas.json's `minutes` (a number or {short,normal} / {min,max}); null if unknown. */
 export function kindTime(c: PasContent | null | undefined, k: Kind): string | null {
   const m = (c?.types as Record<string, { minutes?: unknown }> | undefined)?.[k]?.minutes
-  if (typeof m === 'number') return t('log.time.single', { n: m })
+  if (typeof m === 'number') return t('log.time.single', { n: formatMinutes(m) })
   if (m && typeof m === 'object') {
     const r = m as { short?: number; normal?: number; min?: number; max?: number }
     const a = r.short ?? r.min
     const b = r.normal ?? r.max
-    if (a !== undefined && b !== undefined) return t('log.time.range', { a, b })
+    if (a !== undefined && b !== undefined) return t('log.time.range', { a: formatMinutes(a), b: formatMinutes(b) })
   }
   return null
 }
@@ -80,18 +82,15 @@ export function openLogSheet(o: LogSheetOptions): void {
     typeButtons.set(k, b)
     return b
   }
+  const baseChoice = baseChooser({ content: o.content, base: longBase, labelledBy: 'log-base-label', onPick: b => { longBase = b; syncType() } })
   const baseRow = h('div', { class: 'log__base', hidden: true },
     h('span', { class: 'field__label', id: 'log-base-label' }, t('log.long.base')),
-    h('div', { class: 'segmented', role: 'group', 'aria-labelledby': 'log-base-label' },
-      (['A', 'B'] as const).map(b => h('button', {
-        type: 'button', 'aria-pressed': String(b === longBase), dataset: { base: b },
-        onClick: () => { longBase = b; syncType() },
-      }, t(`log.long.base_${b}`)))),
+    baseChoice.el,
     h('p', { class: 'small muted' }, t('log.long.counts')))
   function syncType(): void {
     for (const [k, b] of typeButtons) b.setAttribute('aria-checked', String(k === kind))
     baseRow.hidden = kind !== 'long'
-    baseRow.querySelectorAll<HTMLButtonElement>('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.base === longBase)))
+    baseChoice.sync(longBase)
   }
   const types = h('section', { class: 'log__section' },
     h('h3', { class: 'log__label', id: 'log-kind-label' }, t('log.kind.label')),

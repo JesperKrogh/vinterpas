@@ -5,7 +5,7 @@ import { BASE_URL, CSRF, PILOT_NOW, apiAs, dismissCelebration, loginViaUi, setCl
 import { buildSteps, totalSeconds } from '../src/screens/trainSteps'
 import type { PasContent } from '../src/screens/pasContent'
 
-test('buildSteps: A/B 6 and 10 min, langt pas 15, mikropas 3 (times from content/pas.json)', async () => {
+test('buildSteps: A/B 5½ and 9 min, langt pas 13½, mikropas 3 (times from content/pas.json)', async () => {
   const ctx = await request.newContext({ baseURL: BASE_URL })
   const c = await (await ctx.get('/api/content')).json() as PasContent
   await ctx.dispose()
@@ -19,17 +19,21 @@ test('buildSteps: A/B 6 and 10 min, langt pas 15, mikropas 3 (times from content
   expect(min('long', c.types.long.minutes, 'B')).toBe(c.types.long.minutes)
   expect(min('micro', c.types.micro.minutes)).toBe(c.types.micro.minutes)
   expect(buildSteps('bonus', 0, c)).toEqual([])
-  // The promised summary "min 3, normalt 10, max 15" matches the pas themselves.
-  expect([min('micro', 3), min('A', 10), min('long', 15)]).toEqual([c.time_summary.min, c.time_summary.normal, c.time_summary.max])
+  // The promised summary "min 3, normalt 9, max 13½" matches the pas themselves.
+  expect([min('micro', 3), min('A', 9), min('long', 13.5)]).toEqual([c.time_summary.min, c.time_summary.normal, c.time_summary.max])
+  expect([min('A', 5.5), min('B', 5.5), min('A', 9), min('long', 13.5, 'B')]).toEqual([5.5, 5.5, 9, 13.5])
 
-  // Mikropas: 3 × 60 s of work, no warm-up or stretch.
+  // Mikropas: 3 × (15 s switch + 45 s work), no warm-up or stretch.
   const micro = buildSteps('micro', 3, c)
-  expect(micro.map(s => [s.type, s.seconds])).toEqual([['work', 60], ['work', 60], ['work', 60]])
-  // A, 2 rounds: warm-up, 12 stations with a rest after each, stretch.
-  const a = buildSteps('A', 10, c)
+  expect(micro.map(s => [s.type, s.seconds])).toEqual([['switch', 15], ['work', 45], ['switch', 15], ['work', 45], ['switch', 15], ['work', 45]])
+  // A, 2 rounds: warm-up, a 15 s switch before each of the 12 stations, then straight to the stretch.
+  const a = buildSteps('A', 9, c)
   expect(a[0].type).toBe('warmup')
   expect(a[a.length - 1].type).toBe('cooldown')
   expect(a.filter(s => s.type === 'work')).toHaveLength(12)
+  expect(a.filter(s => s.type === 'switch')).toHaveLength(12)
+  expect(a.filter(s => s.type === 'switch').every(s => s.seconds === c.format.switch_s)).toBe(true)
+  for (let i = 0; i < a.length; i++) if (a[i].type === 'work') expect(a[i - 1].type).toBe('switch')
 })
 
 test('a guided mikropas runs to the end, is saved and leads back to Home', async ({ page }) => {
@@ -60,7 +64,7 @@ test('a guided mikropas runs to the end, is saved and leads back to Home', async
 
 test('stopping early still offers to log the pas', async ({ page }) => {
   await loginViaUi(page, 'parent-anna')
-  await page.goto('/traen/a?min=6')
+  await page.goto('/traen/a?min=5.5')
   await page.getByTestId('train-start').click()
   await page.getByTestId('train-stop').click()
   await expect(page.getByRole('button', { name: 'Log alligevel' })).toBeVisible()

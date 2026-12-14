@@ -1,7 +1,7 @@
 // "Træn nu" (plan section 2): pick a pas, then a guided session with a timer, then log it.
 //
 //   /traen                 picker (A, B, mikropas, langt pas, bonus with their times)
-//   /traen/:kind?min=N     guided session; kind a|b|micro|long|bonus, min 6|10 for A/B
+//   /traen/:kind?min=N     guided session; kind a|b|micro|long|bonus, min 5.5|9 for A/B
 //                          optional ?p=<participant_id> (who is preselected at the end)
 //                          optional ?base=A|B (which pas a langt pas / mikropas builds on)
 //
@@ -24,8 +24,10 @@ import { button, withLoading } from '../ui/button'
 import { card, notice } from '../ui/card'
 import { emptyState, errorState, skeleton } from '../ui/states'
 import { avatar, avatarToggle } from '../ui/avatar'
+import { baseChooser } from '../ui/baseChooser'
 import { newId, saveSession, type SessionPayload } from '../offline/sync'
-import { loadContent, tx, type Exercise, type PasContent } from './pasContent'
+import { animationUrl, loadContent, phaseBlock, tx, type Exercise, type PasContent } from './pasContent'
+import { formatMinutes } from '../time'
 import { loadHome, type HomeData } from './homeShared'
 import { celebrateSaved } from './celebrate'
 import { FUN_EMOJI } from './logSheet'
@@ -37,6 +39,10 @@ export { buildSteps } from './trainSteps'
 const LONG_FROM_WEEK: Record<string, number> = { 'ven-rundt': 3 }
 const KINDS: Record<string, TrainKind> = { a: 'A', b: 'B', micro: 'micro', long: 'long', bonus: 'bonus' }
 const TICK_MS = 250
+/** Holds stay on their last frame in a longer step (long/micro pas); everything else with reps repeats. */
+const HOLD_IDS = new Set(['traestamme', 'planke', 'sideplanke'])
+/** The switch screen shows the working pose, not the standing start pose. */
+const STILL_DEFAULT_S = 2.5
 const RING_R = 54
 const RING_C = 2 * Math.PI * RING_R
 
@@ -70,10 +76,10 @@ function kindPath(kind: TrainKind): string {
 function minutesText(c: PasContent, kind: TrainKind): string {
   const m = c.types
   switch (kind) {
-    case 'A': case 'B': return t('train.minutes_or', { a: m[kind].minutes.short, b: m[kind].minutes.normal })
-    case 'micro': return t('train.minutes', { n: m.micro.minutes })
-    case 'long': return t('train.minutes', { n: m.long.minutes })
-    case 'bonus': return t('train.minutes_range', { min: m.bonus.minutes.min, max: m.bonus.minutes.max })
+    case 'A': case 'B': return t('train.minutes_or', { a: formatMinutes(m[kind].minutes.short), b: formatMinutes(m[kind].minutes.normal) })
+    case 'micro': return t('train.minutes', { n: formatMinutes(m.micro.minutes) })
+    case 'long': return t('train.minutes', { n: formatMinutes(m.long.minutes) })
+    case 'bonus': return t('train.minutes_range', { min: formatMinutes(m.bonus.minutes.min), max: formatMinutes(m.bonus.minutes.max) })
   }
 }
 
@@ -106,9 +112,10 @@ function renderPicker(root: HTMLElement, q: URLSearchParams): void {
       const ts = c.time_summary
 
       const ab = (k: 'A' | 'B') => card({ title: t(`train.kind.${k}.title`), eyebrow: minutesText(c, k), text: t(`train.kind.${k}.sub`), class: 'train-pick' },
+        c.pas[k].focus ? h('p', { class: 'train-pick__focus' }, tx(c.pas[k].focus!)) : null,
         h('div', { class: 'train-pick__lengths', role: 'group', 'aria-label': t('train.picker.choose_length', { pas: t(`train.kind.${k}.title`) }) },
-          button({ label: t('train.length.short', { n: c.types[k].minutes.short }), href: `/traen/${k.toLowerCase()}?min=${c.types[k].minutes.short}${pq}`, variant: 'secondary' }),
-          button({ label: t('train.length.normal', { n: c.types[k].minutes.normal }), href: `/traen/${k.toLowerCase()}?min=${c.types[k].minutes.normal}${pq}`, variant: 'primary' })))
+          button({ label: t('train.length.short', { n: formatMinutes(c.types[k].minutes.short) }), href: `/traen/${k.toLowerCase()}?min=${c.types[k].minutes.short}${pq}`, variant: 'secondary' }),
+          button({ label: t('train.length.normal', { n: formatMinutes(c.types[k].minutes.normal) }), href: `/traen/${k.toLowerCase()}?min=${c.types[k].minutes.normal}${pq}`, variant: 'primary' })))
       const simple = (k: TrainKind) => card({
         title: t(`train.kind.${k}.title`), eyebrow: minutesText(c, k), text: t(`train.kind.${k}.sub`),
         href: `/traen/${kindPath(k)}${pq ? `?${pq.slice(1)}` : ''}`, class: 'train-pick',
@@ -118,7 +125,7 @@ function renderPicker(root: HTMLElement, q: URLSearchParams): void {
         h('div', { class: 'stack stack--sm' },
           h('h1', { class: 'page__title' }, t('train.title')),
           h('p', { class: 'lead' }, t('train.picker.lead')),
-          h('p', { class: 'train-summary' }, icon('clock'), h('span', null, t('train.picker.summary', { min: ts.min, normal: ts.normal, max: ts.max })))),
+          h('p', { class: 'train-summary' }, icon('clock'), h('span', null, t('train.picker.summary', { min: formatMinutes(ts.min), normal: formatMinutes(ts.normal), max: formatMinutes(ts.max) })))),
         ...[ab('A'), ab('B'), simple('micro'), showLong ? simple('long') : null, simple('bonus')].filter((x): x is HTMLElement => !!x),
         button({ label: t('train.picker.all_exercises'), href: '/pas', variant: 'ghost', block: true, icon: 'dumbbell' }))
     } catch (err) {
@@ -173,8 +180,7 @@ function renderSession(root: HTMLElement, kind: TrainKind, q: URLSearchParams): 
 
     function draw(): void {
       const steps = buildSteps(kind, minutes, c, { base, micro })
-      const mins = Math.round(totalSeconds(steps) / 60)
-      startBtn.querySelector('span')!.textContent = t('train.intro.start', { n: mins })
+      startBtn.querySelector('span')!.textContent = t('train.intro.start', { n: formatMinutes(Math.round(totalSeconds(steps) / 30) / 2) })
       const parts: (HTMLElement | null)[] = []
       if (kind === 'A' || kind === 'B') {
         parts.push(h('div', { class: 'field' },
@@ -183,16 +189,15 @@ function renderSession(root: HTMLElement, kind: TrainKind, q: URLSearchParams): 
             ([['short', c.types[kind].minutes.short], ['normal', c.types[kind].minutes.normal]] as const).map(([k, n]) => h('button', {
               type: 'button', 'aria-pressed': String(n === minutes), dataset: { min: String(n) },
               onClick: () => { minutes = n; draw() },
-            }, t(`train.length.${k}`, { n }))))))
+            }, t(`train.length.${k}`, { n: formatMinutes(n) }))))))
       }
       if (kind === 'long' || kind === 'micro') {
+        const chooser = baseChooser({
+          content: c, base, labelledBy: 'train-base',
+          onPick: b => { base = b; micro = c.pas[b].exercises.slice(0, 3).map(e => e.id); draw() },
+        })
         parts.push(h('div', { class: 'field' },
-          h('span', { class: 'field__label', id: 'train-base' }, t('train.intro.base')),
-          h('div', { class: 'segmented', role: 'group', 'aria-labelledby': 'train-base' },
-            (['A', 'B'] as const).map(b => h('button', {
-              type: 'button', 'aria-pressed': String(b === base),
-              onClick: () => { base = b; micro = c.pas[b].exercises.slice(0, 3).map(e => e.id); draw() },
-            }, t(`train.kind.${b}.title`))))))
+          h('span', { class: 'field__label', id: 'train-base' }, t('train.intro.base')), chooser.el))
       }
       if (kind === 'micro') {
         parts.push(h('p', { class: 'muted' }, t('train.intro.micro', { n: micro.length })))
@@ -207,7 +212,7 @@ function renderSession(root: HTMLElement, kind: TrainKind, q: URLSearchParams): 
         })))
       } else {
         const rounds = steps.filter(s => s.type === 'work').length / Math.max(1, c.pas[base].exercises.length)
-        parts.push(h('p', { class: 'muted' }, t('train.intro.rounds', { n: rounds, stations: c.pas[base].exercises.length, work: c.format.work_s, rest: c.format.rest_s })))
+        parts.push(h('p', { class: 'muted' }, t('train.intro.rounds', { n: rounds, stations: c.pas[base].exercises.length, work: c.format.work_s, switch: c.format.switch_s })))
         parts.push(h('p', { class: 'small muted' }, t('train.intro.warm_cool', { n: kind === 'long' ? '1½' : '1' })))
         if (kind === 'long') parts.push(h('p', { class: 'small muted' }, t('train.intro.long_counts')))
       }
@@ -251,7 +256,8 @@ function renderSession(root: HTMLElement, kind: TrainKind, q: URLSearchParams): 
 
   // ── The runner ──────────────────────────────────────────────────────────
   function runSession(c: PasContent, steps: Step[], base: 'A' | 'B', micro: string[]): void {
-    const totalStations = steps.filter(s => s.type === 'work').length
+    const totalRounds = Math.max(0, ...steps.map(s => s.round ?? 0))
+    const totalMs = totalSeconds(steps) * 1000
     const still = reducedMotion()
     let accumulated = 0 // ms elapsed before the current run
     let startedAt: number | null = null // Date.now() when the current run began; null = paused
@@ -286,6 +292,10 @@ function renderSession(root: HTMLElement, kind: TrainKind, q: URLSearchParams): 
 
     // ── Layout (built once, parts updated per step / tick) ────
     const progress = h('p', { class: 'train-run__progress' })
+    const barFill = h('span', { class: 'train-run__barfill' })
+    const bar = h('div', { class: 'train-run__bar', 'aria-hidden': 'true' }, barFill)
+    let lastLeft = -1
+    let swapping = false
     const phase = h('p', { class: 'train-run__phase' })
     const ringFg = svg('circle', { class: 'ring__fg', cx: '60', cy: '60', r: String(RING_R), 'stroke-dasharray': String(RING_C), 'stroke-dashoffset': '0' })
     const ringNum = h('span', { class: 'ring__num', 'aria-hidden': 'true' })
@@ -308,6 +318,7 @@ function renderSession(root: HTMLElement, kind: TrainKind, q: URLSearchParams): 
 
     const stage = h('div', { class: 'train-run' },
       h('div', { class: 'train-run__top' }, progress, stopBtn),
+      bar,
       h('div', { class: 'train-run__main' },
         phase, ring, pausedTag, title, media, text, why, swapBtn),
       h('div', { class: 'train-run__controls' }, pauseBtn, skipBtn),
@@ -315,6 +326,7 @@ function renderSession(root: HTMLElement, kind: TrainKind, q: URLSearchParams): 
     view.replaceChildren(stage)
     setTitle(t(`train.kind.${kind}.title`))
 
+    let switchCued = false
     function exerciseFor(step: Step): Exercise | null {
       return step.exerciseId ? findExercise(c, step.exerciseId) : null
     }
@@ -323,35 +335,65 @@ function renderSession(root: HTMLElement, kind: TrainKind, q: URLSearchParams): 
       const s = steps[i]
       const e = exerciseFor(s)
       stage.dataset.step = s.type
-      // A rest belongs to the station just done, so the progress line doesn't jump back and forth.
-      const station = s.station ?? (s.type === 'rest' ? steps[i - 1]?.station : undefined)
-      progress.textContent = station ? t('train.step.station', { n: station, total: totalStations }) : t(`train.step.${s.type}`)
-      phase.textContent = s.type === 'work' ? t(`train.kind.${kind}.title`) : s.type === 'rest' ? t('train.step.rest') : t(`train.step.${s.type}`)
-      swapBtn.hidden = !(kind === 'micro' && s.type === 'work')
+      // Rounds ("Runde 1 af 2") for the A/B/long pas; mikropas counts stations; warm-up and stretch name themselves.
+      progress.textContent = s.round && totalRounds > 0 ? t('train.step.round', { n: s.round, total: totalRounds })
+        : s.station ? t('train.step.station', { n: s.station, total: steps.filter(x => x.type === 'work').length })
+        : t(`train.step.${s.type}`)
+      swapBtn.hidden = !(kind === 'micro' && (s.type === 'work' || s.type === 'switch'))
       why.replaceChildren()
       text.textContent = ''
       media.replaceChildren()
-      if (s.type === 'work' && e) {
+      if (s.type === 'switch') {
+        // The big yellow "SKIFT": what comes next, with its start pose as a still.
+        phase.textContent = t('train.step.switch')
+        title.textContent = t('train.step.next', { name: e ? tx(e.name) : t('train.step.cooldown') })
+        if (e) {
+          media.append(video(`/animations/${e.id}.mp4`, tx(e.name), s.seconds, true, false, e.still_s ?? STILL_DEFAULT_S))
+          text.textContent = tx(e.how)
+        }
+      } else if (s.type === 'work' && e) {
+        phase.textContent = t(`train.kind.${kind}.title`)
         title.textContent = tx(e.name)
-        media.append(video(e))
+        media.append(video(`/animations/${e.id}.mp4`, tx(e.name), s.seconds, false, !HOLD_IDS.has(e.id)))
+        // The instruction stays visible while working ("Hold", "Skift side efter 10 sek.").
+        text.textContent = tx(e.how)
         why.append(h('strong', null, t('train.step.why')), ' ', tx(e.why))
-      } else if (s.type === 'rest') {
-        const nextName = e ? tx(e.name) : t('train.step.cooldown')
-        title.textContent = t('train.step.next', { name: nextName })
-        if (e) media.append(video(e))
       } else {
-        title.textContent = t(`train.step.${s.type}`)
-        text.textContent = tx((s.type === 'warmup' ? c.warmup : c.cooldown)[base])
+        phase.textContent = t(`train.step.${s.type}`)
+        if (s.info) {
+          title.textContent = tx(s.info.name)
+          text.textContent = tx(s.info.how)
+          if (s.info.animation) media.append(video(animationUrl(s.info.animation), tx(s.info.name), s.seconds, false, s.type === 'warmup'))
+        } else {
+          title.textContent = t(`train.step.${s.type}`)
+          const block = (s.type === 'warmup' ? c.warmup : c.cooldown)[base]
+          text.textContent = block && !phaseBlock(block) ? tx(block as { da: string; en: string }) : (phaseBlock(block) ? tx(phaseBlock(block)!.summary) : '')
+        }
       }
-      live.textContent = title.textContent
+      live.textContent = s.type === 'switch' ? `${phase.textContent}. ${title.textContent}. ${e ? tx(e.how) : ''}` : title.textContent
     }
 
-    function video(e: Exercise): HTMLElement {
+    /**
+     * A fresh <video> per step, so every clip starts at 0. Clips are drawn to the step length; only
+     * rep exercises and warm-up (loopable) repeat when the step is longer (long/micro pas). Holds and
+     * stretches stay on the last frame, so nobody "stands up" mid-hold. A still shows the pose at `stillAt` s.
+     */
+    function video(src: string, name: string, stepSeconds: number, stillFrame: boolean, loopable = false, stillAt = 0.001): HTMLElement {
       const v = h('video', {
-        class: 'train-run__video', src: `/animations/${e.id}.mp4`, muted: true, loop: true, playsinline: true,
-        autoplay: !still, preload: 'auto', 'aria-label': t('train.step.video_label', { name: tx(e.name) }),
+        class: 'train-run__video', muted: true, playsinline: true,
+        preload: stillFrame ? 'metadata' : 'auto', 'aria-label': t('train.step.video_label', { name }),
       }) as HTMLVideoElement
       v.muted = true
+      v.loop = false
+      // #t=… makes iOS paint that frame (the working pose) without playing.
+      v.src = stillFrame ? `${src}#t=${stillAt}` : src
+      if (!stillFrame) {
+        v.autoplay = !still
+        v.controls = still
+        // Only loopable clips shorter than their step keep going.
+        v.addEventListener('loadedmetadata', () => { if (loopable && isFinite(v.duration) && v.duration < stepSeconds - 0.5) v.loop = true }, { once: true })
+        if (startedAt === null) v.autoplay = false
+      }
       // No animation for this station yet: just leave the space out.
       v.addEventListener('error', () => v.remove(), { once: true })
       return v
@@ -362,12 +404,25 @@ function renderSession(root: HTMLElement, kind: TrainKind, q: URLSearchParams): 
       const pos = positionAt(steps, elapsed() / 1000)
       if (pos.index >= steps.length) { finish(); return }
       if (pos.index !== shown) {
-        if (shown !== -1) vibrate(60)
+        const first = shown === -1
         shown = pos.index
+        lastLeft = -1
+        switchCued = false
         showStep(pos.index)
+        if (!first && !swapping) vibrate(steps[pos.index].type === 'switch' ? [80, 40, 80] : 60)
+        swapping = false
       }
       const s = steps[pos.index]
       const left = Math.max(0, Math.ceil(pos.left - 1e-6))
+      // One-time cue for "switch side/leg" halfway (T-stand, side plank).
+      const sw = s.type === 'work' ? exerciseFor(s)?.switch_at_s : undefined
+      if (sw && pos.stepElapsed >= sw && !switchCued) {
+        switchCued = true; vibrate(60); live.textContent = t('train.step.switch_side')
+        text.textContent = `${t('train.step.switch_side')}. ${text.textContent}`
+      }
+      if (s.type === 'switch' && left !== lastLeft && left >= 1 && left <= 3) vibrate(30)
+      lastLeft = left
+      barFill.style.width = `${Math.min(100, (elapsed() / totalMs) * 100)}%`
       ringNum.textContent = String(left)
       ring.setAttribute('aria-label', t('train.step.seconds_left', { n: left }))
       ringFg.setAttribute('stroke-dashoffset', String(RING_C * (1 - pos.left / s.seconds)))
@@ -378,6 +433,10 @@ function renderSession(root: HTMLElement, kind: TrainKind, q: URLSearchParams): 
       pauseBtn.replaceChildren(paused ? icon('play') : h('span', { class: 'train-pause-glyph', 'aria-hidden': 'true' }), h('span', null, paused ? t('train.action.resume') : t('train.action.pause')))
       pausedTag.hidden = !paused
       stage.classList.toggle('is-paused', paused)
+      // Moving clips follow the pause; the still start pose in a switch stays as it is.
+      if (stage.dataset.step !== 'switch') {
+        media.querySelectorAll('video').forEach(v => { if (paused) v.pause(); else if (!still) void v.play().catch(() => { /* ignore */ }) })
+      }
     }
     function pause(): void {
       if (startedAt === null) return
@@ -396,11 +455,13 @@ function renderSession(root: HTMLElement, kind: TrainKind, q: URLSearchParams): 
     function swap(): void {
       const pos = positionAt(steps, elapsed() / 1000)
       const s = steps[pos.index]
-      if (!s || s.type !== 'work' || kind !== 'micro') return
+      if (!s || (s.type !== 'work' && s.type !== 'switch') || kind !== 'micro') return
       const i = (s.station ?? 1) - 1
       micro[i] = nextSwap(c, base, micro, i)
-      s.exerciseId = micro[i]
-      showStep(pos.index)
+      for (const x of steps) if (x.station === s.station) x.exerciseId = micro[i]
+      shown = -1
+      swapping = true
+      tick()
     }
 
     function stopTimer(): void {

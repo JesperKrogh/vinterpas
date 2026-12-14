@@ -5,14 +5,19 @@ Alle brugervendte ændringer pr. version. Formatet følger [Keep a Changelog](ht
 ## [Ikke udgivet]
 
 ### Ændret
-- Forsiden starter med **I dag**: dagens forslag til et pas, valg af tid (3 / 6 / 10 / 15 min) og knappen **Træn nu**. "Har I trænet? Log det" åbner Log pas som før.
-- Tiden står alle steder: 2 pas om ugen, min 3, normalt 10, max 15 minutter. Log pas viser tiden på hvert pas.
+- **Træn nu:** hver øvelse varer 20 sekunder, og derefter er der 15 sekunders **skift**: skærmen bliver gul med "SKIFT" og viser den næste øvelse. Passene tager nu 5½ / 9 / 13½ minutter (mikropas 3).
+- Animationerne af øvelserne kører i det rigtige tempo: holdeøvelser holder hele tiden, og gentagelser har et roligt tempo.
+- Sproget, du vælger (DA/EN), huskes på enheden, også efter login og genindlæsning.
+- Pas A og B fortæller, hvad de træner. Ved langt pas, mikropas og "Bygger på" i Log pas vælger man mellem to kort med fokus og øvelsernes navne.
+- Forsiden starter med **I dag**: dagens forslag til et pas, valg af tid (3 / 5½ / 9 / 13½ min) og knappen **Træn nu**. "Har I trænet? Log det" åbner Log pas som før.
+- Tiden står alle steder: 2 pas om ugen, min 3, normalt 9, max 13½ minutter. Log pas viser tiden på hvert pas.
 - Fanen Øvelser hedder nu **Træn** og starter med "Start et pas".
 - Forsiden viser **Træningsdage** og **Uger i træk**; måleuger i alt og længste streak står under.
 - Et 3. pas eller flere i samme uge fejres som "Ekstra sejlads!" (ingen ekstra point).
 - Et pas, der blev gemt uden net, tæller nu også, selvom telefonen først kommer online mere end 7 dage senere (op til 14 dage).
 
 ### Tilføjet
+- Opvarmning og udstrækning har nu en animation for hvert trin, både i Træn nu og på siden for pas A og B.
 - **Træn nu:** et guidet pas med opvarmning, nedtælling på hver øvelse, pause og udstrækning. Bagefter vælger man, hvem der var med, og gemmer passet. Mikropas kan bytte øvelser, og bonus viser forslag til lege.
 - Ugens dage på forsiden: en prik for hver dag, sejleren har trænet.
 - Testmiljøet: en admin kan logge ind som en testperson via Dev-login.

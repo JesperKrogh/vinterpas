@@ -2,7 +2,7 @@
 
 Version 0.1.0 (pilot) · 14 December 2026
 
-Two short sessions a week at home (min 3, normally 10, max 15 minutes), and the club's boat sails a bit further each time you take part. Screenshots are from test data and show the Danish interface; switch language with DA/EN at the top of the app.
+Two short sessions a week at home (min 3, normally 9, max 13½ minutes), and the club's boat sails a bit further each time you take part. Screenshots are from test data and show the Danish interface; switch language with DA/EN at the top of the app. The app remembers the choice on this device.
 
 ## 1. Get started
 1. Open the link in the invitation email. Use the email address the invitation was sent to.
@@ -32,12 +32,12 @@ Home starts with **Today**: a suggested session for your sailor (if you have mor
 
 | Time | Session |
 |---|---|
-| 3 min (min) | Micro session: 3 exercises of 1 minute |
-| 6 min (short) | Session A or B, 1 round |
-| 10 min (normal) | Session A or B, 2 rounds |
-| 15 min (max) | Long session, 3 rounds |
+| 3 min (min) | Micro session: 3 exercises of 45 seconds with a switch in between |
+| 5½ min (short) | Session A or B, 1 round |
+| 9 min (normal) | Session A or B, 2 rounds |
+| 13½ min (max) | Long session, 3 rounds |
 
-The app guides you through it: a warm-up, the exercises with 20 seconds of work and 20 seconds of rest and a drawing of each exercise, and a stretch at the end. The screen stays on, and you can pause, skip or stop. Afterwards, tap who took part and **Save session**. The **Train** tab has all sessions and exercises.
+The app guides you through it: a warm-up, the exercises with 20 seconds of work and 15 seconds to switch, and a stretch at the end. Every exercise, including the warm-up and the stretches, has a short animation that shows the movement at the right pace. During the switch the screen turns yellow with **SWITCH** and shows the next exercise, so you have time to get ready. **Session A** builds strength and stamina for hiking out; **session B** builds quick feet and balance for tacks and gybes. For the long and the micro session you choose which one it builds on. The screen stays on, and you can pause, skip or stop. Afterwards, tap who took part and **Save session**. The **Train** tab has all sessions and exercises.
 
 The goal is still 2 sessions a week. You are welcome to train on more days; extra sessions count as training days but give no extra points. Rest days are fine too. The dots under **This week's days** show which days the sailor trained, and **Training days** counts them all.
 

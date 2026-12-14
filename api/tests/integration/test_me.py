@@ -135,3 +135,26 @@ def test_dev_personas_listed(client, seeded):
 def test_unknown_api_path_is_json_404(client, seeded):
     r = client.get("/api/nope")
     assert r.status_code == 404 and r.get_json()["error"] == "not_found"
+
+
+def test_cookie_locale_beats_family_locale_for_guardian(make_app, seeded):
+    client = make_app().test_client()
+    login_as(client, "parent-anna")  # family locale da
+    client.set_cookie("vp_locale", "en")
+    assert client.get("/api/me").get_json()["locale"] == "en"
+
+
+def test_no_cookie_uses_family_locale_and_sets_cookie(make_app, seeded):
+    client = make_app().test_client()
+    login_as(client, "parent-anna")
+    client.delete_cookie("vp_locale")
+    r = client.get("/api/me")
+    assert r.get_json()["locale"] == "da"
+    assert any(h.startswith("vp_locale=da") for h in r.headers.getlist("Set-Cookie"))
+
+
+def test_child_cookie_locale_unchanged_behaviour(make_app, seeded):
+    client = make_app().test_client()
+    login_as(client, "child-ida")
+    client.set_cookie("vp_locale", "en")
+    assert client.get("/api/me").get_json()["locale"] == "en"

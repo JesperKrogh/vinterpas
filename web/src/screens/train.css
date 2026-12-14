@@ -36,7 +36,15 @@
   padding: var(--sp-3) var(--gutter) calc(var(--sp-4) + var(--safe-bottom, 0px));
   background: var(--bg);
 }
-.train-run[data-step='rest'] { background: var(--sea-50, #eef6fc); }
+.train-run[data-step='switch'] { background: var(--sun-soft, #fff3c4); }
+.train-run[data-step='switch'] .train-run__controls { background: var(--sun-soft, #fff3c4); }
+.train-run__bar { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.train-run__barfill { display: block; height: 100%; width: 0; background: var(--blue); }
+.train-run[data-step='switch'] .train-run__phase {
+  font-family: var(--font-display); font-weight: 900; font-size: clamp(2.5rem, 14vw, 4rem); letter-spacing: .06em; color: var(--navy);
+}
+.train-run[data-step='switch'] .train-run__title { font-size: var(--fs-lg, 1.25rem); }
+.train-run[data-step='switch'] .train-run__text { color: var(--navy); }
 .train-run__top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 48px; }
 .train-run__progress { margin: 0; font-weight: 700; font-size: var(--fs-sm); color: var(--text-muted); }
 .train-run__main { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--sp-3); padding-block: var(--sp-3); }
@@ -65,8 +73,10 @@
 .ring__svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .ring__bg { fill: none; stroke: var(--line); stroke-width: 10; }
 .ring__fg { fill: none; stroke: var(--blue); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 250ms linear; }
-.train-run[data-step='rest'] .ring__fg { stroke: var(--kelp); }
-.train-run[data-step='warmup'] .ring__fg, .train-run[data-step='cooldown'] .ring__fg { stroke: var(--sun-deep); }
+.train-run[data-step='switch'] .ring__fg { stroke: var(--sun-deep); }
+.train-run[data-step='switch'] .ring__bg { stroke: rgba(11, 31, 58, .15); }
+.train-run[data-step='warmup'] .ring__fg { stroke: var(--kelp); }
+.train-run[data-step='cooldown'] .ring__fg { stroke: #7b6bb5; }
 .ring--still .ring__fg { transition: none; }
 .ring__num {
   position: absolute; inset: 0; display: grid; place-items: center;

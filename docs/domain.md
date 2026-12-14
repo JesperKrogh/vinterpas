@@ -20,9 +20,11 @@
 | **Solopas** | `is_joint = false` | Sejleren er alene i passet. Tæller fuldt |
 | **Fællespas** | `is_joint = true` | Mindst to fra familien er med. Tæller fuldt for hver sejler; giver ingen ekstra point |
 | **Fælles uge** | `family_week.joint_week` | Måleuge med mindst ét fællespas. Kun til familievisning og mærker |
-| **Langt pas** | `session_log.kind = 'long'` (+ `long_base` A/B) | Valgfrit pas på ca. 15 min; tæller som ét almindeligt pas |
+| **Langt pas** | `session_log.kind = 'long'` (+ `long_base` A/B) | Valgfrit pas på ca. 13½ min; tæller som ét almindeligt pas |
 | **Træningsdag** | `active_days_total`, `days_trained` i `/api/home` (afledt af `session_log`) | En dato, hvor sejleren var med i mindst ét pas, der ikke er fortrudt. "Træningsdage" på Hjem tæller dem på tværs af ture og kan kun stige (undtagen ved fortrudt fejlregistrering). Kun visning, ingen point og ingen daglig streak (ADR-018) |
-| **Træn nu** | `/traen`, `/traen/:kind` (`web/src/screens/train.ts`) | Guidet pas med timer: opvarmning, stationer 20/20 s, udstrækning og "Hvem var med?". Gemmer et almindeligt pas. Tiderne kommer fra `content/pas.json` (min 3, normalt 10, max 15 min) |
+| **Træn nu** | `/traen`, `/traen/:kind` (`web/src/screens/train.ts`) | Guidet pas med timer: opvarmning (navngivne trin med animation), stationer med 20 s arbejde og 15 s **skift**, udstrækning (med animation) og "Hvem var med?". Gemmer et almindeligt pas. Tiderne kommer fra `content/pas.json` (min 3, normalt 9, max 13½ min) |
+| **Skift** | `format.switch_s`, trin `switch` i `trainSteps.ts` | De 15 s før hver øvelse, hvor man gør sig klar. Skærmen er gul med "SKIFT" og viser næste øvelse. Hedder ikke "pause", for pause er knappen, der stopper timeren |
+| **Fokus (pas A/B)** | `pas.A.focus`, `pas.B.focus` i `content/pas.json` | Én linje om, hvad passet træner: A = styrke og udholdenhed til at hænge ud, B = hurtige fødder og balance til slag og bomning. Vises, hvor man vælger mellem A og B |
 | **Point** | `sailor_week.points` | `min(pas i ugen, 2)` pr. sejler (R2) |
 | **Mål nået (2/2)** | `sailor_week.goal_met` | Mindst 2 pas i måleugen |
 | **Streak** | `sailor_week.streak_after` | Antal målte uger i træk (S2). I UI hedder den "Uger i træk" og står ved siden af "Træningsdage"; måleuger i alt står som undertekst (ADR-018) |

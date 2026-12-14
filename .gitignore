@@ -22,3 +22,6 @@ web/dist/
 web/e2e/results/
 .vite/
 web/e2e/shots-en/
+
+# Local scratch output (contact sheets etc.)
+/tmp/

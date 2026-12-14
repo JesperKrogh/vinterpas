@@ -114,7 +114,7 @@ CI kører kun lokalt, ikke på GitHub (ADR-017). Kør `make ci` før push. Det k
 
 1. `make docs-check`: markdownlint (`.markdownlint.jsonc`, støjende stilregler er slået fra med vilje) og tjek af døde lokale links (lychee, `--offline`, inkl. overskriftsankre).
 2. Advarsel, hvis `api/migrations/` er ændret i forhold til `origin/main` uden `docs/data-model.md`.
-3. `docker compose up -d --build --wait`, `make migrate seed` (**nulstiller den lokale database til seed-data**).
+3. `docker compose up -d --build --wait`, `make migrate seed` (**nulstiller den lokale database til seed-data**). Familiernes sprog bliver dermed dansk igen, men det sprog, du har valgt i browseren, huskes i `vp_locale`-cookien (ADR-019).
 4. `make check` (ruff, tsc, i18n, `openapi-check`, `rule-ids`), `make test-unit` og `make test-e2e`.
 
 **Automatisk før push:** `make install-hooks` (én gang pr. klon) sætter `core.hooksPath` til `.githooks/`, hvor `pre-push` kører `make ci` og afbryder pushet ved fejl. Spring over én gang med `git push --no-verify`.

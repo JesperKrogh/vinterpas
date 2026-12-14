@@ -2,6 +2,7 @@
 // loading /api/home (with an offline copy), the sections, and the Log pas flow.
 // home.ts and homeChild.ts only pick the variant.
 
+import { formatMinutes } from '../time'
 import './home.css'
 import { ApiError, del, get } from '../api'
 import { h, icon, raw } from '../dom'
@@ -350,22 +351,22 @@ function suggestion(s: HomeSailor, done: Kind[], trainedToday: boolean): { kind:
 
 interface Chip { minutes: number; label: string; kind: Kind }
 
-/** 3 / 6 / 10 / 15 minutes. The numbers come from content/pas.json; the defaults match it. */
+/** 3 / 5½ / 9 / 13½ minutes. The numbers come from content/pas.json; the defaults match it. */
 function timeChips(c: PasContent | null, ab: 'A' | 'B'): Chip[] {
   const types = (c?.types ?? {}) as Record<string, { minutes?: number | { short?: number; normal?: number } }>
   const ABm = (types[ab]?.minutes ?? {}) as { short?: number; normal?: number }
   const num = (v: unknown, d: number) => (typeof v === 'number' ? v : d)
   return [
     { minutes: num(types.micro?.minutes, 3), label: t('home.today.chip_min'), kind: 'micro' },
-    { minutes: num(ABm.short, 6), label: t('home.today.chip_short'), kind: ab },
-    { minutes: num(ABm.normal, 10), label: t('home.today.chip_normal'), kind: ab },
-    { minutes: num(types.long?.minutes, 15), label: t('home.today.chip_max'), kind: 'long' },
+    { minutes: num(ABm.short, 5.5), label: t('home.today.chip_short'), kind: ab },
+    { minutes: num(ABm.normal, 9), label: t('home.today.chip_normal'), kind: ab },
+    { minutes: num(types.long?.minutes, 13.5), label: t('home.today.chip_max'), kind: 'long' },
   ]
 }
 
 function timeLine(c: PasContent | null, goal: number): string {
-  const ts = (c as (PasContent & { time_summary?: { min: number; normal: number; max: number } }) | null)?.time_summary ?? { min: 3, normal: 10, max: 15 }
-  return t('home.today.time_line', { goal, min: ts.min, normal: ts.normal, max: ts.max })
+  const ts = (c as (PasContent & { time_summary?: { min: number; normal: number; max: number } }) | null)?.time_summary ?? { min: 3, normal: 9, max: 13.5 }
+  return t('home.today.time_line', { goal, min: formatMinutes(ts.min), normal: formatMinutes(ts.normal), max: formatMinutes(ts.max) })
 }
 
 /** The "I dag" card: today's suggestion for the selected sailor, a time to pick and the big "Træn nu" button. */
@@ -392,7 +393,7 @@ function todayCard(home: HomeData, s: HomeSailor, o: BuildOpts): HTMLElement {
   const titleText = () => trainedToday ? t('home.today.title_done')
     : weekHome ? t('home.today.title_week_home')
     : t('home.today.title', { pas: kindTitle(chip.kind === 'micro' || chip.kind === 'long' ? chip.kind : sug.kind) })
-  const subText = () => quiet ? t('home.today.title_extra', { pas: `${kindTitle(chip.kind)} (${chip.minutes} min)` }) : detail(chip)
+  const subText = () => quiet ? t('home.today.title_extra', { pas: `${kindTitle(chip.kind)} (${formatMinutes(chip.minutes)} min)` }) : detail(chip)
   const nudge = trainedToday ? t(`home.today.nudge_done${sfx}`)
     : s.sessions >= s.goal ? t(`home.today.nudge_2${sfx}`)
     : s.sessions === 1 ? t(`home.today.nudge_1${sfx}`)
@@ -423,7 +424,7 @@ function todayCard(home: HomeData, s: HomeSailor, o: BuildOpts): HTMLElement {
       titleEl.textContent = titleText()
       subEl.textContent = subText()
     },
-  }, h('strong', null, t('home.today.chip_unit', { n: c.minutes })), h('small', null, c.label)))
+  }, h('strong', null, t('home.today.chip_unit', { n: formatMinutes(c.minutes) })), h('small', null, c.label)))
 
   const logBtn = button({
     label: t(`home.today.log_link${sfx}`), variant: 'ghost', block: true,

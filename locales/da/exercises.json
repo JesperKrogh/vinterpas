@@ -1,7 +1,8 @@
 {
   "title": "Øvelser",
-  "intro": "Et pas tager 6-10 minutter. Vælg det pas, I har lyst til i dag.",
-  "format": "6 stationer · 20 sekunder på, 20 sekunder hvile",
+  "intro": "Et pas tager 5½-9 minutter. Vælg det pas, I har lyst til i dag.",
+  "format_short": "{work} s arbejde · {rest} s skift",
+  "format": "6 stationer · 20 sekunder øvelse, 15 sekunder skift",
   "counts_as": "Tæller som 1 pas",
   "minutes": "ca. {n} min",
   "type": {
@@ -13,16 +14,18 @@
   "pas": {
     "open": "Se pas {pas}",
     "stations": "{n|# station|# stationer}",
-    "round_hint": "Første gang er én runde nok. Standard er to runder, ca. 10 minutter.",
-    "rounds_learning": "Første gang: 1 runde, ca. 6 minutter",
-    "rounds_standard": "Standard: 2 runder, ca. 10 minutter",
+    "round_hint": "Første gang er én runde nok. Standard er to runder, ca. 9 minutter.",
+    "rounds_learning": "Første gang: 1 runde, ca. 5½ minutter",
+    "rounds_standard": "Standard: 2 runder, ca. 9 minutter",
     "how_it_works": "Sådan kører et pas",
-    "how_it_works_text": "Lav en øvelse i 20 sekunder, hold 20 sekunder pause, og gå videre til den næste. Når alle seks er lavet, har I taget en runde.",
+    "how_it_works_text": "Lav en øvelse i 20 sekunder. Så har I 15 sekunder til at skifte til den næste. Når alle seks er lavet, har I taget en runde.",
     "warmup": "Opvarmning",
     "cooldown": "Udstrækning",
     "stations_title": "De seks stationer",
     "station": "Station {n}",
-    "not_found": "Det pas findes ikke. Prøv pas A eller pas B."
+    "not_found": "Det pas findes ikke. Prøv pas A eller pas B.",
+    "step_seconds": "{n} s",
+    "phase_play": "Tryk på billedet for at se bevægelsen"
   },
   "long": {
     "title": "Langt pas",
@@ -30,7 +33,7 @@
   },
   "micro": {
     "title": "Mikropas",
-    "text": "{n} × 1 minut: vælg tre stationer fra pas A eller B. Perfekt, når dagen er travl. Tæller som 1 pas."
+    "text": "{n} × 1 minut: vælg tre stationer fra pas A eller B, 45 sekunder hver med et skift imellem. Perfekt, når dagen er travl. Tæller som 1 pas."
   },
   "exercise": {
     "how": "Sådan gør du",

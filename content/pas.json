@@ -3,28 +3,200 @@
   "note": "Startindhold. Tekster er afledt af research-rapporterne og bør læses igennem af en træner. video_url udfyldes, når rigtige videoer er optaget.",
   "format": {
     "work_s": 20,
-    "rest_s": 20,
+    "switch_s": 15,
     "rounds_standard": 2,
     "rounds_learning": 1
   },
   "warmup": {
     "A": {
-      "da": "Sprællemand 20 s, høje knæ 20 s, armcirkler 20 s",
-      "en": "Jumping jacks 20 s, high knees 20 s, arm circles 20 s"
+      "summary": {
+        "da": "Sprællemand 20 s, høje knæ 20 s, armcirkler 20 s",
+        "en": "Jumping jacks 20 s, high knees 20 s, arm circles 20 s"
+      },
+      "steps": [
+        {
+          "id": "sprallemand",
+          "name": {
+            "da": "Sprællemand",
+            "en": "Jumping jacks"
+          },
+          "how": {
+            "da": "Hop ud med benene og op med armene. Hop sammen igen.",
+            "en": "Jump your feet apart and your arms up. Jump back together."
+          },
+          "seconds": 20,
+          "animation": "assets/animations/sprallemand.mp4"
+        },
+        {
+          "id": "hoejeknae",
+          "name": {
+            "da": "Høje knæ",
+            "en": "High knees"
+          },
+          "how": {
+            "da": "Løb på stedet, og løft knæene højt. Arme med.",
+            "en": "Run on the spot and lift your knees high. Use your arms."
+          },
+          "seconds": 20,
+          "animation": "assets/animations/hoejeknae.mp4"
+        },
+        {
+          "id": "armcirkler",
+          "name": {
+            "da": "Armcirkler",
+            "en": "Arm circles"
+          },
+          "how": {
+            "da": "Strakte arme. Store cirkler fremad, så baglæns.",
+            "en": "Straight arms. Big circles forwards, then backwards."
+          },
+          "seconds": 20,
+          "animation": "assets/animations/armcirkler.mp4"
+        }
+      ]
     },
     "B": {
-      "da": "Sidehop/galop 20 s, hofterotationer 20 s, skulderrotationer 20 s",
-      "en": "Side gallop 20 s, hip circles 20 s, shoulder circles 20 s"
+      "summary": {
+        "da": "Sidehop/galop 20 s, hofterotationer 20 s, skulderrotationer 20 s",
+        "en": "Side gallop 20 s, hip circles 20 s, shoulder circles 20 s"
+      },
+      "steps": [
+        {
+          "id": "sidegalop",
+          "name": {
+            "da": "Sidegalop",
+            "en": "Side gallop"
+          },
+          "how": {
+            "da": "Galop sidelæns hen over gulvet og tilbage. Fødderne mødes i luften.",
+            "en": "Gallop sideways across the floor and back. Feet meet in the air."
+          },
+          "seconds": 20,
+          "animation": "assets/animations/sidegalop.mp4"
+        },
+        {
+          "id": "hofterotation",
+          "name": {
+            "da": "Hofterotation",
+            "en": "Hip circles"
+          },
+          "how": {
+            "da": "Hænderne på hofterne. Lav store cirkler med hoften, begge veje.",
+            "en": "Hands on your hips. Make big circles with your hips, both ways."
+          },
+          "seconds": 20,
+          "animation": "assets/animations/hofterotation.mp4"
+        },
+        {
+          "id": "skulderrotation",
+          "name": {
+            "da": "Skulderrotation",
+            "en": "Shoulder circles"
+          },
+          "how": {
+            "da": "Fingrene på skuldrene. Store cirkler med albuerne, fremad og baglæns.",
+            "en": "Fingers on your shoulders. Big circles with your elbows, forwards and backwards."
+          },
+          "seconds": 20,
+          "animation": "assets/animations/skulderrotation.mp4"
+        }
+      ]
     }
   },
   "cooldown": {
     "A": {
-      "da": "Hoftebøjer- og forlårsstræk, 2 × 20-30 s pr. side",
-      "en": "Hip flexor and thigh stretch, 2 × 20-30 s per side"
+      "summary": {
+        "da": "Hoftebøjer- og forlårsstræk, 2 × 20-30 s pr. side",
+        "en": "Hip flexor and thigh stretch, 2 × 20-30 s per side"
+      },
+      "steps": [
+        {
+          "id": "hoftebojer_h",
+          "name": {
+            "da": "Hoftebøjerstræk, højre",
+            "en": "Hip flexor stretch, right"
+          },
+          "how": {
+            "da": "Højre knæ i gulvet, venstre fod frem. Skub hoften lidt frem, og løft højre arm.",
+            "en": "Right knee on the floor, left foot forward. Push your hips forward a little and lift your right arm."
+          },
+          "seconds": 15,
+          "animation": "assets/animations/hoftebojer_h.mp4"
+        },
+        {
+          "id": "hoftebojer_v",
+          "name": {
+            "da": "Hoftebøjerstræk, venstre",
+            "en": "Hip flexor stretch, left"
+          },
+          "how": {
+            "da": "Venstre knæ i gulvet, højre fod frem. Skub hoften lidt frem, og løft venstre arm.",
+            "en": "Left knee on the floor, right foot forward. Push your hips forward a little and lift your left arm."
+          },
+          "seconds": 15,
+          "animation": "assets/animations/hoftebojer_v.mp4"
+        },
+        {
+          "id": "forlaarsstraek_h",
+          "name": {
+            "da": "Forlårsstræk, højre",
+            "en": "Thigh stretch, right"
+          },
+          "how": {
+            "da": "Stå på venstre ben. Tag fat om højre fod bag dig, knæet peger ned. Hold fast i noget, hvis du vipper.",
+            "en": "Stand on your left leg. Hold your right foot behind you, knee pointing down. Hold on to something if you wobble."
+          },
+          "seconds": 15,
+          "animation": "assets/animations/forlaarsstraek_h.mp4"
+        },
+        {
+          "id": "forlaarsstraek_v",
+          "name": {
+            "da": "Forlårsstræk, venstre",
+            "en": "Thigh stretch, left"
+          },
+          "how": {
+            "da": "Stå på højre ben. Tag fat om venstre fod bag dig, knæet peger ned. Hold fast i noget, hvis du vipper.",
+            "en": "Stand on your right leg. Hold your left foot behind you, knee pointing down. Hold on to something if you wobble."
+          },
+          "seconds": 15,
+          "animation": "assets/animations/forlaarsstraek_v.mp4"
+        }
+      ]
     },
     "B": {
-      "da": "World's Greatest Stretch, 3 pr. side",
-      "en": "World's Greatest Stretch, 3 per side"
+      "summary": {
+        "da": "World's Greatest Stretch, 3 pr. side",
+        "en": "World's Greatest Stretch, 3 per side"
+      },
+      "steps": [
+        {
+          "id": "worlds_greatest_h",
+          "name": {
+            "da": "World's Greatest Stretch, højre",
+            "en": "World's Greatest Stretch, right"
+          },
+          "how": {
+            "da": "Stort skridt frem med højre ben, venstre hånd i gulvet. Albuen ned mod foden, så højre arm op mod loftet. Roligt, 3 gange.",
+            "en": "Big step forward with your right leg, left hand on the floor. Elbow down to your foot, then right arm up to the ceiling. Slowly, 3 times."
+          },
+          "seconds": 30,
+          "animation": "assets/animations/worlds_greatest_h.mp4"
+        },
+        {
+          "id": "worlds_greatest_v",
+          "name": {
+            "da": "World's Greatest Stretch, venstre",
+            "en": "World's Greatest Stretch, left"
+          },
+          "how": {
+            "da": "Stort skridt frem med venstre ben, højre hånd i gulvet. Albuen ned mod foden, så venstre arm op mod loftet. Roligt, 3 gange.",
+            "en": "Big step forward with your left leg, right hand on the floor. Elbow down to your foot, then left arm up to the ceiling. Slowly, 3 times."
+          },
+          "seconds": 30,
+          "animation": "assets/animations/worlds_greatest_v.mp4"
+        }
+      ]
     }
   },
   "pas": {
@@ -61,7 +233,8 @@
             "en": "When you hike, your thighs carry you. The longer you can hold, the longer you keep the boat flat."
           },
           "animation": "assets/animations/traestamme.mp4",
-          "video_url": null
+          "video_url": null,
+          "still_s": 3
         },
         {
           "id": "planke",
@@ -119,7 +292,8 @@
             "en": "Balances the strong thighs from hiking. It protects knees and back, also when you lift the dinghy."
           },
           "animation": "assets/animations/bro.mp4",
-          "video_url": null
+          "video_url": null,
+          "still_s": 1.3
         },
         {
           "id": "arm",
@@ -208,7 +382,11 @@
           "animation": "assets/animations/superman.mp4",
           "video_url": null
         }
-      ]
+      ],
+      "focus": {
+        "da": "Styrke og udholdenhed til at hænge ud og holde båden flad",
+        "en": "Strength and stamina to hike out and keep the boat flat"
+      }
     },
     "B": {
       "title": {
@@ -243,7 +421,9 @@
             "en": "The boat moves all the time. Good balance lets you stand and move safely in it."
           },
           "animation": "assets/animations/tstand.mp4",
-          "video_url": null
+          "video_url": null,
+          "still_s": 3,
+          "switch_at_s": 10
         },
         {
           "id": "udfald",
@@ -272,7 +452,8 @@
             "en": "When you stand up and move in the boat, your legs must carry you steadily, also in waves."
           },
           "animation": "assets/animations/udfald.mp4",
-          "video_url": null
+          "video_url": null,
+          "still_s": 1.4
         },
         {
           "id": "sideplanke",
@@ -301,7 +482,8 @@
             "en": "Keeps your body straight out over the side when hiking, so you don't fold at the hip."
           },
           "animation": "assets/animations/sideplanke.mp4",
-          "video_url": null
+          "video_url": null,
+          "switch_at_s": 10
         },
         {
           "id": "birddog",
@@ -390,35 +572,39 @@
           "animation": "assets/animations/sideskridt.mp4",
           "video_url": null
         }
-      ]
+      ],
+      "focus": {
+        "da": "Hurtige fødder, balance og skift til slag og bomning",
+        "en": "Quick feet, balance and moving through tacks and gybes"
+      }
     }
   },
   "types": {
     "A": {
       "counts_as": 1,
       "minutes": {
-        "short": 6,
-        "normal": 10
+        "short": 5.5,
+        "normal": 9
       }
     },
     "B": {
       "counts_as": 1,
       "minutes": {
-        "short": 6,
-        "normal": 10
+        "short": 5.5,
+        "normal": 9
       }
     },
     "long": {
       "counts_as": 1,
-      "minutes": 15,
+      "minutes": 13.5,
       "options": {
         "da": [
           "3 runder af pas A eller B",
-          "2 runder + 5 minutters sejlerleg (knobløb, port/styrbord, trillebør-stafet)"
+          "Eller: 2 runder + 5 minutters sejlerleg (knobløb, port/styrbord, trillebør-stafet) uden timer – ca. 15 min"
         ],
         "en": [
           "3 rounds of session A or B",
-          "2 rounds + 5 minutes of a sailing game (knot race, port/starboard, wheelbarrow relay)"
+          "Or: 2 rounds + 5 minutes of a sailing game (knot race, port/starboard, wheelbarrow relay) without the timer – about 15 min"
         ]
       }
     },
@@ -450,7 +636,7 @@
   },
   "time_summary": {
     "min": 3,
-    "normal": 10,
-    "max": 15
+    "normal": 9,
+    "max": 13.5
   }
 }

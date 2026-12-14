@@ -2,7 +2,7 @@
 
 Version 0.1.0 (pilot) · 14. december 2026
 
-To korte pas om ugen derhjemme (min 3, normalt 10, max 15 minutter), og klubbens båd sejler et stykke længere, hver gang I er med. Reglerne står under **Mere > Sådan virker appen**. Skærmbillederne er fra testdata.
+To korte pas om ugen derhjemme (min 3, normalt 9, max 13½ minutter), og klubbens båd sejler et stykke længere, hver gang I er med. Reglerne står under **Mere > Sådan virker appen**. Skærmbillederne er fra testdata.
 
 ## 1. Kom i gang
 1. Åbn linket i invitationsmailen. Brug den e-mail, invitationen blev sendt til.
@@ -32,12 +32,12 @@ Forsiden starter med **I dag**: dagens forslag til et pas for jeres sejler (har 
 
 | Tid | Pas |
 |---|---|
-| 3 min (min) | Mikropas: 3 øvelser à 1 minut |
-| 6 min (kort) | Pas A eller B, 1 runde |
-| 10 min (normal) | Pas A eller B, 2 runder |
-| 15 min (max) | Langt pas, 3 runder |
+| 3 min (min) | Mikropas: 3 øvelser à 45 sekunder med skift imellem |
+| 5½ min (kort) | Pas A eller B, 1 runde |
+| 9 min (normal) | Pas A eller B, 2 runder |
+| 13½ min (max) | Langt pas, 3 runder |
 
-Appen guider jer igennem: opvarmning, øvelserne med 20 sekunders arbejde og 20 sekunders pause og en tegning af øvelsen, og til sidst udstrækning. Telefonen bliver tændt undervejs, og I kan holde pause, springe over eller stoppe. Bagefter trykker I på dem, der var med, og **Gem pas**. Fanen **Træn** har alle pas og øvelserne.
+Appen guider jer igennem: opvarmning, øvelserne med 20 sekunders arbejde og 15 sekunders skift, og til sidst udstrækning. Hver øvelse, også i opvarmning og udstrækning, har en lille animation, der viser bevægelsen i det rigtige tempo. Under skiftet bliver skærmen gul med **SKIFT** og viser den næste øvelse, så I kan nå at stille jer klar. **Pas A** giver styrke og udholdenhed til at hænge ud; **pas B** giver hurtige fødder og balance til slag og bomning. Ved langt pas og mikropas vælger I selv, hvilket af dem det bygger på. Telefonen bliver tændt undervejs, og I kan holde pause, springe over eller stoppe. Bagefter trykker I på dem, der var med, og **Gem pas**. Fanen **Træn** har alle pas og øvelserne.
 
 Målet er stadig 2 pas om ugen. Har I lyst, kan I træne flere dage; ekstra pas tæller som træningsdage, men giver ikke flere point. Hviledage er også fine. Prikkerne under **Ugens dage** viser, hvilke dage sejleren har trænet, og **Træningsdage** tæller dem alle sammen.
 

@@ -9,8 +9,8 @@ Bed en voksen om en kode. Åbn appen, tryk **Er du barn? Tryk her**, og scan kod
 
 ## Sådan træner du med appen
 1. Se **I dag** øverst: der står, hvilket pas du kan tage.
-2. Vælg tiden: 3, 6, 10 eller 15 minutter.
-3. Tryk på den store gule knap **Træn nu**. Appen viser øvelsen, tæller sekunderne ned og siger, hvornår du skal holde pause.
+2. Vælg tiden: 3, 5½, 9 eller 13½ minutter.
+3. Tryk på den store gule knap **Træn nu**. Appen viser en lille figur, der laver øvelsen, og tæller sekunderne ned. Når skærmen bliver gul og der står **SKIFT**, har du 15 sekunder til at gøre dig klar til næste øvelse.
 4. Til sidst: tryk på dem, der var med dig, og **Gem pas**.
 5. Se bøjen fylde op! To pas om ugen = ugen er hjemme.
 
