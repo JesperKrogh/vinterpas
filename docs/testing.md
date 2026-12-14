@@ -107,19 +107,21 @@ Brug admin-tidsbjælken til tidsspring.
 
 Ved testen: skriv enhed, OS-version og browser ved hver fejl, og brug appens fejlknap (den gemmer app-version, browser, OS, standalone og sidste skærm).
 
-## CI (GitHub Actions)
+## CI (lokalt)
 
-Workflow: `.github/workflows/ci.yml`, ved push og pull request til `main`. Alt kører med de samme Docker- og make-kommandoer som lokalt (`cp .env.example .env` først; standardværdierne virker uændret).
+CI kører kun lokalt, ikke på GitHub (ADR-017). Kør `make ci` før push. Det kører `scripts/ci.sh` med de samme Docker- og make-kommandoer som resten af repoet og stopper ved første fejl:
 
-| Job | Hvad |
-|---|---|
-| `docs` | `make docs-check`: markdownlint (`.markdownlint.jsonc`, støjende stilregler er slået fra med vilje) og tjek af døde lokale links (lychee, `--offline`, inkl. overskriftsankre). På pull requests: `::warning::` hvis `api/migrations/` er ændret uden `docs/data-model.md` |
-| `test` | Bygger compose-imaget, `up -d --wait`, `make migrate seed`, `make check` (ruff, tsc, i18n, `openapi-check`, `rule-ids`), `make test-unit` og `make test-e2e`. Ved fejl: logs og Playwright-resultater som artefakt |
+1. `make docs-check`: markdownlint (`.markdownlint.jsonc`, støjende stilregler er slået fra med vilje) og tjek af døde lokale links (lychee, `--offline`, inkl. overskriftsankre).
+2. Advarsel, hvis `api/migrations/` er ændret i forhold til `origin/main` uden `docs/data-model.md`.
+3. `docker compose up -d --build --wait`, `make migrate seed` (**nulstiller den lokale database til seed-data**).
+4. `make check` (ruff, tsc, i18n, `openapi-check`, `rule-ids`), `make test-unit` og `make test-e2e`.
+
+Hele kørslen tager et par minutter. Ved fejl: `make logs`, og Playwright-resultater ligger i `web/e2e/results`.
 
 Kontrollerne fra spec 16.3, der kan køres lokalt:
 
 - `make openapi-check`: `openapi.yaml` og Flask-rutetabellen har præcis de samme metode+sti-par (Flask-parametre som `<uuid:id>` normaliseres til `{id}`; `static` ignoreres). Kræver at stakken kører. Nye ruter skal altså tilføjes i `openapi.yaml` (og `docs/api.md`) i samme ændring.
 - `make rule-ids`: hvert regel-id (T1-T4, R1-R6 inkl. R2a, S0-S7), der er en overskrift i `docs/scoring.md`, skal stå i mindst én test under `api/tests` (testnavn, docstring eller kommentar, fx `test_R2a_...`).
-- `make docs-check`: som jobbet `docs`.
+- `make docs-check`: trin 1 ovenfor.
 
 PR-skabelonen (`.github/pull_request_template.md`) har afkrydsningen "Dokumentation opdateret (eller ikke relevant, fordi …)".

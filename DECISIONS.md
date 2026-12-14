@@ -12,7 +12,7 @@ Specifikationen er `CLAUDE.md` (version 9). Afvigelser fra den står her med beg
 - Frontend: SvelteKit (adapter-static) som PWA med `@vite-pwa/sveltekit`/Workbox, pnpm, Vitest, Playwright. API-typer genereres fra `backend/openapi.json` (`openapi-typescript`).
 - i18n: fælles `i18n/da.json` og `i18n/en.json` (flade nøgler, fx `"common.yes"`), brugt af både UI og push/SMS.
 - Auth: læser access-cookien (`AUTH_COOKIE_NAME`, `kos_auth`/`kos_auth_test`), verificerer JWT mod hovedsitets JWKS (`AUTH_JWKS_URL`), tjekker `iss`/`aud`/`exp` med leeway (`logbog/auth.py`, `deps.py`). Fornyelse via hovedsitets `/auth/refresh`. `dev/mock-idp/` til lokal udvikling.
-- Deploy: ét Docker-image (FastAPI serverer den byggede PWA), Docker Compose pr. miljø på `feva` (`deploy/test`, `deploy/prod`), Caddy som reverse proxy, daglige databasedumps. CI: `.github/workflows/ci.yml`.
+- Deploy: ét Docker-image (FastAPI serverer den byggede PWA), Docker Compose pr. miljø på `feva` (`deploy/test`, `deploy/prod`), Caddy som reverse proxy, daglige databasedumps. CI: `.github/workflows/ci.yml` (i Logbog; Vinterpas kører CI lokalt, ADR-017).
 
 **Brugeradministrationen = hovedsitet** (`../kossejlsport`, Flask + PostgreSQL):
 - Test kører på `https://www.test.kossejlsport.dk` (ikke `test.kossejlsport.dk`, som blot redirecter). Produktion: `https://www.kossejlsport.dk`.
@@ -102,4 +102,9 @@ Spec 4.8 og afsnit 8 nævner PDF-kort og forhåndscache af øvelser. `content/pa
 **Beslutning:** Appen sender `logged_on` (appens "i dag", da pas blev gemt) med hvert pas. Serveren måler R1 (højst 7 dage tilbage, ikke i fremtiden, backfill) og T1 (havneophold) fra `logged_on`, hvis den ligger højst 14 dage tilbage og ikke i fremtiden; ellers fra i dag. Ugelukningen genberegner en afsluttet tur i 15 dage (før 8). Backfill-vinduet (`backfill_until`) måles altid fra serverens dag, så `logged_on` kun kan redde ægte offline-pas, ikke åbne for backfill.
 **Begrundelse:** En familie, der er offline i juleferien, skal ikke miste pas, de loggede til tiden. 14 dage dækker en ferie uden at åbne for pas logget måneder tilbage.
 **Alternativer:** Afvis efter 7 dage (det gamle, mister ægte pas). Stol på klientens tidsstempel uden loft (åbner for vilkårlig tilbagedatering). Vi stoler på klienten i 14 dage, fordi appen kun måler, *om* man trænede, og ingen vinder noget.
+
+## ADR-017 – CI kører kun lokalt (14.12.2026)
+**Beslutning:** Ingen GitHub Actions. `make ci` (`scripts/ci.sh`) kører spec 16.3's kontroller og alle tests i Docker på udviklerens maskine og køres før push. GitHub er kun kodelager.
+**Begrundelse:** Jesper ønsker det. Alt kører alligevel via Docker og `make`, så lokalt og CI er det samme. Ingen runner-opsætning eller hemmeligheder på GitHub.
+**Konsekvens:** Intet tjekker automatisk et push, der springer `make ci` over. PR-skabelonen beder om, at `make ci` er grøn.
 
