@@ -1,6 +1,6 @@
 # Optional: send mail through a Postfix container on feva. remote.sh adds this file when deploy/.env
-# sets MAIL_NETWORK. That network MUST be a dedicated network holding only the mail container (e.g.
-# kos-test-mail-clients). Never a project's default network such as kos-test_default: there the
+# sets MAIL_NETWORK. That network MUST be a dedicated network holding only the mail container (the main site's
+# kos-<env>-mail-clients, relay at kos-<env>-mail:587). Never a project's default network such as kos-test_default: there the
 # names "db" and "api" resolve to the main site's containers, and ours answer to "api" for them
 # (tried 14.12.2026, rolled back). Only api and worker join it.
 services:

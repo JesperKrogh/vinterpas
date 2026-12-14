@@ -35,9 +35,9 @@ AUTH_LOGOUT_URL=https://www.test.kossejlsport.dk/auth/logout
 USERS_API_URL=https://www.test.kossejlsport.dk/api/v1
 # From www.test.kossejlsport.dk /admin/brugere -> Andre apps (app: vinterpas)
 USERS_API_TOKEN=
-# Mail: a dedicated network to a Postfix container (deploy/compose.mail.yml); empty = mail is logged only.
-MAIL_NETWORK=
-SMTP_HOST=
+# Mail through the main site's test relay on its dedicated network (deploy/compose.mail.yml).
+MAIL_NETWORK=kos-test-mail-clients
+SMTP_HOST=kos-test-mail
 SMTP_PORT=587
 SMTP_SECURITY=
 MAIL_FROM=KØS Vinterpas <vinterpas@test.kossejlsport.dk>
