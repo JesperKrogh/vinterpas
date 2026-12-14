@@ -5,7 +5,12 @@ umask 077  # .env and backups hold secrets and personal data
 ENV=${1:?env}; cmd=${2:-status}; version=${3:-}
 DIR=/srv/vinterpas/$ENV
 cd "$DIR"
-compose() { APP_VERSION="$version" docker compose -f "$DIR/deploy/compose.prod.yml" --env-file "$DIR/deploy/.env" "$@"; }
+compose() {
+  local extra=()
+  # Mail through the main site's Postfix when MAIL_NETWORK is set (deploy/compose.mail.yml).
+  grep -q '^MAIL_NETWORK=.' "$DIR/deploy/.env" 2>/dev/null && extra=(-f "$DIR/deploy/compose.mail.yml")
+  APP_VERSION="$version" docker compose -f "$DIR/deploy/compose.prod.yml" "${extra[@]}" --env-file "$DIR/deploy/.env" "$@"
+}
 
 init_env() {
   [ -f deploy/.env ] && return
@@ -30,12 +35,13 @@ AUTH_LOGOUT_URL=https://www.test.kossejlsport.dk/auth/logout
 USERS_API_URL=https://www.test.kossejlsport.dk/api/v1
 # From www.test.kossejlsport.dk /admin/brugere -> Andre apps (app: vinterpas)
 USERS_API_TOKEN=
-# Not set up yet: mail fails and is logged. Test only mails MAIL_ALLOW.
-SMTP_HOST=
-SMTP_PORT=25
+# Mail through the main site's test Postfix (deploy/compose.mail.yml). Test only mails MAIL_ALLOW.
+MAIL_NETWORK=kos-test_default
+SMTP_HOST=mail
+SMTP_PORT=587
 SMTP_SECURITY=
-MAIL_FROM=KØS Vinterpas <vinterpas@kossejlsport.dk>
-MAIL_ALLOW=
+MAIL_FROM=KØS Vinterpas <vinterpas@test.kossejlsport.dk>
+MAIL_ALLOW=*@krogh.cc
 # Test: VAPID keys are generated once and kept in the database (app_setting).
 PUSH_ENABLED=true
 VAPID_SUBJECT=mailto:vinterpas@kossejlsport.dk

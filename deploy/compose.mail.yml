@@ -1,0 +1,12 @@
+# Optional: send mail through the main site's Postfix on feva (kos-<env>-mail) instead of an external
+# SMTP server. remote.sh adds this file when deploy/.env sets MAIL_NETWORK (e.g. kos-test_default);
+# then SMTP_HOST=mail and SMTP_PORT=587. Only api and worker join that network.
+services:
+  api:
+    networks: [default, mail]
+  worker:
+    networks: [default, mail]
+networks:
+  mail:
+    external: true
+    name: ${MAIL_NETWORK:?}

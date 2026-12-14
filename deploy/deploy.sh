@@ -26,6 +26,7 @@ docker save "vinterpas-api:$ENV" "vinterpas-web:$ENV" | gzip -1 | ssh -o BatchMo
 echo "==> Uploading compose file and remote script"
 ssh -o BatchMode=yes "$HOST" "sudo mkdir -p $DIR/deploy"
 ssh -o BatchMode=yes "$HOST" "sudo tee $DIR/deploy/compose.prod.yml >/dev/null" < deploy/compose.prod.yml
+ssh -o BatchMode=yes "$HOST" "sudo tee $DIR/deploy/compose.mail.yml >/dev/null" < deploy/compose.mail.yml
 ssh -o BatchMode=yes "$HOST" "sudo tee $DIR/remote.sh >/dev/null" < deploy/remote.sh
 
 echo "==> Deploying"

@@ -79,6 +79,7 @@ ssh feva 'sudo bash /srv/vinterpas/test/remote.sh test status'   # eller: logs a
 - Første deploy på test opretter `/srv/vinterpas/test/deploy/.env` med nye hemmeligheder og kører seed. Produktion kræver, at `deploy/.env` findes i forvejen.
 - Før hver senere deploy tages et `pg_dump` i `/srv/vinterpas/<env>/backups/` (de 5 nyeste gemmes, kun root kan læse dem).
 - Containerne har hukommelsesgrænser (`mem_limit` i `deploy/compose.prod.yml`), så de ikke kan presse hovedsitet og Logbog ud.
+- Mail på test går gennem hovedsitets Postfix (`kos-test-mail`): `MAIL_NETWORK=kos-test_default`, `SMTP_HOST=mail`, `SMTP_PORT=587`, afsender `vinterpas@test.kossejlsport.dk`, og kun til `MAIL_ALLOW` (`*@krogh.cc`). `remote.sh` tilføjer `deploy/compose.mail.yml`, når `MAIL_NETWORK` er sat.
 - Caddy-blokken for test ligger i `/srv/caddy/Caddyfile` (backup `Caddyfile.bak-20261214-vinterpas-test`).
 
 ## Opdatering (deploy), manuelt
