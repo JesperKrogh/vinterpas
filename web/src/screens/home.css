@@ -54,6 +54,10 @@ button.sailor-chip:active { transform: scale(0.98); }
 
 .home__stats .stat { padding: var(--sp-3); }
 .home__stats .stat__label { font-size: 0.6875rem; letter-spacing: 0.04em; }
+/* Phone: three stats share ~360px, so the icon goes above the label and long words (TRÆNINGSDAGE) keep clear of the edge. */
+@media (max-width: 599px) {
+  .home__stats .stat__label { flex-direction: column; align-items: flex-start; gap: 2px; font-size: 0.625rem; letter-spacing: 0; }
+}
 .home__stats .stat__value { font-size: var(--fs-lg); }
 .home__stats .stat__value small { font-size: var(--fs-xs); }
 .home__streak-note { margin-top: calc(var(--sp-2) * -1); }
