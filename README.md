@@ -112,6 +112,7 @@ iOS-push testes kun på testmiljøet med appen lagt på hjemmeskærmen (spec afs
 |---|---|
 | [CLAUDE.md](CLAUDE.md) | Specifikationen (v9). Reglerne i afsnit 6-7 er kun uddybet i `docs/scoring.md` |
 | [DECISIONS.md](DECISIONS.md) | Arkitekturbeslutninger (ADR), aldrig slettet |
+| [docs/overblik.md](docs/overblik.md) | Kort overblik til bestyrelse, trænere og nye frivillige: formål, brugere, træningen, en typisk uge, privatliv, status |
 | [docs/architecture.md](docs/architecture.md) | Overblik, login, hvor data ligger, mappestruktur |
 | [docs/domain.md](docs/domain.md) | Ordbog: tur, måleuge, sejler, fællespas, joker ... |
 | [docs/scoring.md](docs/scoring.md) | Regler T1-T4, R1-R6, S0-S7 med regnede eksempler |

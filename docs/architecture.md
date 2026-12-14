@@ -1,6 +1,6 @@
 # Arkitektur
 
-> Version 1 · 13.12.2026 · gælder spec v9 og ADR-001 til ADR-013. Stakken er hovedsitets (ADR-011): Flask, ren SQL, vanilla TypeScript.
+> Version 2 · 14.12.2026 · gælder spec v9 og ADR-001 til ADR-019. Et ikke-teknisk overblik står i [overblik.md](overblik.md). Stakken er hovedsitets (ADR-011): Flask, ren SQL, vanilla TypeScript.
 
 ## Overblik
 
@@ -88,8 +88,9 @@ Logbog bruger samme hovedsite og samme cookie, men har sin egen database og sine
 | Falsk tid (kun lokal/test) | `app_setting['fake_now']` | Tilsidesætter `FAKE_NOW` |
 | VAPID-nøgler | Miljøvariabler (test/prod). Lokalt: `app_setting['vapid_keys']` | Aldrig i git |
 | Signeringsnøgle til afmeldingslink | `app_setting['mail_signing_key']` | Genereres én gang |
-| Øvelser (tekst, trin, "hvorfor i jollen") | `content/pas.json` | Ligger i image'et, hentes via `GET /api/content` (ETag, 5 min cache) |
-| Øvelsesvideoer | `assets/animations/*.mp4` | Serveres som `/animations/…` |
+| Øvelser (tekst, trin, "hvorfor i jollen", fokus for A/B, opvarmning/udstrækning som trin, tider: `format`, `types.*.minutes`, `time_summary`) | `content/pas.json` | Ligger i image'et, hentes via `GET /api/content` (ETag, 5 min cache) |
+| Øvelsesanimationer (20 s pr. station, 15-30 s for opvarmning/udstrækning) | `assets/animations/*.mp4` | Serveres som `/animations/…`. Laves af `design/animationer-kilde/anim.py` med `make animations` (ADR-019) |
+| Sprogvalg | Cookie `vp_locale` + `localStorage` (enhedens valg) og `family.locale` (mail/push) | Enhedens valg vinder ved visning (ADR-019) |
 | Tekster da/en | `locales/{da,en}/<område>.json` | Flettes af både API (`i18n.py`) og web (`i18n.ts`); ADR-012 |
 | Offline-kø for pas | Browserens IndexedDB (`vinterpas` / `outbox`) | Sendes igen med samme uuid; serveren upserter |
 | Mails | Sendes via SMTP, gemmes ikke | `notification_log` har kun kanal, type og tidspunkt, aldrig indhold |
@@ -156,11 +157,15 @@ locales/da, locales/en    tekster pr. område
 content/pas.json          øvelserne
 assets/animations/        øvelsesvideoer
 deploy/                   compose.prod.yml, README.md (Caddy, deploy/.env)
-design/                   skitser og kildefiler til animationer (ikke en del af appen)
+design/                   skitser og kildefiler til animationer (`make animations`; selve appen bruger kun assets/animations)
 docs/                     denne dokumentation
 scripts/check-i18n.mjs    nøgletjek (da/en og brugte nøgler)
 docker-compose.yml        lokal stak; Dockerfile.api (dev/test/prod) og Dockerfile.web
 ```
+
+## Træn nu (guidet pas)
+
+Hjem ("I dag") foreslår dagens pas ud fra sejlerens uge og linker til `/traen/<a|b|micro|long|bonus>?min=…`. Skærmen `web/src/screens/train.ts` bygger trinene med `buildSteps()` i `trainSteps.ts` (opvarmning → 6 × (15 s skift + 20 s arbejde) pr. runde → udstrækning), så tiderne i `content/pas.json` og timeren altid stemmer (en test checker det). Timeren regner på tidsstempler, så den tåler baggrundsfaner. Den holder skærmen tændt med Wake Lock og pauser, hvis siden skjules. Til sidst gemmes passet via den samme offline-kø som Log pas. Hjem får `days_trained` og `active_days_total` fra `/api/home` til "Ugens dage" og "Træningsdage" (kun visning, påvirker ikke point; ADR-018).
 
 ## Frontend
 
