@@ -106,5 +106,5 @@ Spec 4.8 og afsnit 8 nævner PDF-kort og forhåndscache af øvelser. `content/pa
 ## ADR-017 – CI kører kun lokalt (14.12.2026)
 **Beslutning:** Ingen GitHub Actions. `make ci` (`scripts/ci.sh`) kører spec 16.3's kontroller og alle tests i Docker på udviklerens maskine og køres før push. GitHub er kun kodelager.
 **Begrundelse:** Jesper ønsker det. Alt kører alligevel via Docker og `make`, så lokalt og CI er det samme. Ingen runner-opsætning eller hemmeligheder på GitHub.
-**Konsekvens:** Intet tjekker automatisk et push, der springer `make ci` over. PR-skabelonen beder om, at `make ci` er grøn.
+**Konsekvens:** `make install-hooks` slår en pre-push-hook til (`.githooks/pre-push`), der kører `make ci`. Den skal slås til i hver klon, og `--no-verify` springer den over. PR-skabelonen beder om, at `make ci` er grøn.
 

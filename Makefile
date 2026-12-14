@@ -10,7 +10,7 @@ export HOST_UID ?= $(shell id -u)
 export HOST_GID ?= $(shell id -g)
 
 .DEFAULT_GOAL := help
-.PHONY: help up down build migrate seed reset logs test test-unit test-e2e preview check lint typecheck fmt i18n openapi-check rule-ids docs-check ci shell psql ps
+.PHONY: help up down build migrate seed reset logs test test-unit test-e2e preview check lint typecheck fmt i18n openapi-check rule-ids docs-check ci install-hooks shell psql ps
 
 help: ## List the targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
@@ -50,6 +50,9 @@ test-e2e: ## Playwright end-to-end tests (web/e2e) in the Playwright container; 
 
 preview: ## Production build (nginx + service worker) on http://localhost:8090 for offline/push tests; stop with `docker compose --profile preview stop preview`
 	$(COMPOSE) --profile preview up -d --build preview
+
+install-hooks: ## Use .githooks/ (pre-push runs `make ci`; skip once with git push --no-verify)
+	git config core.hooksPath .githooks
 
 ci: ## Local CI: docs-check, migration/doc warning, stack up, migrate+seed, check, test-unit, test-e2e (reseeds the db)
 	sh scripts/ci.sh

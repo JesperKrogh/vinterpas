@@ -116,6 +116,8 @@ CI kører kun lokalt, ikke på GitHub (ADR-017). Kør `make ci` før push. Det k
 3. `docker compose up -d --build --wait`, `make migrate seed` (**nulstiller den lokale database til seed-data**).
 4. `make check` (ruff, tsc, i18n, `openapi-check`, `rule-ids`), `make test-unit` og `make test-e2e`.
 
+**Automatisk før push:** `make install-hooks` (én gang pr. klon) sætter `core.hooksPath` til `.githooks/`, hvor `pre-push` kører `make ci` og afbryder pushet ved fejl. Spring over én gang med `git push --no-verify`.
+
 Hele kørslen tager et par minutter. Ved fejl: `make logs`, og Playwright-resultater ligger i `web/e2e/results`.
 
 Kontrollerne fra spec 16.3, der kan køres lokalt:
