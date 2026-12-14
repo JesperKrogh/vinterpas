@@ -1,5 +1,7 @@
 // The app frame around every screen: env bar (local/test), top bar, the
-// <main> the router renders into, and the bottom tab bar.
+// <main> the router renders into, and the navigation: a bottom tab bar on a
+// phone, a rail (tablet) or sidebar (desktop) from 600 px (ADR-022). Both
+// navs are in the DOM; CSS shows the one that fits the width.
 
 import { h } from './dom'
 import { formatDate, formatTime, t } from './i18n'
@@ -7,6 +9,7 @@ import { now } from './clock'
 import { getMe, isLocalOrTest } from './state'
 import { topbar } from './ui/topbar'
 import { tabbar, type TabKey } from './ui/tabbar'
+import { sidenav } from './ui/sidenav'
 
 export interface ChromeOptions {
   /** 'app' = top bar (+ tab bar when logged in), 'bare' = full-bleed screen (landing, onboarding) */
@@ -15,6 +18,8 @@ export interface ChromeOptions {
   title: string
   subtitle?: string
   back?: string
+  /** Content width on tablet/desktop: 'read' (~720 px, default) or 'wide' (dashboards, ~1200 px). */
+  width?: 'read' | 'wide'
 }
 
 let main: HTMLElement | null = null
@@ -25,9 +30,10 @@ export function renderShell(root: HTMLElement, o: ChromeOptions): HTMLElement {
   const loggedIn = me.principal.kind !== 'anon'
   const showTabs = o.chrome === 'app' && loggedIn
   main = h('main', { class: 'app__main', id: 'main', tabindex: '-1' })
-  const frame = h('div', { class: ['app', showTabs ? 'app--tabs' : '', o.chrome === 'bare' ? 'app--bare' : ''] },
+  const frame = h('div', { class: ['app', showTabs ? 'app--tabs app--nav' : '', o.chrome === 'bare' ? 'app--bare' : '', o.width === 'wide' ? 'app--wide' : ''] },
     h('a', { class: 'skip-link', href: '#main' }, t('common.action.skip_to_content')),
     envBar(),
+    showTabs ? sidenav(o.tab) : null,
     o.chrome === 'app' ? topbar({ title: o.title, subtitle: o.subtitle, back: o.back, menu: loggedIn }) : null,
     main,
     showTabs ? tabbar(o.tab) : null)

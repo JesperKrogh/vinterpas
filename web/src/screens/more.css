@@ -115,3 +115,75 @@
 .phase-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
 .phase-steps__item { display: flex; gap: 12px; align-items: center; }
 .phase-steps__video { flex: 0 0 96px; width: 96px; height: 72px; object-fit: cover; border-radius: var(--r-md); background: #fff; box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+
+/* ── Wide layouts (ADR-022) ──────────────────────────────────────────────── */
+
+/* Søkort: the map on the left, the numbers beside it (desktop). */
+@media (min-width: 600px) {
+  .sc__caption { left: var(--sp-4); top: var(--sp-4); font-size: var(--fs-sm); }
+}
+@media (min-width: 1024px) {
+  .sc-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "map top" "map rest";
+    align-items: start;
+    gap: var(--sp-6) var(--sp-8);
+  }
+  .sc-layout__top { grid-area: top; }
+  .sc-layout__map { grid-area: map; position: sticky; top: calc(64px + var(--sp-6)); }
+  .sc-layout__rest { grid-area: rest; }
+  .sc__svg { max-height: calc(100dvh - 64px - var(--sp-16)); margin-inline: auto; }
+}
+
+/* Mærker: more medals per row as the screen grows. */
+@media (min-width: 600px) {
+  .badge-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--sp-6) var(--sp-4); }
+  .badge__medal { max-width: 120px; }
+}
+
+/* Øvelser: the pas cards side by side from tablet width. */
+@media (min-width: 600px) {
+  .ex-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: var(--sp-4); }
+  .phase-steps { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .phase-steps__video { flex-basis: 120px; width: 120px; height: 90px; }
+}
+/* Pas A/B: stations on the left, warm-up and stretching on the right (desktop). */
+@media (min-width: 1024px) {
+  .ex-pas {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-areas: "head head" "st warm" "st cool" "back .";
+    grid-template-rows: auto auto 1fr auto;
+    align-items: start;
+    gap: var(--sp-6) var(--sp-8);
+  }
+  .ex-pas__head { grid-area: head; }
+  .ex-pas__warm { grid-area: warm; }
+  .ex-pas__cool { grid-area: cool; }
+  .ex-pas__stations { grid-area: st; }
+  .ex-pas__back { grid-area: back; justify-self: start; }
+  .ex-pas .phase-steps { grid-template-columns: 1fr; }
+}
+/* One exercise: the animation on the left, the text beside it (desktop). */
+@media (min-width: 1024px) {
+  .ex-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--sp-5) var(--sp-8);
+  }
+  .ex-detail > * { grid-column: 2; }
+  .ex-detail > .ex-media { grid-column: 1; grid-row: 1 / span 5; position: sticky; top: calc(64px + var(--sp-6)); }
+}
+
+/* Admin: pilot status as a dashboard; the tour picker does not need the full width. */
+@media (min-width: 1024px) {
+  .adm-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4); }
+  .adm-csv { width: auto; align-self: flex-start; }
+}
+@media (min-width: 600px) {
+  .page > .field:first-child { max-width: 420px; }
+  .adm-menu { min-height: 72px; }
+}

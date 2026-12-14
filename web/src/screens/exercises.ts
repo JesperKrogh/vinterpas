@@ -34,7 +34,7 @@ export function render(root: HTMLElement, params: Params): void {
         h('h1', { class: 'page__title' }, t('exercises.title')),
         h('p', { class: 'lead' }, t('exercises.intro')),
         h('p', { class: 'caption' }, t('exercises.format'))),
-      h('div', { class: 'stack' }, (['A', 'B'] as const).map(k => card({
+      h('div', { class: 'stack ex-cards' }, (['A', 'B'] as const).map(k => card({
         eyebrow: t(`exercises.type.${k.toLowerCase()}`),
         title: tx(c.pas[k].title),
         icon: 'dumbbell',
@@ -43,11 +43,12 @@ export function render(root: HTMLElement, params: Params): void {
       }, c.pas[k].focus ? h('p', { class: 'card__text' }, tx(c.pas[k].focus!)) : null,
         h('p', { class: 'card__text' }, `${t('exercises.pas.stations', { n: c.pas[k].exercises.length })} · ${t('exercises.pas.rounds_standard')}`),
         h('span', { class: 'chip chip--kelp' }, t('exercises.counts_as'))))),
-      card({ tone: 'sea', icon: 'clock', title: t('exercises.long.title'), level: 2, text: t('exercises.long.text', { n: formatMinutes(c.types.long.minutes) }) },
-        h('ul', { class: 'bullets' }, (c.types.long.options[getLocale()] ?? []).map(o => h('li', null, o))),
-        h('span', { class: 'chip chip--kelp' }, t('exercises.counts_as'))),
-      card({ tone: 'sea', icon: 'sparkles', title: t('exercises.micro.title'), level: 2, text: t('exercises.micro.text', { n: 3 }) },
-        h('span', { class: 'chip chip--kelp' }, t('exercises.counts_as'))),
+      h('div', { class: 'stack stack--lg ex-cards' },
+        card({ tone: 'sea', icon: 'clock', title: t('exercises.long.title'), level: 2, text: t('exercises.long.text', { n: formatMinutes(c.types.long.minutes) }) },
+          h('ul', { class: 'bullets' }, (c.types.long.options[getLocale()] ?? []).map(o => h('li', null, o))),
+          h('span', { class: 'chip chip--kelp' }, t('exercises.counts_as'))),
+        card({ tone: 'sea', icon: 'sparkles', title: t('exercises.micro.title'), level: 2, text: t('exercises.micro.text', { n: 3 }) },
+          h('span', { class: 'chip chip--kelp' }, t('exercises.counts_as')))),
       h('p', { class: 'caption center' }, t('exercises.format_short', { work: f.work_s, rest: f.switch_s })))
   }
 
@@ -59,8 +60,9 @@ export function render(root: HTMLElement, params: Params): void {
     }
     const { key, pas } = found
     const lower = key.toLowerCase()
+    view.classList.add('ex-pas')
     view.replaceChildren(
-      h('div', { class: 'stack stack--sm' },
+      h('div', { class: 'stack stack--sm ex-pas__head' },
         h('span', { class: 'eyebrow' }, t(`exercises.type.${lower}`)),
         h('h1', { class: 'page__title' }, tx(pas.title)),
         h('p', { class: 'muted' }, t('exercises.pas.how_it_works_text')),
@@ -68,16 +70,16 @@ export function render(root: HTMLElement, params: Params): void {
           h('span', { class: 'chip' }, t('exercises.pas.rounds_learning')),
           h('span', { class: 'chip chip--navy' }, t('exercises.pas.rounds_standard')),
           h('span', { class: 'chip chip--kelp' }, t('exercises.counts_as')))),
-      phaseCard('flame', t('exercises.pas.warmup'), c.warmup[key]),
-      h('section', { class: 'stack stack--sm', 'aria-labelledby': 'ex-st' },
+      phaseCard('flame', t('exercises.pas.warmup'), c.warmup[key], 'ex-pas__warm'),
+      h('section', { class: 'stack stack--sm ex-pas__stations', 'aria-labelledby': 'ex-st' },
         h('div', { class: 'section-title' }, h('h2', { id: 'ex-st' }, t('exercises.pas.stations_title')), h('span', { class: 'caption' }, t('exercises.format'))),
         h('ol', { class: 'list' }, pas.exercises.map((e, i) =>
           h('li', null, h('a', { class: 'list__item station', href: `/pas/${lower}/${e.id}` },
             h('span', { class: 'station__n', 'aria-hidden': 'true' }, String(i + 1)),
             h('span', { class: 'list__label' }, tx(e.name), h('span', { class: 'caption station__sub' }, tx(e.trains))),
             h('span', { class: 'list__chev', 'aria-hidden': 'true' }, '›')))))),
-      phaseCard('heart', t('exercises.pas.cooldown'), c.cooldown[key]),
-      button({ label: t('exercises.title'), href: '/pas', variant: 'secondary', icon: 'chevronLeft' }))
+      phaseCard('heart', t('exercises.pas.cooldown'), c.cooldown[key], 'ex-pas__cool'),
+      button({ label: t('exercises.title'), href: '/pas', variant: 'secondary', icon: 'chevronLeft', class: 'ex-pas__back' }))
   }
 
   void load()
@@ -85,10 +87,10 @@ export function render(root: HTMLElement, params: Params): void {
 
 /** Warm-up or stretching: the summary and, when the content has them, each
  * step with a still of its animation that plays when tapped. */
-function phaseCard(iconName: 'flame' | 'heart', title: string, v: PhaseBlock | L10n | undefined): HTMLElement {
+function phaseCard(iconName: 'flame' | 'heart', title: string, v: PhaseBlock | L10n | undefined, cls = ''): HTMLElement {
   const block = phaseBlock(v)
-  if (!block) return card({ icon: iconName, title, text: tx(v as L10n | undefined), level: 2, tone: 'flat' })
-  return card({ icon: iconName, title, text: tx(block.summary), level: 2, tone: 'flat' },
+  if (!block) return card({ icon: iconName, title, text: tx(v as L10n | undefined), level: 2, tone: 'flat', class: cls })
+  return card({ icon: iconName, title, text: tx(block.summary), level: 2, tone: 'flat', class: cls },
     h('p', { class: 'caption' }, t('exercises.pas.phase_play')),
     h('ol', { class: 'phase-steps' }, block.steps.map(s => {
       const media = s.animation

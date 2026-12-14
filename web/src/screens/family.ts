@@ -43,10 +43,13 @@ export function render(root: HTMLElement): void {
     const others = data.participants.filter(p => p.kind !== 'sailor' && p.account_type !== 'guardian')
     view.replaceChildren(
       h('div', { class: 'stack stack--sm' }, h('h1', { class: 'page__title' }, data.family.display_name), h('p', { class: 'page__lead' }, t('family.lead'))),
+      // Desktop: sailors on the left, the other people beside them (ADR-022); a plain stack on a phone.
+      h('div', { class: 'split family-cols' },
       h('section', { class: 'stack', 'aria-labelledby': 'sailors-h' },
         h('div', { class: 'section-title' }, h('h2', { id: 'sailors-h' }, t('family.sailors'))),
         sailors.length ? sailors.map(s => sailorCard(s)) : emptyState({ art: 'calm', title: t('family.no_sailors.title'), text: t('family.no_sailors.text') }),
         button({ label: t('family.add_sailor'), icon: 'plus', block: true, onClick: () => openParticipantForm({ kind: 'sailor', onSubmit: async p => { await post('/api/family/participants', p); void load() } }) })),
+      h('div', { class: 'stack stack--lg' },
       h('section', { class: 'stack', 'aria-labelledby': 'others-h' },
         h('div', { class: 'section-title' }, h('h2', { id: 'others-h' }, t('family.others'))),
         h('p', { class: 'small muted' }, t('family.others_hint')),
@@ -57,7 +60,7 @@ export function render(root: HTMLElement): void {
         h('div', { class: 'list' }, data.guardians.map(g => h('div', { class: 'list__item' },
           h('span', { class: 'list__icon', 'aria-hidden': 'true' }, icon('user')), h('span', { class: 'list__label' }, g.first_name),
           h('span', { class: 'list__meta' }, t(g.role === 'primary' ? 'family.role_primary' : 'family.role_secondary'))))),
-        h('a', { class: 'btn btn--ghost btn--block', href: '/indstillinger' }, icon('settings'), h('span', null, t('family.to_settings')))))
+        h('a', { class: 'btn btn--ghost btn--block', href: '/indstillinger' }, icon('settings'), h('span', null, t('family.to_settings')))))))
   }
 
   function sailorCard(s: Member): HTMLElement {

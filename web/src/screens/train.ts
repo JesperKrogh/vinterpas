@@ -113,23 +113,23 @@ function renderPicker(root: HTMLElement, q: URLSearchParams): void {
       const showLong = !me.tour || !week || week.seq >= (LONG_FROM_WEEK[me.tour.key] ?? 1)
       const ts = c.time_summary
 
-      const ab = (k: 'A' | 'B') => card({ title: t(`train.kind.${k}.title`), eyebrow: minutesText(c, k), text: t(`train.kind.${k}.sub`), class: 'train-pick' },
+      const ab = (k: 'A' | 'B') => card({ title: t(`train.kind.${k}.title`), eyebrow: minutesText(c, k), text: t(`train.kind.${k}.sub`), class: 'train-pick train-pick--ab' },
         c.pas[k].focus ? h('p', { class: 'train-pick__focus' }, tx(c.pas[k].focus!)) : null,
         h('div', { class: 'train-pick__lengths', role: 'group', 'aria-label': t('train.picker.choose_length', { pas: t(`train.kind.${k}.title`) }) },
           button({ label: t('train.length.short', { n: formatMinutes(c.types[k].minutes.short) }), href: `/traen/${k.toLowerCase()}?min=${c.types[k].minutes.short}${pq}`, variant: 'secondary' }),
           button({ label: t('train.length.normal', { n: formatMinutes(c.types[k].minutes.normal) }), href: `/traen/${k.toLowerCase()}?min=${c.types[k].minutes.normal}${pq}`, variant: 'primary' })))
       const simple = (k: TrainKind) => card({
         title: t(`train.kind.${k}.title`), eyebrow: minutesText(c, k), text: t(`train.kind.${k}.sub`),
-        href: `/traen/${kindPath(k)}${pq ? `?${pq.slice(1)}` : ''}`, class: 'train-pick',
+        href: `/traen/${kindPath(k)}${pq ? `?${pq.slice(1)}` : ''}`, class: `train-pick train-pick--simple train-pick--${k}`,
       })
 
       view.replaceChildren(
-        h('div', { class: 'stack stack--sm' },
+        h('div', { class: 'stack stack--sm train-picker__head' },
           h('h1', { class: 'page__title' }, t('train.title')),
           h('p', { class: 'lead' }, t('train.picker.lead')),
           h('p', { class: 'train-summary' }, icon('clock'), h('span', null, t('train.picker.summary', { min: formatMinutes(ts.min), normal: formatMinutes(ts.normal), max: formatMinutes(ts.max) })))),
         ...[ab('A'), ab('B'), simple('micro'), showLong ? simple('long') : null, simple('bonus')].filter((x): x is HTMLElement => !!x),
-        button({ label: t('train.picker.all_exercises'), href: '/pas', variant: 'ghost', block: true, icon: 'dumbbell' }))
+        button({ label: t('train.picker.all_exercises'), href: '/pas', variant: 'ghost', block: true, icon: 'dumbbell', class: 'train-picker__all' }))
     } catch (err) {
       view.replaceChildren(errorState(err, () => void load()))
     }
@@ -313,7 +313,7 @@ function renderSession(root: HTMLElement, kind: TrainKind, q: URLSearchParams): 
     pauseBtn.dataset.testid = 'train-pause'
     const skipBtn = button({ label: t('train.action.skip'), variant: 'secondary', size: 'lg', iconAfter: 'chevronRight', onClick: () => skip() })
     skipBtn.dataset.testid = 'train-skip'
-    const swapBtn = button({ label: t('train.action.swap'), variant: 'ghost', icon: 'refresh', onClick: () => swap() })
+    const swapBtn = button({ label: t('train.action.swap'), variant: 'ghost', icon: 'refresh', onClick: () => swap(), class: 'train-run__swap' })
     const stopBtn = button({ label: t('train.action.stop'), variant: 'ghost', icon: 'x', onClick: () => askStop() })
     stopBtn.dataset.testid = 'train-stop'
     const pausedTag = h('p', { class: 'train-run__paused', hidden: true }, t('train.step.paused'))

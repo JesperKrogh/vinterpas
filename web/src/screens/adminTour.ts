@@ -72,7 +72,10 @@ export function render(root: HTMLElement): void {
         h('div', { style: 'flex:1;min-width:0' }, select(t('admin.tour.pick'), tours.map(r => ({ value: r.id, label: tourName(r, locale) })), tourId, v => { tourId = v; void load() })),
         button({ label: t('admin.tour.new'), icon: 'plus', size: 'sm', variant: 'secondary', onClick: newTour })),
     ]
-    if (d) parts.push(settingsCard(d), weeksCard(d), portsCard(d), crewsCard(d), textsCard(d))
+    // Two columns on desktop (rules | weeks, ports, crews); one stack on a phone, same order.
+    if (d) parts.push(h('div', { class: 'split' },
+      h('div', { class: 'stack stack--lg' }, settingsCard(d)),
+      h('div', { class: 'stack stack--lg' }, weeksCard(d), portsCard(d), crewsCard(d))), textsCard(d))
     view.replaceChildren(...parts.filter((p): p is HTMLElement => p !== null))
   }
 

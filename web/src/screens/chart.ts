@@ -40,6 +40,7 @@ export function render(root: HTMLElement): void {
 
   function paint(d: ChartData): void {
     if (!d.tour || !d.ports.length || !d.route_total_nm) {
+      view.classList.remove('sc-layout')
       view.replaceChildren(emptyState({ title: t('chart.empty.title'), text: t('chart.empty.text'), action: button({ label: t('common.action.go_home'), href: '/', variant: 'secondary', icon: 'home' }) }))
       return
     }
@@ -55,16 +56,16 @@ export function render(root: HTMLElement): void {
       progressBar(done / total, t('chart.club.label'), 'sun'),
       nextLine(d))
 
-    const parts: (HTMLElement | null)[] = [
-      summary,
-      ended ? notice(t('chart.ended')) : d.mode === 'before_first_tour' ? notice(t('chart.before')) : null,
-      mapCard(d, total, extra),
-      extra > 0 ? notice(h('span', null, h('strong', null, t('chart.extra_lap.title')), ' ', t('chart.extra_lap.text', { nm: nm1(extra) })), { icon: 'sparkles', tone: 'sun' }) : null,
-      d.family_nm !== null && d.family_nm !== undefined ? familyCard(Number(d.family_nm)) : null,
-      portsCard(d),
-      weeksCard(d),
-    ]
-    view.replaceChildren(...parts.filter((p): p is HTMLElement => p !== null))
+    // Three groups in reading order: they stack on a phone; on a desktop the map takes
+    // the left column and the numbers sit beside it (ADR-022).
+    const group = (cls: string, items: (HTMLElement | null)[]) =>
+      h('div', { class: `sc-layout__${cls} stack stack--lg` }, items.filter((p): p is HTMLElement => p !== null))
+    view.classList.add('sc-layout')
+    view.replaceChildren(
+      group('top', [summary, ended ? notice(t('chart.ended')) : d.mode === 'before_first_tour' ? notice(t('chart.before')) : null]),
+      group('map', [mapCard(d, total, extra),
+        extra > 0 ? notice(h('span', null, h('strong', null, t('chart.extra_lap.title')), ' ', t('chart.extra_lap.text', { nm: nm1(extra) })), { icon: 'sparkles', tone: 'sun' }) : null]),
+      group('rest', [d.family_nm !== null && d.family_nm !== undefined ? familyCard(Number(d.family_nm)) : null, portsCard(d), weeksCard(d)]))
   }
 
   function nextLine(d: ChartData): HTMLElement {

@@ -40,6 +40,8 @@ interface Route {
   chrome?: 'app' | 'bare'
   /** Back target for sub-pages ('-1' = history back) */
   back?: string
+  /** 'wide' = dashboard width on tablet/desktop (ADR-022); default is reading width */
+  width?: 'wide'
 }
 
 const S = {
@@ -74,21 +76,21 @@ export const ROUTES: Route[] = [
   { path: '/invite/:token', load: S.invite, title: 'common.screen.invite', access: 'public', chrome: 'bare' },
   { path: '/barn', load: S.pairChild, title: 'common.screen.pair_child', access: 'public', chrome: 'bare' },
   { path: '/kid', load: S.pairChild, title: 'common.screen.pair_child', access: 'public', chrome: 'bare' },
-  { path: '/sokort', load: S.chart, title: 'common.nav.chart', access: 'user', tab: 'chart' },
-  { path: '/chart', load: S.chart, title: 'common.nav.chart', access: 'user', tab: 'chart' },
-  { path: '/maerker', load: S.badges, title: 'common.nav.badges', access: 'user', tab: 'badges' },
-  { path: '/badges', load: S.badges, title: 'common.nav.badges', access: 'user', tab: 'badges' },
-  { path: '/pas', load: S.exercises, title: 'common.nav.exercises', access: 'public', tab: 'exercises' },
-  { path: '/exercises', load: S.exercises, title: 'common.nav.exercises', access: 'public', tab: 'exercises' },
-  { path: '/pas/:pas', load: S.exercises, title: 'common.nav.exercises', access: 'public', tab: 'exercises' },
-  { path: '/pas/:pas/:exercise', load: S.exercise, title: 'common.screen.exercise', access: 'public', tab: 'exercises', back: '-1' },
+  { path: '/sokort', load: S.chart, title: 'common.nav.chart', access: 'user', tab: 'chart', width: 'wide' },
+  { path: '/chart', load: S.chart, title: 'common.nav.chart', access: 'user', tab: 'chart', width: 'wide' },
+  { path: '/maerker', load: S.badges, title: 'common.nav.badges', access: 'user', tab: 'badges', width: 'wide' },
+  { path: '/badges', load: S.badges, title: 'common.nav.badges', access: 'user', tab: 'badges', width: 'wide' },
+  { path: '/pas', load: S.exercises, title: 'common.nav.exercises', access: 'public', tab: 'exercises', width: 'wide' },
+  { path: '/exercises', load: S.exercises, title: 'common.nav.exercises', access: 'public', tab: 'exercises', width: 'wide' },
+  { path: '/pas/:pas', load: S.exercises, title: 'common.nav.exercises', access: 'public', tab: 'exercises', width: 'wide' },
+  { path: '/pas/:pas/:exercise', load: S.exercise, title: 'common.screen.exercise', access: 'public', tab: 'exercises', back: '-1', width: 'wide' },
   // "Træn nu": the picker sits under the Træn tab; a session runs in focus mode (no tab bar).
-  { path: '/traen', load: S.train, title: 'train.title', access: 'public', tab: 'exercises' },
-  { path: '/train', load: S.train, title: 'train.title', access: 'public', tab: 'exercises' },
+  { path: '/traen', load: S.train, title: 'train.title', access: 'public', tab: 'exercises', width: 'wide' },
+  { path: '/train', load: S.train, title: 'train.title', access: 'public', tab: 'exercises', width: 'wide' },
   { path: '/traen/:kind', load: S.train, title: 'train.title', access: 'public', chrome: 'bare' },
   { path: '/train/:kind', load: S.train, title: 'train.title', access: 'public', chrome: 'bare' },
-  { path: '/familie', load: S.family, title: 'common.nav.family', access: 'guardian', tab: 'more' },
-  { path: '/family', load: S.family, title: 'common.nav.family', access: 'guardian', tab: 'more' },
+  { path: '/familie', load: S.family, title: 'common.nav.family', access: 'guardian', tab: 'more', width: 'wide' },
+  { path: '/family', load: S.family, title: 'common.nav.family', access: 'guardian', tab: 'more', width: 'wide' },
   { path: '/indstillinger', load: S.settings, title: 'common.nav.settings', access: 'adult', tab: 'more' },
   { path: '/settings', load: S.settings, title: 'common.nav.settings', access: 'adult', tab: 'more' },
   { path: '/hjaelp', load: S.help, title: 'common.nav.help', access: 'public', tab: 'more' },
@@ -99,11 +101,11 @@ export const ROUTES: Route[] = [
   { path: '/fejl', load: S.bugReport, title: 'common.nav.bug', access: 'adult', tab: 'more' },
   { path: '/bug', load: S.bugReport, title: 'common.nav.bug', access: 'adult', tab: 'more' },
   { path: '/admin', load: S.admin, title: 'common.nav.admin', access: 'admin', tab: 'more' },
-  { path: '/admin/pilot', load: S.adminPilot, title: 'common.screen.admin_pilot', access: 'admin', tab: 'more', back: '/admin' },
-  { path: '/admin/tur', load: S.adminTour, title: 'common.screen.admin_tour', access: 'admin', tab: 'more', back: '/admin' },
+  { path: '/admin/pilot', load: S.adminPilot, title: 'common.screen.admin_pilot', access: 'admin', tab: 'more', back: '/admin', width: 'wide' },
+  { path: '/admin/tur', load: S.adminTour, title: 'common.screen.admin_tour', access: 'admin', tab: 'more', back: '/admin', width: 'wide' },
   { path: '/admin/invitationer', load: S.adminInvites, title: 'common.screen.admin_invites', access: 'admin', tab: 'more', back: '/admin' },
   { path: '/dev/login', load: S.devlogin, title: 'dev.login.title', access: 'dev', tab: 'more' },
-  { path: '/dev/ui', load: S.devui, title: 'dev.ui.title', access: 'dev', tab: 'more' },
+  { path: '/dev/ui', load: S.devui, title: 'dev.ui.title', access: 'dev', tab: 'more', width: 'wide' },
 ]
 
 /** What '/' shows depends on who is looking. */
@@ -115,9 +117,9 @@ function resolveHome(): { route: Route } | { redirect: string } {
   // An admin or trainer without a family of their own has no Home: admins get the admin menu,
   // anyone else can still start a family.
   if (p.kind === 'guardian' && !me.family) return { redirect: p.is_admin ? '/admin' : '/velkommen' }
-  if (p.kind === 'child') return { route: { path: '/', load: S.homeChild, title: 'common.nav.home_child', access: 'user', tab: 'home' } }
+  if (p.kind === 'child') return { route: { path: '/', load: S.homeChild, title: 'common.nav.home_child', access: 'user', tab: 'home', width: 'wide' } }
   // A young person (15+) gets the "Min uge" layout from home.ts, so the title matches it.
-  return { route: { path: '/', load: S.home, title: p.kind === 'youth' ? 'common.nav.home_child' : 'common.nav.home', access: 'user', tab: 'home' } }
+  return { route: { path: '/', load: S.home, title: p.kind === 'youth' ? 'common.nav.home_child' : 'common.nav.home', access: 'user', tab: 'home', width: 'wide' } }
 }
 
 function matchPath(pattern: string, path: string): Params | null {
@@ -228,7 +230,7 @@ async function render(o: { scrollTop: boolean; focus: boolean }): Promise<void> 
   }
 
   const title = t(route.title)
-  const main = renderShell(appRoot, { chrome: route.chrome ?? 'app', tab: route.tab ?? null, title, back: route.back })
+  const main = renderShell(appRoot, { chrome: route.chrome ?? 'app', tab: route.tab ?? null, title, back: route.back, width: route.width })
   setTitle(title)
   if (o.scrollTop) window.scrollTo(0, 0)
 

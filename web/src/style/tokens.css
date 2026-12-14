@@ -1,8 +1,16 @@
 /* ── KØS Vinterpas design tokens ──────────────────────────────────────────
    Adapted from ../kossejlsport/src/style/base.css + DESIGN.md (same brand
-   colours, fonts and 8-pt grid). The app is a phone app, so the type scale is
-   tighter than the website's: fluid from 360 px to 560 px (our max width).
-   Never hard-code colours, sizes or spacing in components — use a token. */
+   colours, fonts and 8-pt grid). Mobile first: the type scale is tighter than
+   the website's (fluid from 360 px) and the phone layout is the default.
+   Never hard-code colours, sizes or spacing in components — use a token.
+
+   Breakpoints (ADR-022). CSS custom properties cannot be used inside @media,
+   so these are the numbers to use in every media query:
+     phone    < 600 px          one column, bottom tab bar, bottom sheets
+     tablet   600 – 1023 px     navigation rail on the left, sheets become dialogs
+     desktop  ≥ 1024 px         full sidebar with every menu item, multi-column screens
+   (min-width: 600px) = tablet and up · (min-width: 1024px) = desktop.
+   Landscape tablets (1180 × 820) fall in "desktop" on purpose. */
 
 @font-face {
   font-family: 'Inter';
@@ -140,7 +148,13 @@
   --dur-3: 600ms;
 
   /* Layout */
-  --app-max: 560px;
+  --app-max: 560px;         /* phone column: sheets, onboarding, focus screens */
+  --w-read: 720px;          /* default content width on tablet/desktop (~70ch of body text) */
+  --w-wide: 1200px;         /* dashboards: Home, Søkort, Øvelser, Mærker, admin */
+  --content-w: var(--w-read);
+  --nav-w: 0px;             /* width of the side navigation; set by the shell on tablet/desktop */
+  --rail-w: 96px;           /* tablet navigation rail */
+  --sidebar-w: 256px;       /* desktop sidebar */
   --topbar-h: 56px;
   --tabbar-h: 64px;
   --safe-top: env(safe-area-inset-top, 0px);
@@ -149,6 +163,7 @@
   --safe-right: env(safe-area-inset-right, 0px);
 
   --z-topbar: 20;
+  --z-nav: 25;
   --z-tabbar: 20;
   --z-sheet: 50;
   --z-celebrate: 60;

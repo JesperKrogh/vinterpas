@@ -105,6 +105,94 @@
 .tab[aria-current='page'] .tab__icon { background: var(--blue-soft); color: var(--blue); }
 .tab:active .tab__icon { transform: scale(0.94); }
 
+/* ── Side navigation (tablet rail / desktop sidebar, ADR-022) ───────────── */
+/* Hidden on a phone (base.css); shown by .app--nav from 600 px. */
+.snav {
+  position: sticky; top: 0; z-index: var(--z-nav);
+  align-self: start;
+  flex-direction: column; gap: var(--sp-1);
+  height: 100dvh; overflow-y: auto; overscroll-behavior: contain;
+  padding: calc(var(--safe-top) + var(--sp-2)) var(--sp-2) calc(var(--sp-4) + var(--safe-bottom)) max(var(--sp-2), var(--safe-left));
+  background: var(--navy);
+  color: var(--text-on-dark);
+  scrollbar-width: thin;
+}
+.snav__brand {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1);
+  min-height: var(--topbar-h); margin-bottom: var(--sp-3);
+  color: #fff; text-decoration: none; border-radius: var(--r-md);
+}
+.snav__logo { width: 36px; height: 36px; flex: none; }
+.snav__logo svg { width: 100%; height: 100%; }
+.snav__name { display: none; font-family: var(--font-display); font-weight: 800; font-size: var(--fs-lg); line-height: 1.1; }
+.snav__list { display: flex; flex-direction: column; gap: var(--sp-1); }
+.snav__item {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  width: 100%; min-height: 64px; padding: var(--sp-2) var(--sp-1);
+  border-radius: var(--r-md);
+  color: var(--text-on-dark-muted);
+  font-size: 0.75rem; font-weight: 600; line-height: 1.15; text-align: center; text-decoration: none;
+  transition: background var(--dur-1), color var(--dur-1);
+}
+.snav__item:hover { background: rgb(255 255 255 / 0.08); color: #fff; }
+.snav__icon {
+  display: grid; place-items: center; flex: none;
+  width: 56px; height: 32px; border-radius: var(--r-pill);
+  transition: background var(--dur-2) var(--ease-out), color var(--dur-2);
+}
+.snav__icon svg { width: 23px; height: 23px; }
+.snav__item[aria-current='page'] { color: #fff; font-weight: 800; }
+.snav__item[aria-current='page'] .snav__icon { background: var(--sun); color: var(--navy); }
+.snav__label { overflow-wrap: anywhere; }
+.snav__heading, .snav__list--more, .snav__foot { display: none; }
+
+/* Desktop: a sidebar with labels beside the icons and every menu item listed. */
+@media (min-width: 1024px) {
+  .snav { padding-inline: var(--sp-3); }
+  .snav__brand { flex-direction: row; justify-content: flex-start; gap: var(--sp-3); padding-inline: var(--sp-3); margin-bottom: var(--sp-4); }
+  .snav__name { display: block; }
+  .snav__item {
+    flex-direction: row; justify-content: flex-start; gap: var(--sp-3);
+    min-height: var(--tap); padding: var(--sp-1) var(--sp-3);
+    font-size: var(--fs-sm); text-align: left;
+  }
+  .snav__icon { width: 36px; height: 36px; border-radius: var(--r-sm); }
+  .snav__icon svg { width: 22px; height: 22px; }
+  .snav__item[aria-current='page'] { background: rgb(255 255 255 / 0.1); }
+  .snav__more-li { display: none; }
+  .snav__heading {
+    display: block; margin: var(--sp-5) var(--sp-3) var(--sp-1);
+    font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-on-dark-muted);
+  }
+  .snav__list--more { display: flex; gap: 2px; }
+  .snav__list--more .snav__item { min-height: 44px; font-weight: 600; }
+  .snav__list--more .snav__item::after { content: ''; position: absolute; inset: -2px 0; } /* keep a 48 px target */
+  .snav__list--more .snav__icon { width: 32px; height: 32px; background: rgb(255 255 255 / 0.08); }
+  .snav__list--more .snav__item[aria-current='page'] .snav__icon { background: var(--sun); }
+  .snav__foot {
+    display: flex; flex-direction: column; gap: var(--sp-1);
+    margin-top: auto; padding-top: var(--sp-4);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
+  }
+  .snav__who { padding: 0 var(--sp-3); font-size: var(--fs-xs); color: var(--text-on-dark-muted); }
+}
+
+/* Top bar next to the side navigation: the logo lives in the nav, the menu
+   button is not needed (rail has "Mere", sidebar lists everything), and the
+   title lines up with the centred content. */
+@media (min-width: 600px) {
+  .topbar {
+    min-height: calc(64px + var(--safe-top));
+    padding-inline: max(var(--sp-8), calc((100% - var(--content-w)) / 2)) max(var(--sp-6), calc((100% - var(--content-w)) / 2 - var(--sp-3)));
+  }
+  .topbar__title { font-size: var(--fs-xl); }
+  .topbar__back { margin-left: calc(-1 * var(--sp-3)); }
+  .app--nav .topbar__logo { display: none; }
+  .app--nav .topbar__menu { display: none; }
+}
+
 /* ── Buttons ─────────────────────────────────────────────────────────────── */
 .btn {
   --btn-h: var(--tap);
@@ -392,6 +480,26 @@
 }
 .sheet__foot + .sheet__body, .sheet__body:has(+ .sheet__foot) { padding-bottom: var(--sp-4); }
 
+/* Tablet/desktop: the sheet becomes a centred dialog (ADR-022). No grip, no
+   swipe (sheet.ts checks the same media query), fades and scales in. */
+@media (min-width: 600px) {
+  .sheet {
+    top: 50%; bottom: auto;
+    width: calc(100% - 2 * var(--sp-8)); max-width: var(--app-max);
+    max-height: min(calc(100dvh - 2 * var(--sp-8)), 880px);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-3), 0 24px 80px rgb(11 31 58 / 0.3);
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.97);
+    transition: transform var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out);
+  }
+  .sheet.is-open { opacity: 1; transform: translate(-50%, -50%); }
+  .sheet__grip { display: none; }
+  .sheet__head { padding-top: var(--sp-4); padding-left: var(--sp-6); }
+  .sheet__body { padding-inline: var(--sp-6); padding-bottom: var(--sp-6); }
+  .sheet__foot { padding: var(--sp-4) var(--sp-6); border-radius: 0 0 var(--r-xl) var(--r-xl); }
+}
+
 /* ── Toast ───────────────────────────────────────────────────────────────── */
 .toasts {
   position: fixed; left: 50%; z-index: var(--z-toast);
@@ -415,6 +523,14 @@
 .toast svg { width: 22px; height: 22px; flex: none; color: var(--sun); }
 .toast--success svg { color: #5eead4; }
 .toast.is-leaving { animation: toast-out var(--dur-2) var(--ease-out) both; }
+@media (min-width: 600px) {
+  /* No tab bar: sit near the bottom, centred over the content column (not the nav). */
+  .toasts { bottom: calc(var(--sp-8) + var(--safe-bottom)); width: min(calc(100% - var(--rail-w) - 2 * var(--sp-8)), var(--app-max)); }
+  body:has(.app--nav) .toasts { left: calc(50% + var(--rail-w) / 2); }
+}
+@media (min-width: 1024px) {
+  body:has(.app--nav) .toasts { left: calc(50% + var(--sidebar-w) / 2); }
+}
 @keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.96); } to { opacity: 1; transform: none; } }
 @keyframes toast-out { to { opacity: 0; transform: translateY(8px); } }
 

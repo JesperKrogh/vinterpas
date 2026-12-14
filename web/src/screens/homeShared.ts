@@ -193,40 +193,49 @@ interface BuildOpts {
 }
 
 function build(home: HomeData, o: BuildOpts): HTMLElement[] {
-  const out: (HTMLElement | null)[] = []
+  // Three groups in reading order. On a phone (and tablet) they simply stack; on a
+  // desktop the head spans the width and the other two sit side by side (ADR-022).
+  const head: (HTMLElement | null)[] = []
+  const primary: (HTMLElement | null)[] = []
+  const secondary: (HTMLElement | null)[] = []
   const child = o.variant === 'child'
   const sailor = home.sailors.find(s => s.participant_id === o.selected) ?? home.sailors[0] ?? null
   const inTour = home.mode === 'tour' && home.week !== null
   const practice = home.mode === 'before_first_tour' && home.practice !== null
   const active = inTour || practice
 
-  out.push(statusNotices(home, o))
-  out.push(inTour ? weekHeader(home, sailor, child) : practice ? practiceCard(home, sailor, child) : harbourCard(home))
+  head.push(statusNotices(home, o))
+  head.push(inTour ? weekHeader(home, sailor, child) : practice ? practiceCard(home, sailor, child) : harbourCard(home))
 
   if (sailor) {
     // Today card and the week's days first, so they are above the fold on a phone.
-    if (active) out.push(todayCard(home, sailor, o))
-    if (active) out.push(weekDays(home, sailor))
-    if (inTour && !child) out.push(sailorRow(home, sailor, o.select))
-    if (inTour) out.push(bigBuoys(home, sailor, child))
-    out.push(practice ? practiceStats(sailor) : statRow(sailor))
+    if (active) primary.push(todayCard(home, sailor, o))
+    if (active) primary.push(weekDays(home, sailor))
+    if (inTour && !child) primary.push(sailorRow(home, sailor, o.select))
+    if (inTour) secondary.push(bigBuoys(home, sailor, child))
+    secondary.push(practice ? practiceStats(sailor) : statRow(sailor))
     const note = streakNote(sailor)
-    if (note && !practice) out.push(h('p', { class: 'home__streak-note small muted center' }, note))
+    if (note && !practice) secondary.push(h('p', { class: 'home__streak-note small muted center' }, note))
   } else {
-    out.push(emptyState({
+    primary.push(emptyState({
       art: 'calm',
       title: t('home.no_sailors.title'),
       text: t('home.no_sailors.text'),
       action: button({ label: t('home.no_sailors.cta'), href: '/familie', icon: 'plus' }),
     }))
   }
-  if (child) out.push(familyDots(home))
-  if (active) out.push(weekSessions(o))
-  out.push(chartCard(home))
-  out.push(crewBar(home))
-  if (home.week_text && inTour) out.push(h('p', { class: 'home__week-text' }, icon('sparkles'), h('span', null, home.week_text)))
-  out.push(promptCards(home))
-  return out.filter((x): x is HTMLElement => x !== null)
+  if (child) secondary.push(familyDots(home))
+  if (active) secondary.push(weekSessions(o))
+  secondary.push(chartCard(home))
+  secondary.push(crewBar(home))
+  if (home.week_text && inTour) secondary.push(h('p', { class: 'home__week-text' }, icon('sparkles'), h('span', null, home.week_text)))
+  secondary.push(promptCards(home))
+  const group = (cls: string, items: (HTMLElement | null)[]): HTMLElement | null => {
+    const kids = items.filter((x): x is HTMLElement => x !== null)
+    return kids.length ? h('div', { class: `home__group ${cls} stack stack--lg` }, kids) : null
+  }
+  return [group('home__group--head', head), group('home__group--primary', primary), group('home__group--secondary', secondary)]
+    .filter((x): x is HTMLElement => x !== null)
 }
 
 /** "december" / "December" for month 1-12. */

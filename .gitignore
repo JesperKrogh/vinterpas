@@ -25,3 +25,6 @@ web/e2e/shots-en/
 
 # Local scratch output (contact sheets etc.)
 /tmp/
+
+# Responsive check screenshots (web/e2e/responsive.spec.ts, RESPONSIVE=1)
+web/e2e/responsive/

@@ -34,7 +34,7 @@ export function topbar(o: TopbarOptions): HTMLElement {
       h('span', { class: 'topbar__subtitle', 'data-topbar-subtitle': '', hidden: !o.subtitle }, o.subtitle ?? '')))
   return h('header', { class: ['topbar', 'on-dark', o.clear ? 'topbar--clear' : ''] },
     back, brand, langSwitch('dark'),
-    o.menu ? iconButton('menu', t('common.nav.menu'), () => openMenu()) : null)
+    o.menu ? iconButton('menu', t('common.nav.menu'), () => openMenu(), 'topbar__menu') : null)
 }
 
 /** Update the visible title (and optional subtitle) and the document title. */

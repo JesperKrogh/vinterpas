@@ -45,3 +45,8 @@
 .ks-avatars figure { display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); font-size: var(--fs-xs); color: var(--text-muted); text-align: center; }
 .ks-buoys { display: flex; align-items: flex-end; justify-content: space-around; gap: var(--sp-4); padding: var(--sp-4); background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-1); }
 .ks-type > * + * { margin-top: var(--sp-2); }
+
+/* Tablet / desktop (ADR-022): personas two by two. */
+@media (min-width: 600px) {
+  .personas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+}

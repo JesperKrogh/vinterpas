@@ -108,3 +108,63 @@
 @media (prefers-reduced-motion: reduce) {
   .ring__fg { transition: none; }
 }
+
+/* ── Tablet / desktop (ADR-022) ─────────────────────────────────────────── */
+/* Picker: A and B side by side, the quick options three across. */
+@media (min-width: 600px) {
+  .train-picker { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-4); align-items: stretch; }
+  .train-picker > * { grid-column: 1 / -1; }
+  .train-picker > .train-pick--ab { grid-column: span 3; }
+  .train-picker > .train-pick--simple { grid-column: span 2; }
+  .train-picker:not(:has(.train-pick--long)) > .train-pick--simple { grid-column: span 3; }
+  .train-picker > .train-picker__all { justify-self: center; width: auto; }
+  .train-picker__head { margin-bottom: var(--sp-2); }
+  .train-pick__lengths { margin-top: auto; padding-top: var(--sp-3); }
+}
+
+/* Intro, bonus and end screens: a comfortable column, not a phone strip. */
+@media (min-width: 600px) {
+  .train > .page { max-width: var(--w-read); padding: var(--sp-8) var(--sp-8) var(--sp-12); }
+}
+
+/* Runner, tablet portrait: one column, but the animation and ring may grow. */
+@media (min-width: 600px) {
+  /* Full-bleed background (the yellow SKIFT fills the screen), content centred by padding. */
+  .train-run { max-width: none; padding-inline: max(var(--sp-8), calc((100% - 760px) / 2)); }
+  .train-run__video { width: min(100%, 560px); max-height: 40dvh; }
+  .ring { width: min(40vw, 26dvh, 280px); }
+  .train-run__text { max-width: 48ch; font-size: var(--fs-lg); }
+  .train-run__why { max-width: 56ch; font-size: var(--fs-base); }
+  .train-run__controls { max-width: 560px; width: 100%; margin-inline: auto; }
+}
+
+/* Runner, landscape tablet and desktop: the animation and the timer side by side. */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .train-run { padding-inline: max(var(--sp-8), calc((100% - 1280px) / 2)); }
+  .train-run__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-rows: 1fr repeat(7, auto) 1fr;
+    grid-template-areas: "media ." "media phase" "media ring" "media paused" "media title" "media text" "media why" "media swap" "media .";
+    align-items: center; justify-items: center;
+    gap: var(--sp-3) var(--sp-10);
+  }
+  .train-run__main > .train-run__phase { grid-area: phase; }
+  .train-run__main > .ring { grid-area: ring; width: min(24vw, 36dvh, 300px); }
+  .train-run__main > .train-run__paused { grid-area: paused; }
+  .train-run__main > .train-run__title { grid-area: title; }
+  .train-run__main > .train-run__media { grid-area: media; align-self: center; width: 100%; display: grid; place-items: center; }
+  .train-run__main > .train-run__text { grid-area: text; }
+  .train-run__main > .train-run__why { grid-area: why; }
+  .train-run__main > .train-run__swap { grid-area: swap; }
+  .train-run__video { width: 100%; max-width: 720px; max-height: 68dvh; }
+  /* No animation in this step (e.g. a warm-up without one): one centred column. */
+  .train-run__main:has(> .train-run__media:empty) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "." "phase" "ring" "paused" "title" "text" "why" "swap" "."; }
+  .train-run[data-step='switch'] .train-run__phase { font-size: clamp(3rem, 6vw, 5rem); }
+}
+
+/* Stop panel: a centred dialog instead of a bottom sheet. */
+@media (min-width: 600px) {
+  .train-stop { align-items: center; padding: var(--sp-8); }
+  .train-stop__box { max-width: var(--app-max); border-radius: var(--r-xl); padding: var(--sp-8); box-shadow: var(--shadow-3); }
+}

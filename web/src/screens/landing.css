@@ -122,3 +122,59 @@
 }
 .landing__foot a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--sp-2); }
 .landing__foot .caption { flex-basis: 100%; text-align: center; max-width: none; }
+
+/* ── Tablet / desktop (ADR-022) ─────────────────────────────────────────── */
+/* Tablet: the phone page, centred and roomier; the three steps side by side. */
+@media (min-width: 600px) {
+  .landing { --land-w: 880px; }
+  .landing__hero { padding-inline: var(--sp-8); }
+  .landing__intro { text-align: center; padding-top: var(--sp-8); }
+  .landing__lead { margin-inline: auto; max-width: 36ch; }
+  /* Edge to edge like on a phone; the svg slices from the bottom, so a lower box only trims sky. */
+  .landing__scene { margin: var(--sp-4) calc(-1 * var(--sp-8)) 0; }
+  .landing__scene svg { height: min(52vw, 440px); }
+  .landing__actions { width: min(560px, calc(100% - 2 * var(--sp-8))); margin: calc(-1 * var(--sp-8)) auto 0; padding: var(--sp-6); }
+  .landing__how { width: 100%; max-width: var(--land-w); margin-inline: auto; padding: var(--sp-12) var(--sp-8) 0; }
+  .landing__how h2 { text-align: center; }
+  .landing-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
+  .landing-step { flex-direction: column; }
+  .landing__promise { width: calc(100% - 2 * var(--sp-8)); max-width: calc(var(--land-w) - 2 * var(--sp-8)); margin: var(--sp-8) auto 0; }
+}
+
+/* Desktop: hero text beside the scene, then the login card beside "how it works". */
+@media (min-width: 1024px) {
+  .landing {
+    --land-w: 1120px;
+    display: grid;
+    grid-template-columns: minmax(var(--sp-8), 1fr) minmax(0, 500px) minmax(0, 572px) minmax(var(--sp-8), 1fr);
+    column-gap: var(--sp-12);
+    grid-template-areas:
+      "hero hero hero hero"
+      ". actions how ."
+      ". promise promise ."
+      "foot foot foot foot";
+    align-items: start;
+  }
+  .landing__hero {
+    grid-area: hero;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-areas: "top top" "intro scene";
+    column-gap: var(--sp-10);
+    padding-inline: max(var(--sp-8), calc((100% - var(--land-w)) / 2));
+  }
+  .landing__top { grid-area: top; }
+  .landing__intro { grid-area: intro; text-align: left; align-self: center; padding: var(--sp-6) 0 var(--sp-16); }
+  .landing__title { font-size: clamp(2.75rem, 2rem + 2vw, 3.75rem); }
+  .landing__lead { margin-inline: 0; font-size: var(--fs-xl); }
+  /* The winter scene as a framed picture beside the text (its own sky and sea). */
+  .landing__scene svg { height: auto; }
+  .landing__scene { grid-area: scene; align-self: center; max-width: none; margin: var(--sp-6) 0 var(--sp-16); border-radius: var(--r-xl); overflow: hidden; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), var(--shadow-3); }
+  .landing__actions { grid-area: actions; width: auto; margin: calc(-1 * var(--sp-12)) 0 0; }
+  .landing__how { grid-area: how; max-width: none; padding: var(--sp-8) 0 0; }
+  .landing__how h2 { text-align: left; }
+  .landing-steps { grid-template-columns: 1fr; gap: var(--sp-3); }
+  .landing-step { flex-direction: row; }
+  .landing__promise { grid-area: promise; width: auto; max-width: none; margin: var(--sp-10) 0 0; }
+  .landing__foot { grid-area: foot; }
+}

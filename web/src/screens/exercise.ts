@@ -13,7 +13,7 @@ import { emptyState, errorState, skeleton } from '../ui/states'
 import { findPas, loadContent, tx } from './pasContent'
 
 export function render(root: HTMLElement, params: Params): void {
-  const view = h('div', { class: 'page stack stack--lg' })
+  const view = h('div', { class: 'page stack stack--lg ex-detail' })
   root.append(view)
 
   async function load(): Promise<void> {

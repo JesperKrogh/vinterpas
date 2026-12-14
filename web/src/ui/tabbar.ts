@@ -1,5 +1,6 @@
 // Bottom tab bar (mobile first): Hjem · Søkort · Øvelser · Mærker · Mere.
 // "Mere" opens the menu sheet. Respects the home-indicator safe area.
+// Phone only: from 600 px the shell shows ui/sidenav.ts instead (ADR-022).
 
 import { h, icon } from '../dom'
 import { t } from '../i18n'
@@ -8,7 +9,7 @@ import { openMenu } from './menu'
 
 export type TabKey = 'home' | 'chart' | 'exercises' | 'badges' | 'more'
 
-const TABS: { key: TabKey; path: string; icon: IconName; label: string }[] = [
+export const TABS: { key: TabKey; path: string; icon: IconName; label: string }[] = [
   { key: 'home', path: '/', icon: 'home', label: 'common.nav.home' },
   { key: 'chart', path: '/sokort', icon: 'map', label: 'common.nav.chart' },
   { key: 'exercises', path: '/traen', icon: 'dumbbell', label: 'common.nav.exercises' },

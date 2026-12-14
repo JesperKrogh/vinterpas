@@ -53,17 +53,20 @@ export function render(root: HTMLElement): void {
     const median = d.activation.median_hours_to_first_session
     const parts: (HTMLElement | null)[] = [
       select(t('admin.pilot.tour'), tours.map(r => ({ value: r.id, label: tourName(r, locale) })), tourId, v => { tourId = v; void load() }),
-      h('div', { class: 'grid-2' },
+      h('div', { class: 'grid-2 adm-stats' },
         statCard({ icon: 'users', label: t('admin.pilot.families'), value: String(d.families) }),
         statCard({ icon: 'flame', label: t('admin.pilot.activation'), value: pct(d.activation.share), hint: t('admin.pilot.activation_hint', { n: d.activation.with_session, hours: median === null ? '–' : formatNumber(median, 0) }) }),
         statCard({ icon: 'smartphone', label: t('admin.pilot.child_devices'), value: pct(d.child_devices.share), hint: t('admin.pilot.child_devices_hint', { paired: d.child_devices.families_with_paired_device, total: d.child_devices.families_with_child_account }) }),
         statCard({ icon: 'sparkles', label: t('admin.pilot.push'), value: pct(d.push.share), hint: t('admin.pilot.push_hint', { n: d.push.families_with_push }) })),
+      // Desktop: invitations and the charts | bug reports and the latest answers (ADR-022).
+      h('div', { class: 'split' }, h('div', { class: 'stack stack--lg' }, ...[
       card({ icon: 'messageCircle', title: t('admin.pilot.invitations'), level: 2 },
         h('div', { class: 'row row--wrap' }, (['pending', 'sent', 'used', 'expired'] as const).map(s =>
           h('span', { class: 'chip chip--muted' }, `${t(`admin.invitation_status.${s}`)}: ${d.invitations[s]}`))),
         button({ label: t('admin.pilot.open_invites'), href: '/admin/invitationer', variant: 'secondary', size: 'sm' })),
       Object.keys(d.feedback.weekly_choices).length ? card({ title: t('admin.pilot.weekly'), level: 2 }, bars(d.feedback.weekly_choices, k => tOr(`feedback.choice.${k}`, k))) : null,
       Object.keys(d.feedback.fun).length ? card({ title: t('admin.pilot.fun'), level: 2 }, bars(d.feedback.fun, k => tOr(`log.fun.${k}`, k))) : null,
+      ].filter((x): x is HTMLElement => x !== null)), h('div', { class: 'stack stack--lg' },
       card({ icon: 'bug', title: t('admin.pilot.bugs', { n: d.bug_reports.count }), level: 2 },
         d.bug_reports.latest.length ? h('ul', { class: 'adm-notes' }, d.bug_reports.latest.map(b => h('li', null,
           h('p', null, b.free_text),
@@ -73,7 +76,7 @@ export function render(root: HTMLElement): void {
           h('p', null, h('span', { class: 'chip' }, t(`admin.pilot.kind.${f.kind}`, {}) ), ' ',
             f.choice ? tOr(`feedback.choice.${f.choice}`, f.choice) : f.scores ? Object.entries(f.scores).map(([k, v]) => `${k} ${v}`).join(' · ') : ''),
           f.free_text ? h('p', null, f.free_text) : null,
-          h('p', { class: 'caption' }, formatDate(f.created_at, 'medium'))))) : h('p', { class: 'muted' }, t('admin.pilot.none'))),
+          h('p', { class: 'caption' }, formatDate(f.created_at, 'medium'))))) : h('p', { class: 'muted' }, t('admin.pilot.none'))))),
       button({ label: t('admin.pilot.csv'), href: `/api/admin/feedback.csv?tour_id=${encodeURIComponent(tourId)}`, icon: 'download', variant: 'secondary', block: true, class: 'adm-csv' })]
     view.replaceChildren(...parts.filter((x): x is HTMLElement => x !== null))
     view.querySelector('.adm-csv')?.setAttribute('download', 'feedback.csv')

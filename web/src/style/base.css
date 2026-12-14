@@ -79,17 +79,11 @@ strong, b { font-weight: 700; }
 .boot svg { animation: bob 2.4s ease-in-out infinite; }
 
 /* ── App shell ───────────────────────────────────────────────────────────── */
-/* Desktop: the app is a centred phone-width column on a soft sea backdrop. */
-@media (min-width: 600px) {
-  html {
-    background:
-      radial-gradient(1200px 600px at 50% -200px, #dcebf8 0%, transparent 70%),
-      linear-gradient(180deg, #eaf2f9, #dfe9f3);
-    background-attachment: fixed;
-  }
-  body { background: transparent; }
-}
-
+/* Phone (< 600 px): one column, top bar, bottom tab bar — the original app.
+   Tablet/desktop (ADR-022): the frame is a grid with the side navigation on
+   the left (rail 600-1023 px, sidebar ≥ 1024 px) and the top bar + content on
+   the right. Content is centred at --content-w (reading width, or wide on
+   dashboard routes: .app--wide). Breakpoints: see tokens.css. */
 .app {
   position: relative;
   max-width: var(--app-max);
@@ -99,9 +93,6 @@ strong, b { font-weight: 700; }
   flex-direction: column;
   background: var(--grad-sea);
   background-color: var(--bg);
-}
-@media (min-width: 600px) {
-  .app { box-shadow: 0 0 0 1px rgb(11 31 58 / 0.05), 0 20px 60px rgb(11 31 58 / 0.12); }
 }
 
 .app__main {
@@ -114,6 +105,37 @@ strong, b { font-weight: 700; }
 .app__main:focus { outline: none; }
 .app--tabs .app__main { padding-bottom: calc(var(--tabbar-h) + var(--sp-8) + var(--safe-bottom)); }
 .app--bare .app__main { padding: 0; }
+
+.snav { display: none; }
+
+@media (min-width: 600px) {
+  .app { max-width: none; }
+  .app--wide { --content-w: var(--w-wide); }
+  .app__main { padding: var(--sp-8) max(var(--sp-8), var(--safe-right)) var(--sp-12) max(var(--sp-8), var(--safe-left)); }
+  .app__main > * { width: 100%; max-width: var(--content-w); margin-inline: auto; }
+  .app--tabs .app__main { padding-bottom: calc(var(--sp-12) + var(--safe-bottom)); }
+  .app--bare .app__main > * { max-width: none; }
+
+  .app--nav {
+    --nav-w: var(--rail-w);
+    display: grid;
+    grid-template-columns: var(--nav-w) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "env env" "nav top" "nav main";
+    /* The nav column stays navy all the way down, also below a sticky nav on a long page. */
+    background: linear-gradient(90deg, var(--navy) var(--nav-w), transparent var(--nav-w)), var(--grad-sea);
+    background-color: var(--bg);
+  }
+  .app--nav > .envbar { grid-area: env; }
+  .app--nav > .snav { grid-area: nav; display: flex; }
+  .app--nav > .topbar { grid-area: top; }
+  .app--nav > .app__main { grid-area: main; }
+  .app--nav > .tabbar { display: none; }
+}
+@media (min-width: 1024px) {
+  .app--nav { --nav-w: var(--sidebar-w); }
+  .app__main { padding-top: var(--sp-10); }
+}
 
 /* Screens fade in softly on navigation */
 .screen-enter { animation: screen-in var(--dur-2) var(--ease-out) both; }
@@ -131,6 +153,11 @@ strong, b { font-weight: 700; }
 .row--between { justify-content: space-between; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-3); }
+/* Two columns from desktop width (ADR-022); a plain stack below it, in the same order. */
+.split { display: flex; flex-direction: column; gap: var(--sp-6); }
+@media (min-width: 1024px) {
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: var(--sp-6) var(--sp-8); }
+}
 
 /* Text helpers */
 .eyebrow {

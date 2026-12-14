@@ -1,5 +1,6 @@
 // Bottom sheet: an accessible modal dialog that slides up from the bottom
-// (used for "Log pas", the Mere menu, confirmations).
+// (used for "Log pas", the Mere menu, confirmations). From 600 px wide it is
+// a centred dialog instead (CSS, ADR-022) and cannot be swiped.
 // - role="dialog" + aria-modal, labelled by its title
 // - focus moves in, is trapped (Tab cycles), and returns to the opener
 // - closes on Escape, backdrop tap, the close button, or a swipe down
@@ -114,6 +115,7 @@ function enableSwipe(sheet: HTMLElement, handles: HTMLElement[], close: () => vo
   let active = false
   const onDown = (ev: PointerEvent) => {
     if ((ev.target as HTMLElement).closest('button')) return
+    if (window.matchMedia('(min-width: 600px)').matches) return // a centred dialog: no swipe
     active = true
     startY = ev.clientY
     startT = performance.now()

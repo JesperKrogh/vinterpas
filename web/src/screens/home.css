@@ -142,3 +142,35 @@ button.sailor-chip:active { transform: scale(0.98); }
 /* The two buoys are secondary now */
 .home__buoys { padding: var(--sp-4) var(--sp-4) var(--sp-3); }
 .home__buoys .buoy-pair__caption { font-size: var(--fs-base); }
+
+/* ── Tablet / desktop (ADR-022) ─────────────────────────────────────────── */
+/* Tablet: one column, a little roomier. Desktop: the head spans the width, then
+   "today + this week" on the left and the family/sessions/chart column on the right. */
+@media (min-width: 600px) {
+  .home__stats { gap: var(--sp-4); }
+  .home__stats .stat { padding: var(--sp-4); }
+  .home__stats .stat__label { font-size: var(--fs-xs); }
+  .home__stats .stat__label svg { flex: none; }
+  .today { padding: var(--sp-6) var(--sp-6) var(--sp-4); }
+  .week-day__dot { width: 32px; height: 32px; }
+}
+@media (min-width: 1024px) {
+  .home {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-areas: "head head" "primary secondary";
+    align-items: start;
+    gap: var(--sp-6) var(--sp-8);
+  }
+  .home__group--head { grid-area: head; }
+  .home__stats .stat { padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4); }
+  .home__stats .stat__label { font-size: 0.75rem; letter-spacing: 0.02em; }
+  .home__group--primary { grid-area: primary; }
+  .home__group--secondary { grid-area: secondary; }
+  /* Without a secondary column (harbour stay etc.) the primary one stays readable. */
+  /* Only one of the two columns (harbour stay, no sailors yet): one readable column. */
+  .home:not(:has(.home__group--secondary)), .home:not(:has(.home__group--primary)) {
+    grid-template-columns: minmax(0, var(--w-read)); justify-content: center;
+    grid-template-areas: "head" "primary" "secondary";
+  }
+}
