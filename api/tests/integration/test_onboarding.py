@@ -94,9 +94,19 @@ def test_onboarding_validation(make_app, seeded, changes, status, error):
     assert count("SELECT count(*) FROM family") == 6
 
 
-def test_the_pilot_is_for_invited_families_only(make_app, seeded):
+def test_adr_024_the_pilot_is_open_to_everyone_with_an_account(make_app, seeded):
     with db.conn() as c:
         c.execute("DELETE FROM invitation")
+    nina = new_client(make_app, "parent-new")
+    assert post(nina, "/api/onboarding", BODY).status_code == 201
+    assert count("SELECT count(*) FROM tour_enrollment WHERE tour_id = %s", seed.TOUR_VEN) >= 1
+
+
+def test_an_invite_only_tour_still_needs_an_invitation(make_app, seeded):
+    """The flag still works if an admin turns it on for a tour (ADR-024 keeps it optional)."""
+    with db.conn() as c:
+        c.execute("DELETE FROM invitation")
+        c.execute("UPDATE tour SET invite_only = true WHERE id = %s", (seed.TOUR_VEN,))
     nina = new_client(make_app, "parent-new")
     r = post(nina, "/api/onboarding", BODY)
     assert r.status_code == 403 and r.get_json()["error"] == "invite_required"
@@ -157,8 +167,8 @@ def test_adr_005_no_family_is_joined_without_the_coparent_token(make_app, seeded
     nina = new_client(make_app, "parent-new")
     assert nina.get("/api/onboarding").get_json()["invitation"] is None
     r = post(nina, "/api/onboarding", BODY)
-    assert r.status_code == 403 and r.get_json()["error"] == "invite_required"  # Ven Rundt is invite-only
-    assert count("SELECT count(*) FROM guardian WHERE family_id = %s", seed.F_BERG) == 1
+    assert r.status_code == 201  # Nina gets her own family (ADR-024: no invitation needed) ...
+    assert count("SELECT count(*) FROM guardian WHERE family_id = %s", seed.F_BERG) == 1  # ... never the Bergs'
 
 
 def test_adr_005_coparent_preview_shows_family_and_inviter(make_app, seeded):

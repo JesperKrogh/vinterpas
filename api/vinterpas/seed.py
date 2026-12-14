@@ -304,7 +304,7 @@ def seed(c: Any) -> dict[str, int]:
         start_date=date(2026, 12, 16),
         end_date=date(2027, 1, 5),
         is_pilot=True,
-        invite_only=True,
+        invite_only=False,  # ADR-024: everyone with an account is welcome; invitations are optional
         features={"crews": False, "feedback": True, "picture_code": False},
         joker_policy="per_tour",
         route_total_nm=30.0,

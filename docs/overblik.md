@@ -57,7 +57,7 @@ Tallene på Hjem:
 | | Ven Rundt (pilot) | Sjælland Rundt |
 |---|---|---|
 | Datoer | 16.12.2026 – 05.01.2027 | 10.01 – 31.03.2027 |
-| Deltagere | 5-10 inviterede familier | Hele ungdomsafdelingen |
+| Deltagere | 5-10 inviterede familier, men alle med en konto kan være med | Hele ungdomsafdelingen |
 | Ekstra | Feedback i appen, fejlknap, pilotstatus for admin | Besætninger (holdbjælker uden navne), genstart i vinterferien |
 
 Mellem turene (6.-9. januar) ligger skibet i **havn**: man kan ikke logge pas, og streaken venter. Mærker og træningsdage følger med til næste tur.

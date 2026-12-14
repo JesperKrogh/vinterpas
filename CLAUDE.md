@@ -100,7 +100,7 @@ Appen har **ture** i stedet for én sæson. Hver tur har sin egen rute på søko
 |---|---|---|
 | Datoer | ons 16.12.2026 – tir 05.01.2027 | søn 10.01.2027 – ons 31.03.2027 |
 | Formål | Teste opsætningen med få familier og samle input | Hele ungdomsafdelingen |
-| Deltagere | 5-10 inviterede pilotfamilier (gerne trænernes egne + 2-3 "almindelige") | Alle inviterede familier og unge 15+ |
+| Deltagere | 5-10 inviterede pilotfamilier (gerne trænernes egne + 2-3 "almindelige"). *ADR-024: alle med en konto kan dog oprette sig; invitation er ikke et krav* | Alle familier og unge 15+ med en konto (invitationer er en hjælp, ikke et krav, ADR-024) |
 | Måleuger (se regel T2) | uge 51 (ons-søn), 52, 53+1 → **3 måleuger** | uge 2 (inkl. søn 10.1), 3-11, 12+13 → **11 måleuger** |
 | Rute | KØS → Ven → rundt om Ven → KØS. `route_total_nm` måles på søkort og indtastes af admin | KØS → nord om Sjælland gennem Øresund, Kattegat, Storebælt, Smålandsfarvandet, Østersøen/Køge Bugt → KØS. Distancen måles på søkort |
 | Havne (forslag, admin kan rette) | Tuborg Havn, Kyrkbacken (Ven), Bäckviken (Ven), KØS | Helsingør, Gilleleje, Hundested, Odden, Kalundborg, Korsør, Vordingborg, Rødvig, Køge, KØS |

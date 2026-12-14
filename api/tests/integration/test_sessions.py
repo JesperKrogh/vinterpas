@@ -229,6 +229,7 @@ def test_enrolment_pilot_needs_it_open_tour_creates_it(make_app, seeded):
     parent = new_client(make_app, "parent-anna")
     with db.conn() as c:
         c.execute("DELETE FROM tour_enrollment WHERE family_id = %s", (seed.F_HOLM,))
+        c.execute("UPDATE tour SET invite_only = true WHERE id = %s", (seed.TOUR_VEN,))  # opt-in flag (ADR-024)
     r = post(parent, "/api/sessions", session_body([seed.P_IDA]))
     assert r.status_code == 403 and r.get_json()["error"] == "not_enrolled"
     sj = new_client(make_app, "parent-anna", fake_now="2027-01-12T12:00:00+01:00")

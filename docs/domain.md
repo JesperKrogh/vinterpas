@@ -5,7 +5,7 @@
 | Begreb (UI/dansk) | Kode / database | Betydning |
 |---|---|---|
 | **Tur** | `tour` (`key` = `ven-rundt`, `sjaelland-rundt`) | Et forløb med start- og slutdato, rute og regler. Ture overlapper aldrig (T1). Piloten er "Ven Rundt" 16.12.2026-05.01.2027, derefter "Sjælland Rundt" 10.01-31.03.2027 |
-| **Pilot** | `tour.is_pilot` | Tur med feedback og dagligt opdateret søkort. `invite_only` betyder, at kun inviterede kan oprette sig |
+| **Pilot** | `tour.is_pilot` | Tur med feedback og dagligt opdateret søkort. `invite_only` betyder, at kun inviterede kan oprette sig (slået fra for Ven Rundt, ADR-024: alle med en konto er velkomne) |
 | **Måleuge** | `tour_week` (`seq` 1, 2, 3 ...) | Turens uge efter T2: korte uger lægges sammen med nabouge, så "Uge 53 + 1" er én måleuge. Et pas hører til den måleuge, dets dato ligger i. Pointtabeller nøgles på `(tour_id, week_seq)`, ikke ISO-uge (ADR-008) |
 | **Havneophold** | `tours.mode_for_day` = `harbour_stay` | Dagene mellem to ture (6.-9.1.): Log pas er slået fra, streaks er frosset |
 | **Prøvepas** | `tours.mode_for_day` = `before_first_tour` | Et pas logget før den første tur starter (ADR-021). Tæller kun i Træningsdage, aldrig i uge, streak, mærker eller søkort |
