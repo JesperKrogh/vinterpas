@@ -1,4 +1,6 @@
-# Deploy on feva (stub)
+# Deploy on feva
+
+Deploy: `deploy/deploy.sh test|prod` (builds here, `docker load` on feva, runs `remote.sh`). See docs/operations.md.
 
 > Stub from the foundation build. The full procedure (backup, restore, rollback, VAPID rotation)
 > belongs in `docs/operations.md`.

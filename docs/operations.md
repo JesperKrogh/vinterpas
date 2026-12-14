@@ -67,7 +67,21 @@ Genvej, så kommandoerne bliver kortere: `alias vp='docker compose -f /srv/vinte
 
 Oprettelse af første tur: log ind som admin, åbn `/admin/tur` (ture, måleuger, ruter, besætninger) og `/admin/invitationer` (import af e-mails fra CSV). Seed bruges ikke i produktion (`seed` afviser `APP_ENV=prod`).
 
-## Opdatering (deploy)
+## Deploy med `deploy/deploy.sh` (afprøvet på test 14.12.2026)
+
+Som Logbog: images bygges på din egen maskine og sendes til feva med `docker save | docker load`, fordi feva har 1 CPU og ca. 2 GB RAM uden swap. Kræver en ren arbejdskopi og ssh-aliasset `feva` med sudo uden adgangskode.
+
+```bash
+deploy/deploy.sh test        # bygger, sender, tager backup, starter, røgtest på /api/health
+ssh feva 'sudo bash /srv/vinterpas/test/remote.sh test status'   # eller: logs api | seed
+```
+
+- Første deploy på test opretter `/srv/vinterpas/test/deploy/.env` med nye hemmeligheder og kører seed. Produktion kræver, at `deploy/.env` findes i forvejen.
+- Før hver senere deploy tages et `pg_dump` i `/srv/vinterpas/<env>/backups/` (de 5 nyeste gemmes, kun root kan læse dem).
+- Containerne har hukommelsesgrænser (`mem_limit` i `deploy/compose.prod.yml`), så de ikke kan presse hovedsitet og Logbog ud.
+- Caddy-blokken for test ligger i `/srv/caddy/Caddyfile` (backup `Caddyfile.bak-20261214-vinterpas-test`).
+
+## Opdatering (deploy), manuelt
 
 ```bash
 cd /srv/vinterpas/prod
