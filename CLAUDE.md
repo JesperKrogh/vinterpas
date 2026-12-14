@@ -110,6 +110,8 @@ Appen har **ture** i stedet for én sæson. Hver tur har sin egen rute på søko
 
 **T1 – Datoer styrer.** En tur har `start_date` og `end_date`. Pas kan kun logges med en `performed_on` inden for en aktiv tur. Mellem turene (6.-9. januar) er appen i **havneophold**: Hjem viser "Havneophold – Sjælland Rundt starter søndag 10. januar", Log pas er slået fra, og streaks er frosset (de hverken stiger eller falder).
 
+> **Note (ADR-021, 14.12.2026):** Før den **første** tur (før Ven Rundt starter) er Træn nu og Log pas åbne som **prøvepas**: de gemmes som almindelige pas, tæller i "Træningsdage", men giver ingen point, streak, joker, mærker, sømil eller besætningsscore, og Hjem viser kortet "Prøveperiode". Havneophold mellem ture og tiden efter sidste tur er uændret lukket. Påmindelser sendes stadig kun inden for en tur.
+
 **T2 – Korte uger.** En ISO-uge, der har færre end 4 dage inden for turen, lægges sammen med nabougen inden for samme tur, så den ikke bliver urimelig svær:
 - Ven Rundt: uge 1/2027 (man-tir 4.-5.1) lægges sammen med uge 53/2026 → én måleuge på 9 dage.
 - Sjælland Rundt: søn 10.1 (uge 1) lægges til uge 2; uge 13 (man-ons 29.-31.3) lægges sammen med uge 12 → én måleuge på 10 dage.

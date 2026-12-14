@@ -94,7 +94,8 @@
   "notice": {
     "joker_took_over": "The joker took over last week. You sail on.",
     "joker_took_over_for": "The joker took over for {nickname} last week. You sail on.",
-    "new_stage": "A new stage has started. Every crew starts afresh – come along!"
+    "new_stage": "A new stage has started. Every crew starts afresh – come along!",
+    "tour_started": "{name} has started – now it counts!"
   },
   "sessions": {
     "title": "This week's sessions",
@@ -140,7 +141,10 @@
     "log_link": "Have you trained? Log it",
     "log_link_child": "Have you trained? Log it",
     "sub_micro": "Micro session · 3 stations from {pas}",
-    "sub_long": "Long session · 3 rounds of {pas}"
+    "sub_long": "Long session · 3 rounds of {pas}",
+    "nudge_practice": "Try the exercises – a session counts in Training days.",
+    "nudge_practice_child": "Try the exercises – your session counts in Training days.",
+    "time_line_practice": "Min {min}, normal {normal}, max {max} min"
   },
   "days": {
     "title": "Days this week",
@@ -148,5 +152,10 @@
     "trained": "trained",
     "today": "today",
     "not_trained": "not trained"
+  },
+  "practice": {
+    "title": "Practice period",
+    "text": "{name} starts {date}. Until then you can try the exercises – sessions count in Training days, but not in the week or on the sea chart yet.",
+    "text_none": "Here you can try the exercises. Sessions count in Training days, but not in the week or on the sea chart yet."
   }
 }

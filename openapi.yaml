@@ -314,7 +314,7 @@ paths:
   /api/home:
     get:
       operationId: getApiHome
-      summary: "Home payload built for the viewer (own week, buoys, streak, joker, crew). Each sailor has days_trained (ISO dates in the current measuring week, week.first_day..last_day, with >=1 session) and active_days_total (distinct training days over all tours)"
+      summary: "Home payload built for the viewer (own week, buoys, streak, joker, crew). Each sailor has days_trained (ISO dates in the current measuring week, week.first_day..last_day, with >=1 session) and active_days_total (distinct training days over all tours). Before the first tour (ADR-021) practice {first_day,last_day} bounds days_trained"
       x-roles: [guardian, child, youth]
       x-needs-family: true
       parameters:
@@ -391,7 +391,7 @@ paths:
   /api/sessions:
     post:
       operationId: postApiSessions
-      summary: "Log a session; idempotent upsert on the client UUID"
+      summary: "Log a session; idempotent upsert on the client UUID. Before the first tour a practice session (ADR-021) is accepted with celebration.practice true"
       x-roles: [guardian, child, youth]
       x-needs-family: true
       requestBody:

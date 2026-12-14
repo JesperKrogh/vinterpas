@@ -205,8 +205,8 @@ def badges_for_session(conn: Any, session_id: str) -> list[dict[str, Any]]:
         "WHERE s.id = %s AND s.deleted_at IS NULL",
         (session_id,),
     )
-    if s is None:
-        return []
+    if s is None or s["tour_id"] is None:
+        return []  # ADR-021: a prøvepas before the first tour gives no badges
     people = db.all(
         conn,
         "SELECT p.id, p.kind, p.account_type FROM session_participant sp "
@@ -242,7 +242,9 @@ def badges_for_session(conn: Any, session_id: str) -> list[dict[str, Any]]:
         before_prev = False
         if prev_week is not None:
             prev_empty = not any(prev_week["first_day"] <= h["performed_on"] <= prev_week["last_day"] for h in hist)
-            before_prev = any(h["performed_on"] < prev_week["first_day"] for h in hist)
+            before_prev = any(
+                h["performed_on"] < prev_week["first_day"] and h["tour_id"] is not None for h in hist
+            )
         facts = SessionFacts(
             performed_on=s["performed_on"],
             kind=s["kind"],

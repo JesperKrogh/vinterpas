@@ -64,6 +64,8 @@ export interface HomeData {
   tour: { id: string; key: string; name: string; start_date: string; end_date: string; backfill_until?: string | null; features: Record<string, boolean> } | null
   next_tour: { name: string; start_date: string } | null
   week: { seq: number; label: string; first_day: string; last_day: string; days_left: number } | null
+  /** Before the first tour (prøvepas, ADR-021): the current Monday-Sunday, only for the day dots. */
+  practice: { first_day: string; last_day: string } | null
   viewer: { participant_id: string; kind: 'guardian' | 'child' | 'youth' }
   sailors: HomeSailor[]
   others: HomeOther[]
@@ -73,7 +75,7 @@ export interface HomeData {
   week_text: string | null
   badges_unseen: { key: string; participant_id: string | null }[]
   prompts: { weekly_due: boolean; final_due: boolean }
-  notices: { key: string; participant_id?: string; nickname?: string }[]
+  notices: { key: string; participant_id?: string; nickname?: string; name?: string }[]
 }
 
 /** One row of GET /api/sessions (contract 10). */
@@ -91,9 +93,9 @@ const CACHE_KEY = 'vp_home'
 
 /** The sessions of the current week; null when offline or outside a tour (the card is then left out). */
 async function loadWeekSessions(home: HomeData): Promise<WeekSession[] | null> {
-  if (home.mode !== 'tour' || !home.week) return null
+  if (!(home.mode === 'tour' && home.week) && !(home.mode === 'before_first_tour' && home.practice)) return null
   try {
-    const res = await get<{ sessions: WeekSession[] }>('/api/sessions', { week_seq: home.week.seq })
+    const res = await get<{ sessions: WeekSession[] }>('/api/sessions', home.week ? { week_seq: home.week.seq } : {})
     return res.sessions
   } catch {
     return null
@@ -152,7 +154,7 @@ export function mountHome(root: HTMLElement, variant: Variant): () => void {
       const pending = await pendingCount()
       const sessions = stale ? null : await loadWeekSessions(home)
       if (!alive || mine !== seq) return
-      if (!stale) syncAppBadge(home.sailors)
+      if (!stale) syncAppBadge(home.mode === 'tour' ? home.sailors : [])  // no tour: nothing is due, badge cleared
       const content = await loadContent().catch(() => null)
       if (!alive || mine !== seq) return
       data = { home, stale, pending, sessions, content }
@@ -195,19 +197,21 @@ function build(home: HomeData, o: BuildOpts): HTMLElement[] {
   const child = o.variant === 'child'
   const sailor = home.sailors.find(s => s.participant_id === o.selected) ?? home.sailors[0] ?? null
   const inTour = home.mode === 'tour' && home.week !== null
+  const practice = home.mode === 'before_first_tour' && home.practice !== null
+  const active = inTour || practice
 
   out.push(statusNotices(home, o))
-  out.push(inTour ? weekHeader(home, sailor, child) : harbourCard(home))
+  out.push(inTour ? weekHeader(home, sailor, child) : practice ? practiceCard(home, sailor, child) : harbourCard(home))
 
   if (sailor) {
     // Today card and the week's days first, so they are above the fold on a phone.
-    if (inTour) out.push(todayCard(home, sailor, o))
-    if (inTour) out.push(weekDays(home, sailor))
+    if (active) out.push(todayCard(home, sailor, o))
+    if (active) out.push(weekDays(home, sailor))
     if (inTour && !child) out.push(sailorRow(home, sailor, o.select))
     if (inTour) out.push(bigBuoys(home, sailor, child))
-    out.push(statRow(sailor))
+    out.push(practice ? practiceStats(sailor) : statRow(sailor))
     const note = streakNote(sailor)
-    if (note) out.push(h('p', { class: 'home__streak-note small muted center' }, note))
+    if (note && !practice) out.push(h('p', { class: 'home__streak-note small muted center' }, note))
   } else {
     out.push(emptyState({
       art: 'calm',
@@ -217,7 +221,7 @@ function build(home: HomeData, o: BuildOpts): HTMLElement[] {
     }))
   }
   if (child) out.push(familyDots(home))
-  if (inTour) out.push(weekSessions(o))
+  if (active) out.push(weekSessions(o))
   out.push(chartCard(home))
   out.push(crewBar(home))
   if (home.week_text && inTour) out.push(h('p', { class: 'home__week-text' }, icon('sparkles'), h('span', null, home.week_text)))
@@ -255,7 +259,7 @@ function statusNotices(home: HomeData, o: BuildOpts): HTMLElement | null {
   }
   for (const n of home.notices) {
     if (n.key === 'home.notice.new_stage') items.push(notice(t(n.key), { icon: 'flag', tone: 'kelp' }))
-    else items.push(notice(t(n.key, { nickname: n.nickname }), { icon: 'sparkles', tone: 'kelp' }))
+    else items.push(notice(t(n.key, { nickname: n.nickname, name: n.name }), { icon: 'sparkles', tone: 'kelp' }))
   }
   if (home.badges_unseen.length) {
     items.push(h('a', { class: 'notice notice--sun home__badge-note', href: '/maerker' }, icon('award'),
@@ -292,6 +296,31 @@ function harbourCard(home: HomeData): HTMLElement {
     text = t('home.after.text')
   }
   return card({ tone: 'sea', icon: 'anchor', title, text, level: 2 })
+}
+
+/** Before the first tour (ADR-021): "Prøveperiode". No countdown, no week/buoy talk: a pas counts in Træningsdage only. */
+function practiceCard(home: HomeData, sailor: HomeSailor | null, child: boolean): HTMLElement {
+  const next = home.next_tour
+  const greeting = child && sailor
+    ? h('div', { class: 'home__hello' },
+        avatar(sailor.avatar_key, { size: 'lg', label: sailor.nickname, ring: true }),
+        h('div', null, h('p', { class: 'home__hello-name' }, t('home.hello', { name: sailor.nickname }))))
+    : null
+  const c = card({
+    tone: 'sea', icon: 'anchor', title: t('home.practice.title'), level: 2,
+    text: next ? t('home.practice.text', { name: next.name, date: formatDate(next.start_date, 'long') }) : t('home.practice.text_none'),
+  })
+  c.dataset.testid = 'practice-card'
+  return h('header', { class: 'home__head stack stack--sm' }, greeting, c)
+}
+
+/** The only number that applies before the first tour. */
+function practiceStats(s: HomeSailor): HTMLElement {
+  return h('div', { class: 'grid-2 home__stats' },
+    statCard({
+      icon: 'calendar', label: t('home.stat.days'), value: s.active_days_total, tone: 'sun',
+      hint: s.active_days_total === 0 ? t('home.stat.days_first') : t('home.stat.days_hint'),
+    }))
 }
 
 /** One small avatar + buoy per sailor (spec 4.3), plus the family's joint weeks. Tap a sailor to see their big buoys. */
@@ -364,9 +393,9 @@ function timeChips(c: PasContent | null, ab: 'A' | 'B'): Chip[] {
   ]
 }
 
-function timeLine(c: PasContent | null, goal: number): string {
+function timeLine(c: PasContent | null, goal: number, practice = false): string {
   const ts = (c as (PasContent & { time_summary?: { min: number; normal: number; max: number } }) | null)?.time_summary ?? { min: 3, normal: 9, max: 13.5 }
-  return t('home.today.time_line', { goal, min: formatMinutes(ts.min), normal: formatMinutes(ts.normal), max: formatMinutes(ts.max) })
+  return t(practice ? 'home.today.time_line_practice' : 'home.today.time_line', { goal, min: formatMinutes(ts.min), normal: formatMinutes(ts.normal), max: formatMinutes(ts.max) })
 }
 
 /** The "I dag" card: today's suggestion for the selected sailor, a time to pick and the big "Træn nu" button. */
@@ -394,7 +423,9 @@ function todayCard(home: HomeData, s: HomeSailor, o: BuildOpts): HTMLElement {
     : weekHome ? t('home.today.title_week_home')
     : t('home.today.title', { pas: kindTitle(chip.kind === 'micro' || chip.kind === 'long' ? chip.kind : sug.kind) })
   const subText = () => quiet ? t('home.today.title_extra', { pas: `${kindTitle(chip.kind)} (${formatMinutes(chip.minutes)} min)` }) : detail(chip)
-  const nudge = trainedToday ? t(`home.today.nudge_done${sfx}`)
+  const practice = home.mode === 'before_first_tour'
+  const nudge = practice ? t(`home.today.nudge_practice${sfx}`)
+    : trainedToday ? t(`home.today.nudge_done${sfx}`)
     : s.sessions >= s.goal ? t(`home.today.nudge_2${sfx}`)
     : s.sessions === 1 ? t(`home.today.nudge_1${sfx}`)
     : t(`home.today.nudge_0${sfx}`)
@@ -447,13 +478,13 @@ function todayCard(home: HomeData, s: HomeSailor, o: BuildOpts): HTMLElement {
     h('p', { class: 'today__nudge' }, nudge),
     h('div', { class: 'time-chips', role: 'radiogroup', 'aria-label': t('home.today.minutes_aria') }, chipEls),
     go,
-    h('p', { class: 'today__time-line' }, icon('clock'), timeLine(o.content, s.goal)),
+    h('p', { class: 'today__time-line' }, icon('clock'), timeLine(o.content, s.goal, practice)),
     logBtn)
 }
 
 /** Monday-first row of the measuring week's days (9-10 days in a merged week): a filled dot = trained. No red, no gaps called "missed". */
 function weekDays(home: HomeData, s: HomeSailor): HTMLElement {
-  const w = home.week!
+  const w = home.week ?? home.practice!
   const todayIso = appToday()
   const fmt = new Intl.DateTimeFormat(intlLocale(), { timeZone: 'UTC', weekday: 'narrow' })
   const long = new Intl.DateTimeFormat(intlLocale(), { timeZone: 'UTC', weekday: 'long' })

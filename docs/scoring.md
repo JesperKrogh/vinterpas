@@ -35,6 +35,10 @@ En tur gælder fra `start_date` til `end_date`, begge dage med. Et pas kan kun l
 
 Test: `test_T1_harbour_stay_frozen` (unit og integration).
 
+**Prøvepas før den første tur (ADR-021).** Kun i `before_first_tour` (før Ven Rundt starter) kan et pas logges, selv om datoen ligger uden for en tur. Datoen skal ligge højst 7 dage tilbage og ikke i fremtiden, målt fra samme referencedag som R1 (ADR-016). Passet gemmes som et almindeligt `session_log`-pas, men ligger uden for alle `tour_week`, så det giver **ingen point, streak, joker, mærker, sømil eller besætningsscore**. Det tæller i **Træningsdage** (`active_days_total`) og i dagsprikkerne for den nuværende uge (mandag-søndag). Familien tilmeldes ikke turen af et prøvepas. Havneophold mellem ture og tiden efter sidste tur er uændret lukket.
+
+Test: `test_T1_practice_*` i `tests/integration/test_practice_sessions.py`.
+
 ### T2 – Korte uger lægges sammen
 
 En ISO-uge med færre end 4 dage inden for turen lægges sammen med nabougen i samme tur. Det gælder kun den første og den sidste uge. Ugerne ligger i tabellen `tour_week` og genereres, når turen oprettes (`tours.generate_tour_weeks`). Ingen ugenumre er hardkodet.

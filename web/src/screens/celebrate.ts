@@ -25,22 +25,24 @@ export async function celebrateSaved(o: CelebrateSavedOptions): Promise<void> {
   const isChild = home.viewer.kind !== 'guardian'
   const queued = outcome.status === 'queued'
 
+  // ADR-021: a prøvepas before the first tour scores nothing, so no "week is home" talk.
+  const practice = home.mode === 'before_first_tour'
   // Who reached 2 of 2 with this pas. Offline we work it out from what Home showed.
-  const reached = outcome.status === 'sent'
+  const reached = practice ? [] : outcome.status === 'sent'
     ? outcome.result.celebration.goal_reached
     : home.sailors.filter(s => payload.participant_ids.includes(s.participant_id) && s.status === 'active' && s.sessions + 1 === s.goal).map(s => s.participant_id)
   const names = home.sailors.filter(s => reached.includes(s.participant_id)).map(s => s.nickname)
-  const big = reached.length > 0
+  const big = !practice && reached.length > 0
   if (big) syncAppBadge(home.sailors.map(s => reached.includes(s.participant_id) ? { ...s, sessions: s.goal } : s))
 
   // A 3rd or later session this week for someone already home: calm, no points talk.
   const extra = !big && home.sailors.some(x => payload.participant_ids.includes(x.participant_id) && x.status === 'active' && x.sessions >= x.goal)
   const extraYou = extra && isChild
 
-  const title = extra ? t(extraYou ? 'log.celebrate.extra_child' : 'log.celebrate.extra') : big
+  const title = practice ? t('log.celebrate.practice') : extra ? t(extraYou ? 'log.celebrate.extra_child' : 'log.celebrate.extra') : big
     ? (isChild && reached.includes(viewerId) ? t('log.celebrate.week_done_you') : t('log.celebrate.week_done'))
     : t('log.celebrate.saved')
-  const text = extra ? t(extraYou ? 'log.celebrate.extra_child_text' : 'log.celebrate.extra_text') : big && !(isChild && reached.includes(viewerId))
+  const text = practice ? t('log.celebrate.practice_text') : extra ? t(extraYou ? 'log.celebrate.extra_child_text' : 'log.celebrate.extra_text') : big && !(isChild && reached.includes(viewerId))
     ? t('log.celebrate.week_done_names', { names: listNames(names) })
     : big ? t('log.celebrate.week_done_you_text') : (isChild ? t('log.celebrate.saved_child') : t('log.celebrate.saved_text'))
 

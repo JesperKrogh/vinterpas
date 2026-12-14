@@ -94,7 +94,8 @@
   "notice": {
     "joker_took_over": "Jokeren tog over i sidste uge. Du sejler videre.",
     "joker_took_over_for": "Jokeren tog over for {nickname} i sidste uge. I sejler videre.",
-    "new_stage": "Ny etape er startet. Alle besætninger begynder forfra – kom med!"
+    "new_stage": "Ny etape er startet. Alle besætninger begynder forfra – kom med!",
+    "tour_started": "{name} er startet – nu tæller det!"
   },
   "sessions": {
     "title": "Ugens pas",
@@ -140,7 +141,10 @@
     "log_link": "Har I trænet? Log det",
     "log_link_child": "Har du trænet? Log det",
     "sub_micro": "Mikropas · 3 stationer fra {pas}",
-    "sub_long": "Langt pas · 3 runder {pas}"
+    "sub_long": "Langt pas · 3 runder {pas}",
+    "nudge_practice": "Prøv øvelserne – et pas tæller i Træningsdage.",
+    "nudge_practice_child": "Prøv øvelserne – dit pas tæller i Træningsdage.",
+    "time_line_practice": "Min {min}, normalt {normal}, max {max} min"
   },
   "days": {
     "title": "Ugens dage",
@@ -148,5 +152,10 @@
     "trained": "trænet",
     "today": "i dag",
     "not_trained": "ikke trænet"
+  },
+  "practice": {
+    "title": "Prøveperiode",
+    "text": "{name} starter {date}. Indtil da kan I prøve øvelserne – pas tæller i Træningsdage, men ikke i ugen eller på søkortet endnu.",
+    "text_none": "Her kan I prøve øvelserne. Pas tæller i Træningsdage, men ikke i ugen eller på søkortet endnu."
   }
 }

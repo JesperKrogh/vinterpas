@@ -202,15 +202,22 @@ def log_session():
         if existing is not None:
             return _replay(c, p, sid, existing)
         tour = tours.tour_for_day(c, day)
+        practice = False
         if tour is None:
-            raise ApiError(409, "no_tour_on_date")  # T1: harbour stay and dates between tours
-        if tours.active_tour(c, ref) is None:
-            raise ApiError(409, "harbour_stay")  # T1: logging is off between tours, also for back-dated days
-        earliest = (
-            tour["start_date"]
-            if tour["backfill_until"] and today <= tour["backfill_until"]  # server's today: logged_on can't widen it
-            else ref - timedelta(days=MAX_DAYS_BACK)
-        )
+            # ADR-021: before the FIRST tour a "prøvepas" may be logged (no points, T1). Between tours
+            # and after the last one logging stays off.
+            if tours.mode_for_day(c, ref) != "before_first_tour" or day > ref:
+                raise ApiError(409, "no_tour_on_date")  # T1: harbour stay and dates between tours
+            practice = True
+            earliest = ref - timedelta(days=MAX_DAYS_BACK)
+        else:
+            if tours.active_tour(c, ref) is None:
+                raise ApiError(409, "harbour_stay")  # T1: logging is off between tours, also for back-dated days
+            earliest = (
+                tour["start_date"]
+                if tour["backfill_until"] and today <= tour["backfill_until"]  # server's today, not logged_on
+                else ref - timedelta(days=MAX_DAYS_BACK)
+            )
         if day < earliest:
             raise ApiError(400, "too_old")
         fam = db.one(c, "SELECT status FROM family WHERE id = %s", (p.family_id,))
@@ -229,7 +236,8 @@ def log_session():
             me_hidden and len(ids) > 1
         ):
             raise ApiError(400, "invalid_participants")
-        _ensure_enrolled(c, tour, p.family_id)
+        if not practice:
+            _ensure_enrolled(c, tour, p.family_id)
         iso_year, iso_week = clock.iso_week(day)
         inserted = db.one(
             c,
@@ -245,6 +253,9 @@ def log_session():
             cur.executemany(
                 "INSERT INTO session_participant (session_id, participant_id) VALUES (%s, %s)", [(sid, x) for x in ids]
             )
+        if practice:  # ADR-021: nothing to score, no badges, no chart
+            celebration = {"goal_reached": [], "new_badges": [], "practice": True}
+            return jsonify({"session": _load_session(c, p, sid), "celebration": celebration}), 201
         week = tours.week_for_day(c, str(tour["id"]), day)
         sailors = [str(r["id"]) for r in found if r["kind"] == "sailor" and r["status"] == "active"]
         celebration = {
@@ -281,6 +292,20 @@ def _ensure_enrolled(c: Any, tour: dict[str, Any], family_id: str) -> None:
     )
 
 
+def _practice_week_sessions(c: Any, p: auth.Principal, today: date):
+    """Before the first tour (ADR-021): the prøvepas of the current ISO week (Monday-Sunday)."""
+    first = today - timedelta(days=today.weekday())
+    sql = _SESSION_SELECT + (
+        "WHERE s.family_id = %s AND s.deleted_at IS NULL AND s.performed_on BETWEEN %s AND %s" + _NOT_HIDDEN
+    )
+    args: list[Any] = [p.family_id, first, first + timedelta(days=6), p.participant_id]
+    if p.kind != "guardian":
+        sql += _ONLY_MINE
+        args.append(p.participant_id)
+    rows = db.all(c, sql + " ORDER BY s.performed_on DESC, s.created_at DESC", args)
+    return jsonify({"tour_id": None, "week": None, "sessions": _session_rows_json(c, p, rows)})
+
+
 @bp.get("/api/sessions")
 @auth.require(LOGGERS, family=True)
 def list_sessions():
@@ -299,6 +324,8 @@ def list_sessions():
         locale = request_locale(db.value(c, "SELECT locale FROM family WHERE id = %s", (p.family_id,)), p)
         tour = tours.active_tour(c, today) or tours.previous_tour(c, today)
         if tour is None:
+            if want is None and tours.mode_for_day(c, today) == "before_first_tour":
+                return _practice_week_sessions(c, p, today)  # ADR-021
             return jsonify({"tour_id": None, "week": None, "sessions": []})
         tid = str(tour["id"])
         week = (
@@ -346,7 +373,8 @@ def undo_session(sid: str):
         if session is None:
             raise ApiError(404, "not_found")
         if session["deleted_at"] is None:
-            if tours.active_tour(c, clock.today()) is None:
+            today = clock.today()
+            if tours.active_tour(c, today) is None and tours.mode_for_day(c, today) != "before_first_tour":
                 raise ApiError(409, "harbour_stay")  # frozen between tours: closed weeks must not change
             if not session["can_undo"]:
                 raise ApiError(403, "undo_not_allowed")

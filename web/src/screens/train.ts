@@ -51,9 +51,11 @@ function go(path: string): void {
   window.dispatchEvent(new CustomEvent('vp:navigate', { detail: path }))
 }
 
-/** No tour running (harbour stay, before/after): training can't be logged, so nothing starts. */
+/** No tour running (harbour stay, after the last tour): training can't be logged, so nothing starts.
+ *  Before the FIRST tour it is open as a prøvepas (ADR-021). */
 function blocked(): boolean {
   const me = getMe()
+  if (me.mode === 'before_first_tour') return false
   if (me.harbour_stay) return true
   return me.principal.kind !== 'anon' && !me.tour
 }
@@ -534,7 +536,7 @@ function renderSession(root: HTMLElement, kind: TrainKind, q: URLSearchParams): 
       page.append(errorState(new Error('home'), () => { homePromise = fetchHome(); void showDone(c, complete, base) }))
       return
     }
-    if (home.mode !== 'tour' || !home.tour) {
+    if (home.mode !== 'tour' && home.mode !== 'before_first_tour') {
       page.append(notice(t('train.done.not_in_tour'), { icon: 'anchor' }),
         button({ label: t('train.done.home'), href: '/', variant: 'secondary', block: true, icon: 'home' }))
       return

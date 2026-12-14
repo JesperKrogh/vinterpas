@@ -4,6 +4,9 @@ Alle brugervendte ændringer pr. version. Formatet følger [Keep a Changelog](ht
 
 ## [Ikke udgivet]
 
+### Tilføjet
+- **Prøveperiode før Ven Rundt:** Før den første tur starter kan I allerede bruge **Træn nu** og **Log pas**. Forsiden viser "Prøveperiode", dagens forslag, ugens dage og **Træningsdage**. Prøvepas tæller i Træningsdage, men ikke i ugen, streak, mærker eller på søkortet. Når turen starter, siger forsiden "Ven Rundt er startet – nu tæller det!".
+
 ### Ændret
 - Påmindelser og genstartsmails siger nu "3 minutter tæller" (det korteste pas).
 - **Træn nu:** hver øvelse varer 20 sekunder, og derefter er der 15 sekunders **skift**: skærmen bliver gul med "SKIFT" og viser den næste øvelse. Passene tager nu 5½ / 9 / 13½ minutter (mikropas 3).

@@ -64,7 +64,9 @@
     "extra": "Ekstra sejlads!",
     "extra_text": "Det tæller som træningsdag. Godt sejlet!",
     "extra_child": "Ekstra sejlads!",
-    "extra_child_text": "Du har trænet en ekstra dag. Godt sejlet!"
+    "extra_child_text": "Du har trænet en ekstra dag. Godt sejlet!",
+    "practice": "Godt gået – prøvepas gemt",
+    "practice_text": "Det tæller i Træningsdage."
   },
   "time": {
     "range": "{a}–{b} min",

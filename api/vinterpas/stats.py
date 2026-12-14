@@ -442,6 +442,7 @@ def home_payload(conn: Any, principal: Any, today: date, locale: str = "da") -> 
         "tour": _tour_json(tour, locale) if tour and mode == "tour" else None,
         "next_tour": None,
         "week": None,
+        "practice": None,
         "viewer": {"participant_id": principal.participant_id, "kind": viewer_kind},
         "sailors": [],
         "others": [],
@@ -490,7 +491,23 @@ def home_payload(conn: Any, principal: Any, today: date, locale: str = "da") -> 
         sailor_rows = [m for m in sailor_rows if str(m["id"]) == principal.participant_id]
     sailor_ids = [str(m["id"]) for m in sailor_rows]
     history = _history(conn, sailor_ids, tour)
-    days = _training_days(conn, sailor_ids, cur_week)
+    practice_week = None
+    if mode == "before_first_tour":
+        # ADR-021 prøvepas: the current Monday-Sunday only drives the day dots; nothing is scored.
+        monday = today - timedelta(days=today.weekday())
+        practice_week = scoring.Week(0, monday, monday + timedelta(days=6))
+        payload["practice"] = {"first_day": practice_week.first_day, "last_day": practice_week.last_day}
+    days = _training_days(conn, sailor_ids, cur_week or practice_week)
+    if mode == "tour" and cur_week is not None and cur_week.seq == 1 and sailor_ids and tour:
+        had_practice = db.value(
+            conn,
+            "SELECT 1 FROM session_participant sp JOIN session_log s ON s.id = sp.session_id AND s.deleted_at IS NULL "
+            "WHERE sp.participant_id = ANY(%s::uuid[]) AND s.performed_on < %s "
+            "AND NOT EXISTS (SELECT 1 FROM tour t WHERE s.performed_on BETWEEN t.start_date AND t.end_date) LIMIT 1",
+            (sailor_ids, tour["start_date"]),
+        )
+        if had_practice:
+            payload["notices"].append({"key": "home.notice.tour_started", "name": _name(tour, locale)})
 
     for m in sailor_rows:
         sid = str(m["id"])
@@ -509,6 +526,17 @@ def home_payload(conn: Any, principal: Any, today: date, locale: str = "da") -> 
     # Others: dots only. Who trained this week (any session in the current week).
     week_sessions = td.by_week.get(cur_week.seq, []) if (td and cur_week) else []
     trained = {p for sess in week_sessions if sess.family_id == principal.family_id for p in sess.participant_ids}
+    if practice_week is not None:  # ADR-021: the dots follow the practice Monday-Sunday
+        trained = {
+            str(r["participant_id"])
+            for r in db.all(
+                conn,
+                "SELECT DISTINCT sp.participant_id FROM session_participant sp "
+                "JOIN session_log s ON s.id = sp.session_id AND s.deleted_at IS NULL "
+                "WHERE s.family_id = %s AND s.performed_on BETWEEN %s AND %s",
+                (principal.family_id, practice_week.first_day, practice_week.last_day),
+            )
+        }
     shown = set(sailor_ids)
     for m in members:
         mid = str(m["id"])

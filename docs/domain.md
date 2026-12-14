@@ -8,6 +8,7 @@
 | **Pilot** | `tour.is_pilot` | Tur med feedback og dagligt opdateret søkort. `invite_only` betyder, at kun inviterede kan oprette sig |
 | **Måleuge** | `tour_week` (`seq` 1, 2, 3 ...) | Turens uge efter T2: korte uger lægges sammen med nabouge, så "Uge 53 + 1" er én måleuge. Et pas hører til den måleuge, dets dato ligger i. Pointtabeller nøgles på `(tour_id, week_seq)`, ikke ISO-uge (ADR-008) |
 | **Havneophold** | `tours.mode_for_day` = `harbour_stay` | Dagene mellem to ture (6.-9.1.): Log pas er slået fra, streaks er frosset |
+| **Prøvepas** | `tours.mode_for_day` = `before_first_tour` | Et pas logget før den første tur starter (ADR-021). Tæller kun i Træningsdage, aldrig i uge, streak, mærker eller søkort |
 | **Sejler** | `participant.kind = 'sailor'` | Klubmedlem (barn under 15 med børnekonto, eller ung 15+), der tæller point. Enheden i score og streak |
 | **Voksen** | `participant.kind = 'adult'` | Forælder eller anden voksen. Kan være med i et pas, giver aldrig point |
 | **Gæst** | `participant.kind = 'guest'` | Ikke-medlem (fx lillebror), ingen konto, ingen point, uanset alder |

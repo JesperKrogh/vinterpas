@@ -64,7 +64,9 @@
     "extra": "Extra sailing!",
     "extra_text": "It counts as a training day. Well sailed!",
     "extra_child": "Extra sailing!",
-    "extra_child_text": "You trained an extra day. Well sailed!"
+    "extra_child_text": "You trained an extra day. Well sailed!",
+    "practice": "Well done – practice session saved",
+    "practice_text": "It counts in Training days."
   },
   "time": {
     "range": "{a}–{b} min",
