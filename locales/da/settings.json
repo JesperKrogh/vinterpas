@@ -4,6 +4,8 @@
   "language": "Sprog",
   "reminders": "Påmindelser",
   "reminders_on": "Send påmindelser",
+  "daily": "Lidt hver dag",
+  "daily_hint": "Også en blid påmindelse på andre dage – højst 4 om ugen, aldrig to dage i træk, og ingen når ugen er hjemme.",
   "reminders_hint": "Højst én påmindelse pr. ankerdag, og ingen hvis I allerede har trænet.",
   "anchor_n": "Ankerdag {n}",
   "anchor_day": "Ankerdag {n}: ugedag",

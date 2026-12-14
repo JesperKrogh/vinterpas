@@ -25,7 +25,7 @@
   },
   "restart": {
     "subject": "Ny etape: kom med!",
-    "body": "En ny etape af {tour_name} er i gang, og der er plads til alle, også dem der har holdt en pause.\n\nEt kort pas på 5 minutter tæller, og I sejler videre derfra.",
+    "body": "En ny etape af {tour_name} er i gang, og der er plads til alle, også dem der har holdt en pause.\n\nEt kort pas på 3 minutter tæller, og I sejler videre derfra.",
     "cta": "Åbn Vinterpas"
   },
   "unsubscribed": {

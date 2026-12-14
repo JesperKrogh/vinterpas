@@ -117,7 +117,7 @@ All of these are `guardian` (a child gets 403) and are scoped to the caller's ow
 | Method and path | Description |
 |---|---|
 | `GET /api/family` | The family: settings, guardians, participants with age and paired devices |
-| `PATCH /api/family` | `display_name`, `locale`, `anchor1_dow/text`, `anchor2_dow/text`, `reminders_enabled`, `weekly_email_enabled`, `reminder_time_weekday/weekend` (`HH:MM`), `pledge` (bool). Returns `{family}` |
+| `PATCH /api/family` | `display_name`, `locale`, `anchor1_dow/text`, `anchor2_dow/text`, `reminders_enabled`, `daily_reminders` ("Lidt hver dag", ADR-020), `weekly_email_enabled`, `reminder_time_weekday/weekend` (`HH:MM`), `pledge` (bool). Returns `{family}` |
 | `POST /api/family/status` | `{status: "active"\|"paused"\|"left"}`. From the week of the change the family is not counted (R3) |
 | `POST /api/family/participants` | Add a person: `kind` (`sailor`, `adult`, `guest`), `nickname` (2-20), `avatar_key` (fixed set). A `sailor` is a child account and needs `consent: true` and `birth_year` + `birth_month` (age ≤ 14); consent is logged as `child_consent`. Max 12 people. `201 {participant}` |
 | `PATCH /api/family/participants/<pid>` | Edit nickname, avatar, birth month/year, crew, `status` (`active`/`paused`). Youth accounts and other guardians' accounts cannot be edited (403) |

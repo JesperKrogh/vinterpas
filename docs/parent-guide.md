@@ -46,7 +46,7 @@ Har I trænet uden appen? Tryk **Har I trænet? Log det** på forsiden. Vælg pa
 <img src="img/parent-home.png" width="240" alt="Forsiden med I dag og Træn nu"> <img src="img/train-running.png" width="240" alt="Træn nu med nedtælling"> <img src="img/parent-log.png" width="240" alt="Log pas">
 
 ## 5. Påmindelser
-Påmindelser er slået fra, indtil du slår dem til. Gå til **Mere > Indstillinger**: slå **Send påmindelser** til, vælg ankerdage og tidspunkter, og tryk **Påmindelser på denne enhed** (kræver hjemmeskærmen på iPhone). Højst én påmindelse pr. ankerdag, og ingen hvis I allerede har trænet. Du kan også få en mandagsstatus på mail. Samme sted kan du invitere en medforælder. Medforælderen skal bruge linket i mailen: først vises familiens navn og hvem der har inviteret, og man bliver først en del af familien, når man trykker **Ja, bliv en del af …**.
+Påmindelser er slået fra, indtil du slår dem til. Gå til **Mere > Indstillinger**: slå **Send påmindelser** til, vælg ankerdage og tidspunkter, og tryk **Påmindelser på denne enhed** (kræver hjemmeskærmen på iPhone). Højst én påmindelse pr. ankerdag, og ingen hvis I allerede har trænet. Vil I have lidt mere skub, kan I slå **Lidt hver dag** til (kræver, at påmindelser er slået til): så kommer der også en blid påmindelse på andre dage, højst 4 om ugen, aldrig to dage i træk, og ingen når ugen er hjemme. Du kan også få en mandagsstatus på mail. Samme sted kan du invitere en medforælder. Medforælderen skal bruge linket i mailen: først vises familiens navn og hvem der har inviteret, og man bliver først en del af familien, når man trykker **Ja, bliv en del af …**.
 
 <img src="img/parent-settings.png" width="240" alt="Indstillinger">
 

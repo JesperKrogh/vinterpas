@@ -152,7 +152,7 @@ Fejler et job, slettes markøren, og det prøves igen efter 10 minutter. Et fors
 | `close_week` (`jobs.close_due_weeks`) | dagligt 03:00 | Lukker den seneste afsluttede måleuge for kørende og lige afsluttede ture (op til 8 dage efter turens slutning): `sailor_week`, `family_week`, `crew_week`, `club_progress`, mærker. Idempotent. Dagligt, ikke kun mandag, fordi sammenlagte uger slutter på andre dage |
 | `cleanup` (`jobs.run_cleanup`) | dagligt 04:00 | Opbevaring: feedback efter `delete_after`, invitationer 30 dage efter brug/udløb, `notification_log` efter 6 mdr., familier uden aktivitet i 12 mdr. (hård sletning), udløbne sessioner, koder og login-forsøg |
 | `monday_email` | mandag 07:00-18:00 | Statusmail til familier uden push og med mailen slået til. Højst én pr. modtager pr. dag |
-| `reminders` | hvert tick | Push-påmindelser (loft, tidsvinduer) og genstartsinvitationen (R6). En try-lock forhindrer dobbelt afsendelse |
+| `reminders` | hvert tick | Push-påmindelser (loft, tidsvinduer) og genstartsinvitationen (R6). En try-lock forhindrer dobbelt afsendelse. Ankerdage: højst 2 pr. uge. Med "Lidt hver dag" (`family.daily_reminders`, ADR-020) også andre dage for forældre og unge 15+: højst 4 pr. uge, aldrig to dage i træk, stop ved 2/2. Børneenheder er uændrede. Forklaring af en udeblevet push: `decide()` giver en begrundelse (fx `not_two_days_running`, `week_cap`) |
 
 Reglerne bag: [scoring.md](scoring.md) (afsnit "Job og hvornår de kører").
 

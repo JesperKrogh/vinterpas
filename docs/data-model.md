@@ -93,6 +93,7 @@ erDiagram
     text display_name
     text status
     text locale
+    boolean daily_reminders
   }
   guardian {
     uuid id PK
@@ -273,7 +274,7 @@ Bemærk:
 
 | Tabel | Formål | Opbevaring |
 |---|---|---|
-| `family` | Husstanden: visningsnavn, indstillinger (anker, påmindelser, sprog), status | Til familien sletter sig, eller 12 måneder uden aktivitet (ingen pas, intet login, ingen enhed set) → hård sletning |
+| `family` | Husstanden: visningsnavn, indstillinger (anker, påmindelser, "Lidt hver dag" `daily_reminders`, sprog), status | Til familien sletter sig, eller 12 måneder uden aktivitet (ingen pas, intet login, ingen enhed set) → hård sletning |
 | `guardian` | Forælder: `user_id` fra hovedsitet, fornavn, rolle, samtykke til privatlivstekst med version og tid | Med familien |
 | `participant` | Alle der kan være med i et pas: sejler, voksen, gæst. Kaldenavn, avatar, fødselsår + -måned, børnekontoens samtykke | Med familien. Fjernes en person, bliver rækken stående som `status='left'` uden fødselsdata (pas, andre har delt, skal bevares) |
 | `tour_enrollment` | Hvem er med på hvilken tur (familie, eller ung 15+ alene) | Med familien/personen og med turen |

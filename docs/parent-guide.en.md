@@ -46,7 +46,7 @@ Trained without the app? Tap **Have you trained? Log it** on Home. Choose the se
 <img src="img/parent-home.png" width="240" alt="Home with Today and Train now"> <img src="img/train-running.png" width="240" alt="Train now with a countdown"> <img src="img/parent-log.png" width="240" alt="Log session">
 
 ## 5. Reminders
-Reminders are off until you turn them on. Go to **More > Settings**: turn on **Send reminders**, pick anchor days and times, and tap the reminder switch for this device (needs the home screen on iPhone). At most one reminder per anchor day, and none if you have already trained. You can also get a Monday status email. You can invite a co-parent in the same place. The co-parent must use the link in the email: it first shows the family's name and who invited them, and they only join the family when they tap **Yes, join …**.
+Reminders are off until you turn them on. Go to **More > Settings**: turn on **Send reminders**, pick anchor days and times, and tap the reminder switch for this device (needs the home screen on iPhone). At most one reminder per anchor day, and none if you have already trained. For a bit more nudging, turn on **A little every day** (needs reminders on): you then also get a gentle reminder on other days, at most 4 a week, never two days in a row, and none once the week is done. You can also get a Monday status email. You can invite a co-parent in the same place. The co-parent must use the link in the email: it first shows the family's name and who invited them, and they only join the family when they tap **Yes, join …**.
 
 <img src="img/parent-settings.png" width="240" alt="Settings">
 

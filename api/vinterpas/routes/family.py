@@ -67,6 +67,7 @@ def _family_json(c: Any, fid: str) -> dict[str, Any]:
         "anchor2_dow": row["anchor2_dow"],
         "anchor2_text": row["anchor2_text"],
         "reminders_enabled": row["reminders_enabled"],
+        "daily_reminders": row["daily_reminders"],
         "reminder_time_weekday": row["reminder_time_weekday"].strftime("%H:%M")
         if row["reminder_time_weekday"]
         else None,
@@ -197,7 +198,7 @@ def patch_family():
             sets[f"anchor{n}_dow"] = u.anchor_dow(body[f"anchor{n}_dow"])
         if f"anchor{n}_text" in body:
             sets[f"anchor{n}_text"] = u.anchor_text(body[f"anchor{n}_text"])
-    for flag in ("reminders_enabled", "weekly_email_enabled"):
+    for flag in ("reminders_enabled", "daily_reminders", "weekly_email_enabled"):
         if flag in body:
             if not isinstance(body[flag], bool):
                 raise ApiError(400, "bad_request")

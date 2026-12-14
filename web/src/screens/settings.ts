@@ -21,7 +21,7 @@ import { switchBtn } from './family'
 interface Fam {
   id: string; display_name: string; status: string
   anchor1_dow: number | null; anchor1_text: string | null; anchor2_dow: number | null; anchor2_text: string | null
-  reminders_enabled: boolean; reminder_time_weekday: string | null; reminder_time_weekend: string | null; weekly_email_enabled: boolean
+  reminders_enabled: boolean; daily_reminders: boolean; reminder_time_weekday: string | null; reminder_time_weekend: string | null; weekly_email_enabled: boolean
 }
 
 export function render(root: HTMLElement): void {
@@ -73,10 +73,13 @@ export function render(root: HTMLElement): void {
       input.addEventListener('change', () => { if (input.value) void save({ [key]: input.value }).catch(() => toast(t('common.error.generic'))) })
       return h('div', { class: 'field' }, h('label', { class: 'field__label', for: `s-${key}` }, label), input)
     }
+    const dailySwitch = switchBtn(fam.daily_reminders && fam.reminders_enabled, 's-daily', on => save({ daily_reminders: on }), !fam.reminders_enabled)
     return card({ title: t('settings.reminders'), icon: 'clock', level: 2 },
       h('div', { class: 'switch-row' }, h('span', { id: 's-rem' }, t('settings.reminders_on')),
-        switchBtn(fam.reminders_enabled, 's-rem', on => save({ reminders_enabled: on }))),
+        switchBtn(fam.reminders_enabled, 's-rem', async on => { await save({ reminders_enabled: on }); dailySwitch.disabled = !on; if (!on) dailySwitch.setAttribute('aria-checked', 'false') })),
       h('p', { class: 'small muted' }, t('settings.reminders_hint')),
+      h('div', { class: 'switch-row' }, h('span', { id: 's-daily' }, t('settings.daily')), dailySwitch),
+      h('p', { class: 'small muted' }, t('settings.daily_hint')),
       anchor(1), anchor(2),
       h('div', { class: 'grid-2' }, time('reminder_time_weekday', t('settings.time_weekday')), time('reminder_time_weekend', t('settings.time_weekend'))),
       h('div', { class: 'switch-row' }, h('span', { id: 's-mail' }, t('settings.weekly_mail')),

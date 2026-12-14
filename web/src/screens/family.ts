@@ -131,8 +131,9 @@ export function render(root: HTMLElement): void {
 }
 
 /** An on/off switch button (role=switch). Reverts and tells the user if the change doesn't go through. */
-export function switchBtn(on: boolean, labelledBy: string, onChange: (on: boolean) => Promise<void>): HTMLButtonElement {
+export function switchBtn(on: boolean, labelledBy: string, onChange: (on: boolean) => Promise<void>, disabled = false): HTMLButtonElement {
   const b = h('button', { class: 'switch', type: 'button', role: 'switch', 'aria-checked': String(on), 'aria-labelledby': labelledBy }) as HTMLButtonElement
+  b.disabled = disabled
   b.addEventListener('click', async () => {
     const next = b.getAttribute('aria-checked') !== 'true'
     b.setAttribute('aria-checked', String(next))

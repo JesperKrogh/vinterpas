@@ -20,6 +20,17 @@ Rules implemented (spec 8):
   08:00-14:30 (school), and only if a guardian set ``push_allowed``.
 * One signal per pas: a parent isn't reminded about a child who got a push the same day.
 * Youth 15+ steer their own push with the same caps as parents.
+
+"Lidt hver dag" (ADR-020, optional, off by default, ``family.daily_reminders``):
+
+* Parents and youth 15+ may also get a reminder on non-anchor days, at the family's time, with all
+  the rules above (window, quiet hours, 1 per day, not after logging, none when all are 2/2, one
+  signal per pas).
+* Never the day after a push (``sent_yesterday``, incl. the restart invitation) and never the day
+  before an anchor day, so "never two days running" holds (anchors Tue/Sat give Tue, Thu, Sat).
+* An extra day never uses up the cap the family's later anchor days of the week need.
+* The weekly cap is then ``DAILY_WEEK_CAP`` (4), anchor days included. Without daily it is
+  ``WEEK_CAP`` (2). A child's device is unchanged: anchor days only and 2 a week.
 """
 
 from __future__ import annotations
@@ -36,6 +47,7 @@ log = logging.getLogger(__name__)
 
 GOAL = 2  # R2: two pas a week is the goal
 WEEK_CAP = 2
+DAILY_WEEK_CAP = 4  # with "Lidt hver dag" (ADR-020), parents and youth only
 QUIET_FROM = time(20, 30)
 QUIET_UNTIL = time(8, 0)
 CHILD_LATEST = time(19, 30)
@@ -66,6 +78,7 @@ class Recipient:
     logged_today: bool = False  # took part in or logged a pas today
     sent_today: bool = False  # already got a push today
     sent_this_week: int = 0  # pushes in this ISO week (restart invitation included)
+    sent_yesterday: bool = False  # got a push yesterday (ADR-020: no extra day two days running)
 
 
 @dataclass(frozen=True)
@@ -78,6 +91,7 @@ class FamilyContext:
     time_weekend: time = DEFAULT_WEEKEND_TIME
     sessions: dict[str, int] = field(default_factory=dict)  # sailor id -> pas this week
     recipients: tuple[Recipient, ...] = ()
+    daily: bool = False  # "Lidt hver dag": also remind on non-anchor days (ADR-020)
 
 
 @dataclass(frozen=True)
@@ -136,8 +150,11 @@ def _decide_one(ctx: FamilyContext, r: Recipient, now: datetime, covered: set[st
 
     if not ctx.enabled:
         return no("disabled")
-    if now.isoweekday() not in ctx.anchor_dows:
+    extra_day = now.isoweekday() not in ctx.anchor_dows
+    if extra_day and not ctx.daily:
         return no("not_anchor_day")
+    if extra_day and r.role == CHILD:
+        return no("not_anchor_day")  # child devices: anchor days only
     if not in_send_window(reminder_time(ctx, now.date()), now):
         return no("not_due")
     if not r.subscriptions:
@@ -147,8 +164,15 @@ def _decide_one(ctx: FamilyContext, r: Recipient, now: datetime, covered: set[st
         return no(blocked)
     if r.sent_today:
         return no("day_cap")
-    if r.sent_this_week >= WEEK_CAP:
+    if extra_day and (r.sent_yesterday or (now.date() + timedelta(days=1)).isoweekday() in ctx.anchor_dows):
+        return no("not_two_days_running")  # nor the day before an anchor day: that one reminder is coming
+    cap = DAILY_WEEK_CAP if ctx.daily and r.role != CHILD else WEEK_CAP
+    if r.sent_this_week >= cap:
         return no("week_cap")
+    if extra_day:  # an extra day must not use up the cap the family's later anchor days this week need
+        later = sum(1 for d in set(ctx.anchor_dows) if d and d > now.isoweekday())
+        if r.sent_this_week + later >= cap:
+            return no("reserved_for_anchor")
     if r.logged_today:
         return no("logged_today")
     open_ = [s for s in r.sailor_ids if ctx.sessions.get(s, 0) < GOAL]
@@ -159,7 +183,9 @@ def _decide_one(ctx: FamilyContext, r: Recipient, now: datetime, covered: set[st
         if not open_:
             return no("covered_by_child")
         one_more = any(ctx.sessions.get(s, 0) == 1 for s in open_)
-        return Decision(r, True, "ok", "push.reminder.parent_one_more" if one_more else "push.reminder.parent_start")
+        if one_more:
+            return Decision(r, True, "ok", "push.reminder.parent_one_more")
+        return Decision(r, True, "ok", "push.reminder.parent_daily" if extra_day else "push.reminder.parent_start")
     return Decision(r, True, "ok", "push.reminder.child" if r.role == CHILD else "push.reminder.youth")
 
 
@@ -172,20 +198,25 @@ def _week_bounds(today: date) -> tuple[datetime, datetime]:
     return clock.start_of_day(monday), clock.start_of_day(monday + timedelta(days=7))
 
 
-def _counts(conn: Any, keys: list[str], today: date) -> dict[str, tuple[int, bool]]:
-    """recipient_key -> (pushes this ISO week, got one today). Bounded above too, so rewinding fake time is safe."""
+def _counts(conn: Any, keys: list[str], today: date) -> dict[str, tuple[int, bool, bool]]:
+    """recipient_key -> (pushes this ISO week, got one today, got one yesterday).
+
+    The look-back starts at yesterday (it may fall in last week on a Monday), but the weekly count only
+    counts this ISO week. Bounded above too, so rewinding fake time is safe."""
     if not keys:
         return {}
     wk0, wk1 = _week_bounds(today)
     d0, d1 = clock.start_of_day(today), clock.start_of_day(today + timedelta(days=1))
+    y0 = clock.start_of_day(today - timedelta(days=1))
     rows = db.all(
         conn,
-        "SELECT recipient_key, count(*) AS n, bool_or(sent_at >= %s AND sent_at < %s) AS today "
+        "SELECT recipient_key, count(*) FILTER (WHERE sent_at >= %s AND sent_at < %s) AS n, "
+        " bool_or(sent_at >= %s AND sent_at < %s) AS today, bool_or(sent_at >= %s AND sent_at < %s) AS yesterday "
         "FROM notification_log WHERE channel = 'push' AND recipient_key = ANY(%s) "
         " AND sent_at >= %s AND sent_at < %s GROUP BY recipient_key",
-        (d0, d1, keys, wk0, wk1),
+        (wk0, wk1, d0, d1, y0, d0, keys, min(wk0, y0), wk1),
     )
-    return {r["recipient_key"]: (int(r["n"]), bool(r["today"])) for r in rows}
+    return {r["recipient_key"]: (int(r["n"]), bool(r["today"]), bool(r["yesterday"])) for r in rows}
 
 
 def _subscriptions(conn: Any, fids: list[str]) -> dict[str, list[dict[str, Any]]]:
@@ -221,13 +252,14 @@ def _time(value: Any, default: time) -> time:
 
 
 def load_contexts(conn: Any, now: datetime, tour: dict[str, Any], week: dict[str, Any]) -> list[FamilyContext]:
-    """FamilyContexts of every active, enrolled family with reminders on whose anchor day is today."""
+    """FamilyContexts of every active, enrolled family with reminders on whose anchor day is today (or that has
+    "Lidt hver dag" on)."""
     today = now.date()
     dow = now.isoweekday()
     fams = db.all(
         conn,
-        "SELECT f.* FROM family f WHERE f.status = 'active' AND f.reminders_enabled AND %s IN "
-        "(f.anchor1_dow, f.anchor2_dow) "
+        "SELECT f.* FROM family f WHERE f.status = 'active' AND f.reminders_enabled AND "
+        "(f.daily_reminders OR %s IN (f.anchor1_dow, f.anchor2_dow)) "
         " AND EXISTS (SELECT 1 FROM tour_enrollment e WHERE e.tour_id = %s AND (e.family_id = f.id OR "
         "e.participant_id IN "
         "   (SELECT id FROM participant WHERE family_id = f.id)))",
@@ -300,7 +332,7 @@ def load_contexts(conn: Any, now: datetime, tour: dict[str, Any], week: dict[str
 
     by_fam: dict[str, list[Recipient]] = defaultdict(list)
     for f, key, role, ids, own in cands:
-        n, sent_today = counts.get(key, (0, False))
+        n, sent_today, sent_yesterday = counts.get(key, (0, False, False))
         by_fam[f].append(
             Recipient(
                 key=key,
@@ -310,6 +342,7 @@ def load_contexts(conn: Any, now: datetime, tour: dict[str, Any], week: dict[str
                 logged_today=own is not None and own in involved[f],
                 sent_today=sent_today,
                 sent_this_week=n,
+                sent_yesterday=sent_yesterday,
             )
         )
     out = []
@@ -325,6 +358,7 @@ def load_contexts(conn: Any, now: datetime, tour: dict[str, Any], week: dict[str
                 time_weekend=_time(f["reminder_time_weekend"], DEFAULT_WEEKEND_TIME),
                 sessions={str(s["id"]): week_sessions.get(str(s["id"]), 0) for s in by_family_sailors[fid]},
                 recipients=tuple(by_fam[fid]),
+                daily=bool(f["daily_reminders"]),
             )
         )
     return out
@@ -430,6 +464,7 @@ def send_restart_invitations(conn: Any, now: datetime) -> dict[str, int]:
     quiet = db.all(
         conn,
         "SELECT p.id, p.family_id, p.account_type, p.user_id, f.locale, f.weekly_email_enabled, f.reminders_enabled, "
+        "  f.daily_reminders, "
         "  f.reminder_time_weekday, f.reminder_time_weekend FROM participant p JOIN family f ON f.id = p.family_id "
         "WHERE p.kind = 'sailor' AND p.status = 'active' AND f.status = 'active' "
         " AND EXISTS (SELECT 1 FROM tour_enrollment e WHERE e.tour_id = %(tour)s AND (e.family_id = f.id OR "
@@ -475,8 +510,8 @@ def send_restart_invitations(conn: Any, now: datetime) -> dict[str, int]:
             continue
         fid = str(f["family_id"])
         if subs.get(key) and f["reminders_enabled"]:
-            n, sent_today = counts.get(key, (0, False))
-            if n >= WEEK_CAP or sent_today:
+            n, sent_today, _ = counts.get(key, (0, False, False))
+            if n >= (DAILY_WEEK_CAP if f["daily_reminders"] else WEEK_CAP) or sent_today:
                 continue
             item = {
                 "family_id": fid,

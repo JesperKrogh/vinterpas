@@ -44,7 +44,7 @@ Har man trænet uden appen (fx efter øvelseskortene på papir), logger man pass
 1. **Hjem** viser "I dag": dagens forslag (fx "Pas B"), et valg af tid (3 / 5½ / 9 / 13½ min) og den store knap **Træn nu**.
 2. Under forslaget ses ugens dage. Dage med træning fyldes ud, og ingen dag bliver rød.
 3. Når en sejler har 2 pas, er **ugen hjemme**, og det fejres. Ekstra pas er velkomne og tæller som træningsdage, men giver ikke flere point.
-4. Påmindelser kommer højst på familiens to valgte ankerdage, aldrig om natten og ikke hvis man allerede har trænet. Familier uden push får en kort mail mandag.
+4. Påmindelser kommer som standard højst på familiens to valgte ankerdage. Familien kan selv slå "Lidt hver dag" til: så også andre dage, højst 4 om ugen og aldrig to dage i træk. Aldrig om natten og ikke hvis man allerede har trænet. Familier uden push får en kort mail mandag.
 
 Tallene på Hjem:
 

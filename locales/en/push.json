@@ -1,10 +1,11 @@
 {
   "title": "KØS Vinterpas",
   "reminder": {
-    "parent_start": "Time for a session today? 5 minutes count.",
-    "parent_one_more": "One more session and the week is done.",
-    "child": "Ready for a session? 5 minutes count.",
-    "youth": "Ready for a session today? 5 minutes count."
+    "parent_start": "Time for a session today? 3 minutes count.",
+    "parent_one_more": "One more session and the week is done. 3 minutes count.",
+    "parent_daily": "Fancy a little session today? A 3-minute micro session counts.",
+    "child": "Ready for a session? 3 minutes count.",
+    "youth": "Ready for a session today? 3 minutes count."
   },
   "restart": {
     "body": "A new stage: come along! A short session counts."

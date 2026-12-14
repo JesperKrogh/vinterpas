@@ -42,7 +42,7 @@
 | **Ugelukning** | `jobs.close_week` / `close_due_weeks` | Natligt job (03:00), der skriver `sailor_week`, `family_week`, `crew_week`, `club_progress` og mærker. Idempotent |
 | **Anker / ankerdag** | `family.anchor1_*`, `anchor2_*` | To faste dage med en hvis-så-sætning ("Onsdag før aftensmaden"). Eneste fritekst i appen (ingen helbredsoplysninger) |
 | **Løfte** | `family.pledge_at` | Familiens tilsagn ved oprettelse |
-| **Påmindelse** | `reminders.py`, `notification_log` | Push på ankerdagene, højst 2 pr. uge pr. modtager, aldrig 20:30-08:00 |
+| **Påmindelse** | `reminders.py`, `notification_log` | Push på ankerdagene, højst 2 pr. uge pr. modtager (med valgfri "Lidt hver dag": også andre dage, højst 4 pr. uge, aldrig to dage i træk), aldrig 20:30-08:00 |
 | **Mandagsmail** | `reminders.send_monday_email` | Statusmail til familier uden push |
 | **Invitation** | `invitation` | Mail med link `/invite/<token>`; pilot (admin importerer e-mails) eller medforælder |
 | **Fortryd** | `DELETE /api/sessions/<id>` | Forælder: 7 dage. Den, der loggede: 24 timer (ADR-009) |

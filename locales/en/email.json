@@ -25,7 +25,7 @@
   },
   "restart": {
     "subject": "A new stage: come along!",
-    "body": "A new stage of {tour_name} has begun, and there is room for everyone, including those who took a break.\n\nA short 5-minute session counts, and you sail on from there.",
+    "body": "A new stage of {tour_name} has begun, and there is room for everyone, including those who took a break.\n\nA short 3-minute session counts, and you sail on from there.",
     "cta": "Open Vinterpas"
   },
   "unsubscribed": {

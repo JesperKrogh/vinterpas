@@ -537,3 +537,57 @@ def test_tick_runs_the_scheduled_jobs_at_their_times(make_app, seeded, monkeypat
     worker.tick(at(2026, 12, 21, 7, 0))
     worker.tick(at(2026, 12, 21, 7, 1))
     assert [r[0] for r in ran] == ["chart", "close", "cleanup", "monday"]
+
+
+# ── "Lidt hver dag" (ADR-020) ────────────────────────────────────────────────
+
+
+def _log_push(env, when: datetime, kind: str = "reminder") -> None:
+    env.c.execute(
+        "INSERT INTO notification_log (family_id, channel, kind, sent_at, recipient_key) "
+        "VALUES (%s, 'push', %s, %s, %s)",
+        (seed.F_HOLM, kind, when, ANNA),
+    )
+    env.c.commit()
+
+
+def _daily(env, anchors: tuple[int, int] = (2, 6)) -> None:
+    subscribe(env.c, "guardian_id", seed.G_ANNA)
+    env.c.execute(
+        "UPDATE family SET daily_reminders = true, anchor1_dow = %s, anchor2_dow = %s WHERE id = %s",
+        (*anchors, seed.F_HOLM),
+    )
+    env.c.commit()
+
+
+def test_daily_family_gets_a_reminder_on_a_non_anchor_day(env):
+    _daily(env)
+    assert run(env, at(2026, 12, 23, 17, 35))["sent"] == 1  # Wednesday
+    assert "lille pas" in env.pushes[0]["data"] or "Ét pas mere" in env.pushes[0]["data"]
+
+
+def test_daily_blocked_the_day_after_a_push_and_the_week_count_restarts_on_monday(env):
+    _daily(env, anchors=(4, 6))
+    _log_push(env, at(2026, 12, 20, 12, 40))  # Sunday of the previous ISO week
+    # Monday 21.12 is an extra day, one day after a push: blocked
+    assert run(env, at(2026, 12, 21, 17, 35))["sent"] == 0
+    cw = reminders._current_week(env.c, date(2026, 12, 21))
+    (ctx,) = [c for c in reminders.load_contexts(env.c, at(2026, 12, 21, 17, 35), *cw)]
+    (r,) = [x for x in ctx.recipients if x.key == ANNA]
+    assert r.sent_yesterday and r.sent_this_week == 0
+    # but Tuesday (two days after) is fine
+    assert run(env, at(2026, 12, 22, 17, 35))["sent"] == 1
+
+
+def test_a_restart_invitation_yesterday_blocks_todays_extra_day(env):
+    _daily(env, anchors=(3, 5))
+    _log_push(env, at(2026, 12, 21, 12, 40), kind="restart_invite")
+    assert run(env, at(2026, 12, 22, 17, 35))["sent"] == 0
+
+
+def test_daily_fifth_push_in_an_iso_week_is_refused(env):
+    _daily(env, anchors=(1, 3))
+    for d in (14, 15, 16, 17):  # Mon-Thu: four pushes
+        _log_push(env, at(2026, 12, d, 17, 35))
+    assert run(env, at(2026, 12, 19, 12, 40))["sent"] == 0  # Saturday, an extra day: week cap
+    assert not env.pushes

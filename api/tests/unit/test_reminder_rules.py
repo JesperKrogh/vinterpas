@@ -158,3 +158,114 @@ def test_youth_have_the_same_caps_as_parents_and_no_school_rule():
     assert one(c, at(TUE, 10, 0)).send
     y2 = Recipient(key="youth:y1", role=YOUTH, sailor_ids=("y1",), subscriptions=SUB, sent_this_week=2)
     assert one(ctx(y2, sessions={"y1": 0}), at(TUE, 17, 30)).reason == "week_cap"
+
+
+# ── "Lidt hver dag" (ADR-020) ────────────────────────────────────────────────
+
+DAILY_TEXT = "push.reminder.parent_daily"
+
+
+def test_daily_off_no_push_on_a_non_anchor_day_even_with_a_clean_record():
+    assert one(ctx(parent(), daily=False), at(WED, 17, 30)).reason == "not_anchor_day"
+
+
+def test_daily_on_sends_on_a_non_anchor_day_with_the_daily_text():
+    d = one(ctx(parent(), daily=True), at(WED, 17, 30))
+    assert d.send and d.text_key == DAILY_TEXT
+    anchor = one(ctx(parent(), daily=True), at(TUE, 17, 30))
+    assert anchor.text_key == "push.reminder.parent_start"  # anchor day unchanged
+
+
+def test_daily_on_youth_gets_the_youth_text_on_a_non_anchor_day():
+    y = Recipient(key="youth:y1", role=YOUTH, sailor_ids=("y1",), subscriptions=SUB)
+    d = one(ctx(y, sessions={"y1": 0}, daily=True), at(WED, 17, 30))
+    assert d.send and d.text_key == "push.reminder.youth"
+
+
+def test_daily_never_the_day_after_a_reminder():
+    assert one(ctx(parent(sent_yesterday=True), daily=True), at(WED, 17, 30)).reason == "not_two_days_running"
+
+
+def test_daily_sent_yesterday_does_not_block_an_anchor_day():
+    assert one(ctx(parent(sent_yesterday=True), daily=True), at(TUE, 17, 30)).send
+
+
+def test_daily_week_cap_is_four_for_parents():
+    assert one(ctx(parent(sent_this_week=3), daily=True, anchor_dows=(2,)), at(WED, 17, 30)).send
+    assert one(ctx(parent(sent_this_week=4), daily=True, anchor_dows=(2,)), at(WED, 17, 30)).reason == "week_cap"
+    assert one(ctx(parent(sent_this_week=4), daily=True), at(TUE, 17, 30)).reason == "week_cap"  # anchor days count too
+
+
+def test_week_cap_stays_two_when_daily_is_off():
+    assert one(ctx(parent(sent_this_week=2), daily=False), at(TUE, 17, 30)).reason == "week_cap"
+
+
+def test_daily_nothing_when_everyone_is_2_of_2():
+    c = ctx(parent(), daily=True, sessions={IDA: 2, NOAH: 2})
+    assert one(c, at(WED, 17, 30)).reason == "all_done"
+
+
+def test_daily_nothing_when_the_recipient_logged_today():
+    assert one(ctx(parent(logged_today=True), daily=True), at(WED, 17, 30)).reason == "logged_today"
+
+
+def test_daily_nothing_in_quiet_hours_and_outside_the_window():
+    c = ctx(parent(), daily=True, time_weekday=time(20, 30))
+    assert one(c, at(WED, 20, 30)).reason == "quiet_hours"
+    assert one(ctx(parent(), daily=True), at(WED, 17, 29)).reason == "not_due"
+    assert one(ctx(parent(), daily=True), at(WED, 19, 31)).reason == "not_due"
+
+
+def test_daily_max_one_per_day():
+    assert one(ctx(parent(sent_today=True), daily=True), at(WED, 17, 30)).reason == "day_cap"
+
+
+def test_daily_one_signal_per_pas_still_holds_on_extra_days():
+    y = Recipient(key="youth:y1", role=YOUTH, sailor_ids=("y1",), subscriptions=SUB)
+    c = ctx(parent(sailor_ids=("y1",)), y, sessions={"y1": 0}, daily=True)
+    by_key = {d.recipient.key: d for d in decide(c, at(WED, 17, 30))}
+    assert by_key["youth:y1"].send and by_key["guardian:g1"].reason == "covered_by_child"
+
+
+def test_child_device_unchanged_with_daily_on_anchor_days_only_and_two_a_week():
+    c = ctx(child(), sessions={IDA: 0}, daily=True)
+    assert one(c, at(WED, 17, 30)).reason == "not_anchor_day"
+    assert one(c, at(TUE, 17, 30)).send
+    assert one(ctx(child(sent_this_week=2), sessions={IDA: 0}, daily=True), at(TUE, 17, 30)).reason == "week_cap"
+
+
+THU, SUN, MON = date(2026, 12, 24), date(2026, 12, 20), date(2026, 12, 21)  # THU is a Thursday here
+
+
+def test_daily_extra_day_leaves_room_for_the_later_anchor_days_of_the_week():
+    c = ctx(parent(sent_this_week=2), daily=True, anchor_dows=(6, 7))
+    assert one(c, at(THU, 17, 30)).reason == "reserved_for_anchor"  # 2 + two anchors left = 4
+    sat = ctx(parent(sent_this_week=2), daily=True, anchor_dows=(6, 7))
+    assert one(sat, at(SAT, 12, 30)).send  # anchor days themselves may still send
+    assert one(ctx(parent(sent_this_week=3), daily=True, anchor_dows=(6, 7)), at(SUN, 12, 30)).send
+    early = ctx(parent(sent_this_week=1), daily=True, anchor_dows=(6, 7))
+    assert one(early, at(THU, 17, 30)).send
+
+
+def test_daily_not_the_day_before_an_anchor_day():
+    c = ctx(parent(), daily=True)  # anchors Tue + Sat
+    assert one(c, at(MON, 17, 30)).reason == "not_two_days_running"
+    assert one(c, at(date(2026, 12, 18), 17, 30)).reason == "not_two_days_running"  # Friday before Saturday
+    assert one(c, at(WED, 17, 30)).send  # Tue, Thu, Sat pattern: Wed is after the anchor, before Thu
+    assert one(c, at(date(2026, 12, 24), 17, 30)).send  # Thursday
+
+
+def test_daily_off_the_day_before_an_anchor_is_still_not_anchor_day():
+    assert one(ctx(parent(), daily=False), at(MON, 17, 30)).reason == "not_anchor_day"
+
+
+def test_daily_extra_day_uses_one_more_text_when_a_sailor_is_at_1_of_2():
+    d = one(ctx(parent(), daily=True, sessions={IDA: 1, NOAH: 0}), at(WED, 17, 30))
+    assert d.send and d.text_key == "push.reminder.parent_one_more"
+
+
+def test_daily_youth_cap_is_four():
+    y3 = Recipient(key="youth:y1", role=YOUTH, sailor_ids=("y1",), subscriptions=SUB, sent_this_week=3)
+    y4 = Recipient(key="youth:y1", role=YOUTH, sailor_ids=("y1",), subscriptions=SUB, sent_this_week=4)
+    assert one(ctx(y3, sessions={"y1": 0}, daily=True, anchor_dows=(2,)), at(WED, 17, 30)).send
+    assert one(ctx(y4, sessions={"y1": 0}, daily=True, anchor_dows=(2,)), at(WED, 17, 30)).reason == "week_cap"

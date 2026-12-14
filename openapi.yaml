@@ -636,6 +636,7 @@ paths:
                   anchor2_dow: {type: integer}
                   anchor2_text: {type: string}
                   reminders_enabled: {type: boolean}
+                  daily_reminders: {type: boolean}
                   weekly_email_enabled: {type: boolean}
                   reminder_time_weekday: {type: string}
                   reminder_time_weekend: {type: string}

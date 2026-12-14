@@ -4,6 +4,8 @@
   "language": "Language",
   "reminders": "Reminders",
   "reminders_on": "Send reminders",
+  "daily": "A little every day",
+  "daily_hint": "Also a gentle reminder on other days – at most 4 a week, never two days in a row, and none once the week is done.",
   "reminders_hint": "At most one reminder per anchor day, and none if you have already trained.",
   "anchor_n": "Anchor day {n}",
   "anchor_day": "Anchor day {n}: weekday",

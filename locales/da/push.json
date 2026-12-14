@@ -1,10 +1,11 @@
 {
   "title": "KØS Vinterpas",
   "reminder": {
-    "parent_start": "Tid til et pas i dag? 5 minutter tæller.",
-    "parent_one_more": "Ét pas mere, så er ugen hjemme.",
-    "child": "Klar til et pas? 5 minutter tæller.",
-    "youth": "Klar til et pas i dag? 5 minutter tæller."
+    "parent_start": "Tid til et pas i dag? 3 minutter tæller.",
+    "parent_one_more": "Ét pas mere, så er ugen hjemme. 3 minutter tæller.",
+    "parent_daily": "Lyst til et lille pas i dag? Et mikropas på 3 minutter tæller.",
+    "child": "Klar til et pas? 3 minutter tæller.",
+    "youth": "Klar til et pas i dag? 3 minutter tæller."
   },
   "restart": {
     "body": "Ny etape: kom med! Et kort pas tæller."

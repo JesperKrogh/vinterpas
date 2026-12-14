@@ -5,6 +5,7 @@ Alle brugervendte ændringer pr. version. Formatet følger [Keep a Changelog](ht
 ## [Ikke udgivet]
 
 ### Ændret
+- Påmindelser og genstartsmails siger nu "3 minutter tæller" (det korteste pas).
 - **Træn nu:** hver øvelse varer 20 sekunder, og derefter er der 15 sekunders **skift**: skærmen bliver gul med "SKIFT" og viser den næste øvelse. Passene tager nu 5½ / 9 / 13½ minutter (mikropas 3).
 - Animationerne af øvelserne kører i det rigtige tempo: holdeøvelser holder hele tiden, og gentagelser har et roligt tempo.
 - Sproget, du vælger (DA/EN), huskes på enheden, også efter login og genindlæsning.
@@ -17,6 +18,7 @@ Alle brugervendte ændringer pr. version. Formatet følger [Keep a Changelog](ht
 - Et pas, der blev gemt uden net, tæller nu også, selvom telefonen først kommer online mere end 7 dage senere (op til 14 dage).
 
 ### Tilføjet
+- **Lidt hver dag:** en valgfri indstilling under Påmindelser (fra som standard). Så får forældre og unge 15+ også en blid påmindelse på andre dage end ankerdagene: højst 4 om ugen, aldrig to dage i træk, og ingen når ugen er hjemme.
 - Opvarmning og udstrækning har nu en animation for hvert trin, både i Træn nu og på siden for pas A og B.
 - **Træn nu:** et guidet pas med opvarmning, nedtælling på hver øvelse, pause og udstrækning. Bagefter vælger man, hvem der var med, og gemmer passet. Mikropas kan bytte øvelser, og bonus viser forslag til lege.
 - Ugens dage på forsiden: en prik for hver dag, sejleren har trænet.

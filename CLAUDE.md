@@ -678,6 +678,7 @@ Med `participation_target = 0.60` når båden præcis hjem til KØS i turens sid
 
 **Loft og timing.**
 - Højst 1 push på hver af familiens 2 ankerdage, og højst **2 push pr. uge i alt**. Genstartsinvitationen tæller med i loftet.
+- **Valgfri udvidelse "Lidt hver dag" (ADR-020, fra som standard):** forældre og unge 15+ kan også få en påmindelse på andre dage, højst 4 push pr. uge (ankerdage medregnet), aldrig to dage i træk og ingen når alle er på 2/2. Børneenheder er uændrede (ankerdage, højst 2 pr. uge). Afviger bevidst fra "højst 2 pr. uge" ovenfor.
 - Tidspunktet er det, familien har valgt. Standard er hverdage kl. 17:30 og weekend kl. 12:30.
 - Der sendes ikke push, hvis modtageren (forælderen for sine børn, barnet eller den unge selv) allerede har logget et pas samme dag, eller hvis alle de sejlere, påmindelsen gælder, allerede er på 2/2.
 - Der sendes ingen push mellem kl. 20:30 og 08:00.
@@ -686,7 +687,7 @@ Med `participation_target = 0.60` når båden præcis hjem til KØS i turens sid
 - Børnekonti (under 15): Push til barnets enhed kun hvis forælderen har slået `child_device.push_allowed` til. Barnet kan ikke selv slå det til. Loft: højst 2 pr. uge pr. barn, aldrig efter kl. 19:30 og aldrig i skoletiden 08:00-14:30 på hverdage. Tilladelsen i browseren bedes der om ved barnets klik, efter forælderen har givet lov.
 - Hvis barnet har push, sendes forælderens påmindelse om det samme pas ikke også (ét signal pr. pas, ikke to).
 - Unge 15+ styrer selv deres push med samme loft som forældre.
-- Teksten til børn er altid neutral og positiv ("Klar til et pas? 5 minutter tæller"), aldrig "din streak er i fare".
+- Teksten til børn er altid neutral og positiv ("Klar til et pas? 3 minutter tæller"), aldrig "din streak er i fare".
 
 **Indhold.**
 - Generisk tekst uden børnenavne, fx "Pas B i dag? 8 minutter – så er ugen hjemme".

@@ -346,3 +346,20 @@ def test_delete_family_removes_every_trace(make_app, seeded):
     assert kid.get("/api/sessions").status_code == 401  # the paired device went with the family
     assert count("SELECT count(*) FROM family") == 5  # the others are untouched
     assert count("SELECT count(*) FROM session_log WHERE family_id = %s", seed.F_BERG) > 0
+
+
+# ── "Lidt hver dag" (ADR-020) ────────────────────────────────────────────────
+
+
+def test_daily_reminders_default_off_and_guardian_can_toggle(make_app, seeded):
+    anna = new_client(make_app, "parent-anna")
+    assert _family(anna)["family"]["daily_reminders"] is False
+    r = send(anna, "patch", "/api/family", {"daily_reminders": True})
+    assert r.status_code == 200 and r.get_json()["family"]["daily_reminders"] is True
+    assert _family(anna)["family"]["daily_reminders"] is True
+    assert send(anna, "patch", "/api/family", {"daily_reminders": "yes"}).status_code == 400
+
+
+def test_child_cannot_change_daily_reminders(make_app, seeded):
+    ida = new_client(make_app, "child-ida")
+    assert send(ida, "patch", "/api/family", {"daily_reminders": True}).status_code == 403
