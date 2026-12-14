@@ -127,4 +127,4 @@ iOS-push testes kun på testmiljøet med appen lagt på hjemmeskærmen (spec afs
 | [CHANGELOG.md](CHANGELOG.md) | Brugervendte ændringer |
 | [docs/admin-guide.md](docs/admin-guide.md), [trainer-guide.md](docs/trainer-guide.md), [parent-guide.md](docs/parent-guide.md) ([en](docs/parent-guide.en.md)), [kids-guide.md](docs/kids-guide.md) | Guider til bestyrelse, trænere, forældre og børn |
 
-Mangler endnu (spec 16.1): `openapi.yaml` (og CI-kontrollen af den). Der er heller ingen CI-workflow endnu.
+CI kører lokalt med `make ci` (ADR-017). `make install-hooks` kører den automatisk før hvert push. `openapi.yaml` kontrolleres mod de faktiske routes af `make openapi-check`.
