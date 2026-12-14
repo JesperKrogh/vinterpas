@@ -51,7 +51,10 @@ case "$cmd" in
       mkdir -p backups
       compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > "backups/pre-$version.dump" || echo "WARNING: backup failed" >&2
     fi
-    compose up -d --no-build --wait --remove-orphans
+    compose up -d --no-build --remove-orphans
+    # worker and migrate have no healthcheck; wait only for the ones that do.
+    compose up -d --no-build --wait db api web
+    compose ps worker --status running --quiet | grep -q . || { echo "worker is not running" >&2; exit 1; }
     first=$([ -z "$prev" ] && echo yes || true)
     if [ "$ENV" = test ] && [ -n "$first" ]; then
       echo "First deploy on test: seeding"
