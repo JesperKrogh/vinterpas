@@ -22,6 +22,16 @@ export function isAdminMode(): boolean {
   try { return adminModeActive(getMe().principal.is_admin, localStorage.getItem(KEY)) } catch { return false }
 }
 
+/**
+ * Admin rights from the main site are trusted for 1 hour (ADR-004). After that the admin still has
+ * the role but must renew it: a full page load through /auth/login refreshes it via the main site
+ * (silently if they are still logged in there) and lands on `next`.
+ */
+export function reauthAsAdmin(next = '/admin'): void {
+  setAdminMode(isAdminPath(next))
+  location.assign(`/auth/login?next=${encodeURIComponent(next)}`)
+}
+
 export function setAdminMode(on: boolean): void {
   try { if (on) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY) } catch { /* private mode: the router still derives it per route */ }
 }

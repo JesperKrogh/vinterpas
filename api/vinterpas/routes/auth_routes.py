@@ -101,7 +101,11 @@ def _dev_guard():
     s = current_app.config["SETTINGS"]
     if s.dev_login_mode == "admin":
         _limit_login()
-        if not auth.current().is_admin:
+        p = auth.current()
+        if not p.is_admin:
+            if p.admin_stale:
+                # Same as require_admin: the role is there but over 1 hour old; renew via the main site.
+                raise ApiError(401, "reauth_required", extra={"login_url": "/auth/login"})
             raise ApiError(403, "admin_required")
 
 

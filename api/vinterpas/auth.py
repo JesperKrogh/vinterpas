@@ -206,6 +206,7 @@ class Principal:
     via: str | None = None  # sso | child_device | picture_code
     roles: tuple[str, ...] = ()
     roles_stale: bool = False  # has admin/trainer roles, but needs a fresh main-site login for them
+    admin_stale: bool = False  # has the admin role, but needs a fresh main-site login for it
     session_id: str | None = None
     device_id: str | None = None
     invitation_id: str | None = None
@@ -266,6 +267,7 @@ def principal_for_user(
         is_admin=has_admin and roles_fresh,
         is_trainer=(has_trainer or has_admin) and roles_fresh,
         roles_stale=(has_admin or has_trainer) and not roles_fresh,
+        admin_stale=has_admin and not roles_fresh,
     )
     guardian = db.one(c, "SELECT id, family_id, first_name FROM guardian WHERE user_id = %s", (user_id,))
     part = db.one(

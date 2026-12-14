@@ -67,7 +67,7 @@ sequenceDiagram
 ```
 
 - `kos_auth` bruges **kun** ved login og til at forny roller. Sessionen er Vinterpas' egen række i `app_session` (kun hash af token), så forældre ikke logges ud, når hovedsitet er nede, og iOS-PWA'ens separate cookie-lager rammes ikke af 15-minutters-grænsen.
-- Roller (`admin`, `vinterpas:admin`, `vinterpas:traener`) står i JWT'en. De stoles på højst 1 time efter sidste sete JWT (`ROLE_TTL`). Er de for gamle, svarer admin-ruter `401 reauth_required`, og appen sender brugeren til `/auth/login`. Forælderrettigheder udløber ikke.
+- Roller (`admin`, `vinterpas:admin`, `vinterpas:traener`) står i JWT'en. De stoles på højst 1 time efter sidste sete JWT (`ROLE_TTL`). Er de for gamle, svarer admin-ruter `401 reauth_required`, og appen sender brugeren til `/auth/login?next=…`, som fornyer rollen via hovedsitet (uden ny login-side, hvis man stadig er logget ind dér). `/api/me` har `principal.admin_stale`, så menuen stadig viser "Skift til admin", når rollen blot er for gammel (ADR-025). Forælderrettigheder udløber ikke.
 - Test og produktion stoler på hvert sit hovedsite (`kos_auth_test` / `kos_auth`) og hver sin audience-konfiguration. Caddy fjerner produktionens cookies på testdomænet. Forudsætninger i hovedsitet: se ADR-003 og [operations.md](operations.md).
 - Fornavn gemmes (første ord af `name`). E-mail gemmes **ikke**; den slås op via hovedsitets bruger-API (`USERS_API_URL` + servicetoken), når en mail skal sendes.
 - **Børn under 15** rører aldrig SSO. En forælder parrer barnets enhed med en 6-cifret engangskode (10 min); enheden får cookien `vp_device` (180 dage rullende), bundet til ét barn. Tilbagekaldes enheden, får dens næste kald `401 device_revoked`. Cookien gælder kun Vinterpas' eget domæne.

@@ -41,7 +41,7 @@ Find først, hvad forælderen ser:
 | "Invitationen passer ikke til din e-mail" (`invite_mismatch`) | Loggede ind med en anden e-mail end den inviterede | Log ud på hovedsitet og ind med den inviterede adresse, eller send en ny invitation til den rigtige (admin → Invitationer) |
 | Invitationslinket er udløbet eller brugt | Gyldig i 14 dage, kan bruges én gang | Admin sender invitationen igen (nyt link) |
 | "Opret familie" igen, selv om de har en | Loggede ind med en anden hovedsite-konto end før | Brug samme konto. Den anden familie-forælder kan også invitere via medforælder-invitationen |
-| Admin/træner får `reauth_required` | Rollerne er højst 1 time gamle | Log ind på hovedsitet igen (`/auth/login`) |
+| Admin/træner får `reauth_required`, eller "Skift til admin" sender en forbi hovedsitet | Rollerne stoles på i højst 1 time | Sker af sig selv via `/auth/login`. Er man logget ud af hovedsitet, logger man ind dér igen |
 | Forælder fjernet fra familien | En primær forælder fjernede dem | Primær forælder inviterer igen |
 
 Alle forældres sessioner kan tvinges til nyt login: `vp exec -T db psql -U vinterpas -d vinterpas -c "DELETE FROM app_session WHERE user_id = '<uuid>'"` (en enkelt bruger; uden `WHERE` for alle).

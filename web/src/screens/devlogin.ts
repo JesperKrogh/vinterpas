@@ -2,7 +2,7 @@
 // persona (contract §7). Also shows the environment and the (fake) time,
 // so a tester always knows what they are looking at.
 
-import { setAdminMode } from '../adminMode'
+import { reauthAsAdmin, setAdminMode } from '../adminMode'
 import './dev.css'
 import { h, icon } from '../dom'
 import { formatDate, formatTime, t, tOr } from '../i18n'
@@ -150,6 +150,7 @@ export async function render(root: HTMLElement): Promise<void> {
     return
   }
   if (mode === 'admin' && !me.principal.is_admin) {
+    if (me.principal.admin_stale) return reauthAsAdmin('/dev/login')  // the admin role just needs renewing
     // Test site with real login: only an admin may switch to a test persona (spec 15).
     wrap.append(emptyState({ art: 'anchored', title: t('dev.login.admin_title'), text: t('dev.login.admin_text'),
       action: me.principal.kind === 'anon' ? button({ label: t('landing.login'), href: '/auth/login?next=/dev/login', icon: 'logIn' }) : undefined }))

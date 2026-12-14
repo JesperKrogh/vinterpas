@@ -5,6 +5,7 @@ Alle brugervendte ændringer pr. version. Formatet følger [Keep a Changelog](ht
 ## [Ikke udgivet]
 
 ### Ændret
+- **Admin:** "Skift til admin" forsvinder ikke længere fra menuen, når der er gået mere end en time siden dit login på hovedsitet. Knappen fornyer adminadgangen via hovedsitet og åbner adminvisningen. "Skift testperson" står kun i adminvisningen på testmiljøet.
 - **Ingen invitation påkrævet:** Alle med en konto i klubbens brugeradministration kan nu oprette en familie og være med, også i Ven Rundt. Invitationer kan stadig sendes, men er ikke et krav.
 
 ### Tilføjet

@@ -5,6 +5,7 @@ import './style/base.css'
 import './style/components.css'
 
 import { onUnauthorized } from './api'
+import { reauthAsAdmin } from './adminMode'
 import { applyLocale, getLocale, onLocaleChange } from './i18n'
 import { navigate, rerender, startRouter } from './router'
 import { captureInstallPrompt } from './offline/pwa'
@@ -25,7 +26,9 @@ async function boot(): Promise<void> {
     history.replaceState(null, '', location.pathname + location.hash)
   }
 
-  onUnauthorized(() => {
+  onUnauthorized(code => {
+    // An admin whose role is over 1 hour old: renew it via the main site and come back here.
+    if (code === 'reauth_required') return reauthAsAdmin(location.pathname + location.search)
     clearMe()
     navigate('/', { replace: true })
   })

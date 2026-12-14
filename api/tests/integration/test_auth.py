@@ -143,6 +143,7 @@ def test_admin_role_expires_after_one_hour(cookie_app):
         )
     p = client.get("/api/me").get_json()["principal"]
     assert p["is_admin"] is False and p["roles_stale"] is True
+    assert p["admin_stale"] is True  # the web app offers "Skift til admin" via /auth/login
     # A fresh kos_auth refreshes the roles on any request.
     client.set_cookie("kos_auth_test", token(sub=seed.U_ALICE, name="Alice", roles=["vinterpas:admin"]))
     assert client.get("/api/me").get_json()["principal"]["is_admin"] is True
@@ -291,3 +292,32 @@ def test_dev_login_behind_admin_is_ignored_outside_test_and_refused_in_prod():
     with pytest.raises(ConfigError, match="DEV_LOGIN_BEHIND_ADMIN"):
         Settings(app_env="prod", auth_mode="cookie", dev_login_behind_admin=True,
                  public_base_url="https://vinterpas.kossejlsport.dk").validate()
+
+
+def test_spec_15_stale_admin_on_test_site_dev_login_asks_for_reauth(admin_dev_app):
+    """An admin whose role is over 1 hour old gets 401 reauth_required (renew), not 403."""
+    admin = admin_dev_app.test_client()
+    admin.set_cookie("kos_auth_test", token(sub=seed.U_ALICE, name="Alice", roles=["vinterpas:admin"]))
+    admin.get("/auth/login")
+    admin.delete_cookie("kos_auth_test")
+    with db.conn() as c:
+        c.execute(
+            "UPDATE app_session SET roles_checked_at = %s WHERE user_id = %s",
+            (clock.wall_now() - timedelta(hours=2), seed.U_ALICE),
+        )
+    r = admin.get("/dev/login-as")
+    assert r.status_code == 401 and r.get_json()["error"] == "reauth_required"
+
+
+def test_trainer_with_stale_role_is_not_admin_stale(cookie_app):
+    client = cookie_app.test_client()
+    client.set_cookie("kos_auth_test", token(sub=seed.U_ALICE, name="Alice", roles=["vinterpas:traener"]))
+    client.get("/auth/login")
+    client.delete_cookie("kos_auth_test")
+    with db.conn() as c:
+        c.execute(
+            "UPDATE app_session SET roles_checked_at = %s WHERE user_id = %s",
+            (clock.wall_now() - timedelta(hours=2), seed.U_ALICE),
+        )
+    p = client.get("/api/me").get_json()["principal"]
+    assert p["roles_stale"] is True and p["admin_stale"] is False

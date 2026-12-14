@@ -8,7 +8,7 @@
 // wrong principal (the API enforces them again).
 
 import { getMe, isLocalOrTest } from './state'
-import { isAdminMode, isAdminPath, setAdminMode } from './adminMode'
+import { isAdminMode, isAdminPath, reauthAsAdmin, setAdminMode } from './adminMode'
 import { t } from './i18n'
 import { renderShell } from './shell'
 import { closeAllSheets } from './ui/sheet'
@@ -223,6 +223,7 @@ async function render(o: { scrollTop: boolean; focus: boolean }): Promise<void> 
 
   if (!allowed(route.access)) {
     const me = getMe()
+    if ((route.access === 'admin' || isAdminPath(path)) && me.principal.admin_stale) return reauthAsAdmin(path + location.search)
     // Not logged in → landing (remember where they wanted to go). Logged in → home.
     if (me.principal.kind === 'anon' && route.access !== 'dev') {
       sessionStorage.setItem('vp_next', path + location.search)

@@ -10,6 +10,8 @@ export type PrincipalKind = 'anon' | 'guardian' | 'child' | 'youth'
 export interface Principal {
   kind: PrincipalKind
   is_admin: boolean
+  /** Has the admin role, but the main site hasn't confirmed it in the last hour. */
+  admin_stale?: boolean
   is_trainer: boolean
   user_id: string | null
   participant_id: string | null
@@ -94,9 +96,9 @@ export interface RequestOptions {
   allow401?: boolean
 }
 
-let unauthorizedHandler: (() => void) | null = null
+let unauthorizedHandler: ((code: string | null) => void) | null = null
 /** The app shell registers what happens on 401 (reset to landing). */
-export function onUnauthorized(fn: () => void): void {
+export function onUnauthorized(fn: (code: string | null) => void): void {
   unauthorizedHandler = fn
 }
 
@@ -127,7 +129,7 @@ export async function api<T = unknown>(path: string, opts: RequestOptions = {}):
   const isJson = (res.headers.get('Content-Type') || '').includes('application/json')
   const data: any = isJson ? await res.json().catch(() => null) : null
   if (!res.ok) {
-    if (res.status === 401 && !opts.allow401) unauthorizedHandler?.()
+    if (res.status === 401 && !opts.allow401) unauthorizedHandler?.(data && typeof data.error === 'string' ? data.error : null)
     const code = (data && typeof data.error === 'string') ? data.error : `http_${res.status}`
     // Fallback keys live in locales/*/errors.json (the API's error texts).
     const fallback = res.status === 401 ? 'errors.not_logged_in'

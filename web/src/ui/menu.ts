@@ -6,7 +6,7 @@ import { h, icon } from '../dom'
 import { onLocaleChange, t } from '../i18n'
 import { logout } from '../api'
 import { getMe, isLocalOrTest } from '../state'
-import { isAdminMode, setAdminMode } from '../adminMode'
+import { isAdminMode, reauthAsAdmin, setAdminMode } from '../adminMode'
 import { navigate } from '../router'
 import type { IconName } from './icons'
 import { langSwitch } from './langswitch'
@@ -55,14 +55,15 @@ export function menuItems(): Item[] {
   if (!isStandalone() && p.kind !== 'anon') items.push({ path: '/installer', icon: 'smartphone', label: 'common.nav.install' })
   if (adultish && me.tour?.features?.feedback) items.push({ path: '/feedback', icon: 'messageCircle', label: 'common.nav.feedback' })
   if (adultish) items.push({ path: '/fejl', icon: 'bug', label: 'common.nav.bug' })
-  // Dev tools are an admin-mode thing; only a non-admin on a local open dev-login still gets the shortcut.
-  if (isLocalOrTest(me) && !p.is_admin) {
+  // Dev tools are an admin-mode thing; only an open dev-login (local, AUTH_MODE=dev) offers them to everyone.
+  if (me.env.dev_login === 'open' && !p.is_admin) {
     items.push({ path: '/dev/login', icon: 'key', label: 'common.nav.dev_login' })
     items.push({ path: '/dev/ui', icon: 'palette', label: 'common.nav.dev_ui' })
   }
   if (p.kind !== 'anon' && p.kind !== 'child') items.push({ icon: 'logOut', label: 'common.action.logout', onClick: () => { void logout() } })
   // The one trace of admin mode in user mode: last item of the menu.
   if (p.is_admin) items.push({ icon: 'shield', label: 'common.nav.switch_to_admin', onClick: enterAdminMode })
+  else if (p.admin_stale) items.push({ icon: 'shield', label: 'common.nav.switch_to_admin', onClick: () => reauthAsAdmin('/admin') })
   return items
 }
 
