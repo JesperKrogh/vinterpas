@@ -3,6 +3,8 @@
 # DEPLOY_ENV=prod|test names the project and the web container Caddy proxies to
 # (vinterpas-prod-web / vinterpas-test-web). Nothing is published on the host: Caddy reaches the
 # web container over the external "caddy" network; db, api and worker stay internal.
+# feva has ~2 GB RAM and no swap shared with the main site and Logbog, hence the mem_limits.
+# Images are built on the developer machine and loaded on feva (deploy/deploy.sh), like Logbog.
 name: vinterpas-${DEPLOY_ENV:?set DEPLOY_ENV=prod or test}
 
 x-logging: &logging
@@ -37,6 +39,7 @@ x-api: &api
   cap_drop:
     - ALL
   logging: *logging
+  mem_limit: ${API_MEM:-256m}
   restart: unless-stopped
 
 services:
@@ -56,6 +59,7 @@ services:
     security_opt:
       - no-new-privileges:true
     logging: *logging
+    mem_limit: 256m
     restart: unless-stopped
 
   # One-shot before api/worker: applies pending migrations (idempotent, advisory-locked).
@@ -80,6 +84,7 @@ services:
   worker:
     <<: *api
     command: ["python", "-m", "vinterpas.worker"]
+    mem_limit: 160m
     healthcheck:
       disable: true
     depends_on:
@@ -103,6 +108,7 @@ services:
     security_opt:
       - no-new-privileges:true
     logging: *logging
+    mem_limit: 64m
     restart: unless-stopped
 
 networks:
