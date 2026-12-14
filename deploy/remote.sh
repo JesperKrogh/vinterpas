@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs on feva as root (sudo), from deploy.sh:  remote.sh <test|prod> deploy <version> | status | logs [service] | seed
 set -euo pipefail
+umask 077  # .env and backups hold secrets and personal data
 ENV=${1:?env}; cmd=${2:-status}; version=${3:-}
 DIR=/srv/vinterpas/$ENV
 cd "$DIR"
@@ -48,7 +49,7 @@ case "$cmd" in
     prev=$(cat VERSION 2>/dev/null || true)
     if [ -n "$prev" ]; then
       echo "Backup before deploy"
-      mkdir -p backups
+      install -d -m 700 backups
       compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > "backups/pre-$version.dump" || echo "WARNING: backup failed" >&2
     fi
     compose up -d --no-build --remove-orphans
